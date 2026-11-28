@@ -1,0 +1,52 @@
+{
+  "tarea": "ISO-04",
+  "descripcion": "Manifiesto de conteos esperados para el seed inicial de ISO-Guia 29110",
+  "familia": {
+    "codigo": "ISO/IEC 29110",
+    "total_normas": 14
+  },
+  "normas": {
+    "total": 14,
+    "perfil_basico": {
+      "codigo": "ISO/IEC 29110-5-1-2",
+      "total_apartados": 10,
+      "total_items": 40,
+      "apartados": {
+        "GP.1": 4,
+        "GP.2": 4,
+        "GP.3": 5,
+        "GP.4": 3,
+        "IS.1": 4,
+        "IS.2": 4,
+        "IS.3": 4,
+        "IS.4": 4,
+        "IS.5": 4,
+        "IS.6": 4
+      }
+    },
+    "otras_partes": {
+      "total_normas": 13,
+      "items_por_norma": 5,
+      "total_items": 65,
+      "normas": [
+        "ISO/IEC 29110-1-1",
+        "ISO/IEC 29110-1-2",
+        "ISO/IEC 29110-2-1",
+        "ISO/IEC 29110-3-1",
+        "ISO/IEC 29110-3-2",
+        "ISO/IEC 29110-3-3",
+        "ISO/IEC 29110-3-4",
+        "ISO/IEC 29110-4-1",
+        "ISO/IEC 29110-5-1-1",
+        "ISO/IEC 29110-5-1-3",
+        "ISO/IEC 29110-5-1-4",
+        "ISO/IEC 29110-5-6-1",
+        "ISO/IEC 29110-5-6-2"
+      ]
+    }
+  },
+  "totales": {
+    "apartados": 23,
+    "items": 105
+  }
+}
