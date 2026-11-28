@@ -1,4 +1,7 @@
-import { NotFoundError } from '../../domain/errors/DomainError';
+import {
+  ForbiddenError,
+  NotFoundError,
+} from '../../domain/errors/DomainError';
 import {
   BrechaTablero,
   EvaluacionConDetalles,
@@ -7,12 +10,17 @@ import {
   ResumenNormaTablero,
   ResumenProcesoTablero,
   TableroOrganizacion,
+  UsuarioPerfil,
   ValorRespuesta,
 } from '../../domain/models/types';
 import {
   IEvaluacionRepository,
   INormaRepository,
 } from '../../domain/ports/repositories';
+import {
+  esAdministradorPlataforma,
+  usuarioPerteneceOrganizacion,
+} from '../../domain/services/AccesoOrganizacion';
 import { CalculadoraCumplimiento } from '../../domain/services/CalculadoraCumplimiento';
 import { IdentificadorUuid } from '../../domain/value-objects/IdentificadorUuid';
 
@@ -23,10 +31,14 @@ export class ObtenerTableroUseCase {
     private readonly calculadora: CalculadoraCumplimiento,
   ) {}
 
-  public async execute(rawTargetId: unknown): Promise<TableroOrganizacion> {
+  public async execute(
+    rawTargetId: unknown,
+    usuarioActual: UsuarioPerfil,
+  ): Promise<TableroOrganizacion> {
     const targetId = IdentificadorUuid.create(rawTargetId, 'id').getValue();
 
     const { organizacion, evaluaciones } = await this.resolverContextoTablero(targetId);
+    this.asegurarAccesoOrganizacion(usuarioActual, organizacion.id);
     const ultimasPorNorma = this.seleccionarUltimaEvaluacionPorNorma(evaluaciones);
 
     const porNorma: ResumenNormaTablero[] = [];
@@ -74,6 +86,21 @@ export class ObtenerTableroUseCase {
       porNorma,
       brechas,
     };
+  }
+
+  private asegurarAccesoOrganizacion(
+    usuario: UsuarioPerfil,
+    organizacionId: string,
+  ): void {
+    if (esAdministradorPlataforma(usuario)) {
+      return;
+    }
+
+    if (!usuarioPerteneceOrganizacion(usuario, organizacionId)) {
+      throw new ForbiddenError(
+        'No tiene acceso al tablero de la organización solicitada.',
+      );
+    }
   }
 
   private async resolverContextoTablero(targetId: string): Promise<{
