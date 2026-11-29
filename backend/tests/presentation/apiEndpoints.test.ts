@@ -34,7 +34,7 @@ function buildTestDependencies() {
     organizaciones: [
       {
         organizacionId: ORG_ID,
-        rolesVse: ['GP', 'PR'],
+        rolesVse: ['GP', 'AN', 'PR'],
       },
     ],
   };
@@ -51,6 +51,15 @@ function buildTestDependencies() {
         rolesVse: ['CL'],
       },
     ],
+  };
+
+  const usuarioAjeno: UsuarioPerfil = {
+    id: '99999999-9999-4999-8999-999999999993',
+    nombre: 'Usuario de otra organización',
+    correo: 'ajeno@otra.ec',
+    rol: 'evaluador',
+    rolVsePredeterminado: 'GP',
+    organizaciones: [],
   };
 
   const normas: NormaCatalogo[] = [
@@ -78,6 +87,7 @@ function buildTestDependencies() {
       enunciado: 'Se revisó el Enunciado del trabajo con el cliente.',
       productoEsperado: 'Enunciado del trabajo revisado',
       rolResponsable: 'GP, LT, CL',
+      rolesVse: ['GP', 'LT', 'CL'],
       apartadoCodigo: 'GP.1',
       apartadoNombre: 'Planificación del proyecto',
       proceso: 'GP',
@@ -88,6 +98,7 @@ function buildTestDependencies() {
       enunciado: 'Existe un Plan del proyecto aprobado.',
       productoEsperado: 'Plan del proyecto aprobado',
       rolResponsable: 'GP',
+      rolesVse: ['GP'],
       apartadoCodigo: 'GP.1',
       apartadoNombre: 'Planificación del proyecto',
       proceso: 'GP',
@@ -98,6 +109,7 @@ function buildTestDependencies() {
       enunciado: 'La Especificación de requisitos está verificada y validada por el cliente.',
       productoEsperado: 'SRS validada',
       rolResponsable: 'AN, CL',
+      rolesVse: ['AN', 'CL'],
       apartadoCodigo: 'IS.2',
       apartadoNombre: 'Análisis de requisitos de software',
       proceso: 'IS',
@@ -108,6 +120,7 @@ function buildTestDependencies() {
       enunciado: 'Los componentes se construyeron con pruebas unitarias.',
       productoEsperado: 'Componentes y resultados de pruebas',
       rolResponsable: 'PR',
+      rolesVse: ['PR'],
       apartadoCodigo: 'IS.4',
       apartadoNombre: 'Construcción del software',
       proceso: 'IS',
@@ -134,6 +147,9 @@ function buildTestDependencies() {
       }
       if (token === 'token-consultor-valido') {
         return usuarioConsultor;
+      }
+      if (token === 'token-ajeno-valido') {
+        return usuarioAjeno;
       }
       throw new UnauthorizedError('Token inválido o expirado.');
     },
@@ -331,5 +347,84 @@ describe('Endpoints base API REST + Auth (ISO-05)', () => {
     expect(tableroRes.body.brechas.map((b: { itemCodigo: string }) => b.itemCodigo)).toEqual(
       expect.arrayContaining(['GP.1.2', 'IS.2.1']),
     );
+  });
+
+  it('GET /evaluaciones/:id/cumplimiento devuelve las métricas oficiales de la evaluación', async () => {
+    const { app } = buildTestDependencies();
+
+    const postRes = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          { item_id: ITEM_GP1, valor: 'C', rol_aportante: 'GP' },
+          { item_id: ITEM_GP2, valor: 'NC', rol_aportante: 'GP' },
+          { item_id: ITEM_IS1, valor: 'P', rol_aportante: 'AN' },
+          { item_id: ITEM_IS2, valor: 'C', rol_aportante: 'PR' },
+        ],
+      });
+
+    expect(postRes.status).toBe(201);
+
+    const response = await request(app)
+      .get(`/evaluaciones/${EVAL_ID}/cumplimiento`)
+      .set('Authorization', 'Bearer token-consultor-valido');
+
+    expect(response.status).toBe(200);
+    expect(response.body.evaluacionId).toBe(EVAL_ID);
+    expect(response.body.organizacionId).toBe(ORG_ID);
+    expect(response.body.normaId).toBe(NORMA_ID);
+    expect(response.body.estadoCiclo).toBe('borrador');
+    expect(response.body.metricas.porcentaje).toBe(62.5);
+    expect(response.body.metricas.estado).toBe('En progreso');
+    expect(response.body.estado).toBe('En progreso');
+  });
+
+  it('POST /evaluaciones rechaza un rol_aportante que el usuario no tiene asignado en la organización', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          {
+            item_id: ITEM_IS1,
+            valor: 'C',
+            rol_aportante: 'CL',
+          },
+        ],
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.message).toMatch(/CL/);
+  });
+
+  it('POST /evaluaciones rechaza el registro en una organización ajena', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: '11111111-1111-4111-8111-111111111112',
+        norma_id: NORMA_ID,
+      });
+
+    expect(response.status).toBe(403);
+  });
+
+  it('GET /tablero/:id rechaza a un usuario que no pertenece a la organización', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .get(`/tablero/${ORG_ID}`)
+      .set('Authorization', 'Bearer token-ajeno-valido');
+
+    expect(response.status).toBe(403);
   });
 });
