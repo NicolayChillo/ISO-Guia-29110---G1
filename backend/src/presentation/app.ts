@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
+import { CalcularCumplimientoUseCase } from '../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../application/use-cases/CrearEvaluacionUseCase';
 import { ListarNormasUseCase } from '../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../application/use-cases/LoginUseCase';
@@ -46,6 +47,11 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     normaRepository,
     calculadora,
   );
+  const calcularCumplimientoUseCase = new CalcularCumplimientoUseCase(
+    evaluacionRepository,
+    normaRepository,
+    calculadora,
+  );
 
   const app = express();
   app.use(
@@ -62,6 +68,7 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     listarNormasUseCase,
     crearEvaluacionUseCase,
     obtenerTableroUseCase,
+    calcularCumplimientoUseCase,
   });
 
   // Montaje en raíz (GET /normas, POST /login, POST /evaluaciones, GET /tablero/:id)
