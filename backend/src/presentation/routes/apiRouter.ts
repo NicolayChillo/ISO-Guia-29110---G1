@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { CalcularCumplimientoUseCase } from '../../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../../application/use-cases/CrearEvaluacionUseCase';
+import { ExportarReporteUseCase } from '../../application/use-cases/ExportarReporteUseCase';
 import { ListarNormasUseCase } from '../../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../../application/use-cases/ObtenerTableroUseCase';
@@ -20,6 +21,7 @@ export interface RouterDependencies {
   crearEvaluacionUseCase: CrearEvaluacionUseCase;
   obtenerTableroUseCase: ObtenerTableroUseCase;
   calcularCumplimientoUseCase: CalcularCumplimientoUseCase;
+  exportarReporteUseCase: ExportarReporteUseCase;
 }
 
 export function createApiRouter(deps: RouterDependencies): Router {
@@ -145,6 +147,39 @@ export function createApiRouter(deps: RouterDependencies): Router {
         });
 
         res.status(200).json(resultado);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 6. GET /reportes/:evaluacionId/exportar - Exportación XLSX/CSV (M6)
+  router.get(
+    '/reportes/:evaluacionId/exportar',
+    requireAuth,
+    requireRoles('administrador', 'evaluador', 'consultor'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) {
+          throw new UnauthorizedError();
+        }
+
+        const resultado = await deps.exportarReporteUseCase.execute({
+          evaluacionId: req.params.evaluacionId,
+          formato: req.query.formato,
+          usuarioActual: req.usuario,
+        });
+
+        res.setHeader('Content-Type', resultado.contentType);
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${resultado.filename}"`,
+        );
+        res.status(200).send(resultado.buffer);
       } catch (error) {
         next(error);
       }

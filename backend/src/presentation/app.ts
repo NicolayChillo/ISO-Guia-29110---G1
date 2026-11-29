@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
 import { CalcularCumplimientoUseCase } from '../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../application/use-cases/CrearEvaluacionUseCase';
+import { ExportarReporteUseCase } from '../application/use-cases/ExportarReporteUseCase';
 import { ListarNormasUseCase } from '../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../application/use-cases/ObtenerTableroUseCase';
@@ -11,6 +12,8 @@ import {
   INormaRepository,
 } from '../domain/ports/repositories';
 import { CalculadoraCumplimiento } from '../domain/services/CalculadoraCumplimiento';
+import { CsvReportGenerator } from '../infrastructure/reportes/CsvReportGenerator';
+import { ExcelReportGenerator } from '../infrastructure/reportes/ExcelReportGenerator';
 import { loadEnvConfig } from '../infrastructure/supabase/env';
 import { SupabaseAuthGateway } from '../infrastructure/supabase/SupabaseAuthGateway';
 import { SupabaseEvaluacionRepository } from '../infrastructure/supabase/SupabaseEvaluacionRepository';
@@ -52,6 +55,15 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     normaRepository,
     calculadora,
   );
+  const generadorXlsx = new ExcelReportGenerator();
+  const generadorCsv = new CsvReportGenerator();
+  const exportarReporteUseCase = new ExportarReporteUseCase(
+    evaluacionRepository,
+    normaRepository,
+    calculadora,
+    generadorXlsx,
+    generadorCsv,
+  );
 
   const app = express();
   app.use(
@@ -69,10 +81,12 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     crearEvaluacionUseCase,
     obtenerTableroUseCase,
     calcularCumplimientoUseCase,
+    exportarReporteUseCase,
   });
 
-  // Montaje en raíz (GET /normas, POST /login, POST /evaluaciones, GET /tablero/:id)
-  // y bajo /api para integración flexible con el frontend.
+  // Montaje en raíz (GET /normas, POST /login, POST /evaluaciones, GET /tablero/:id,
+  // GET /reportes/:evaluacionId/exportar) y bajo /api para integración flexible
+  // con el frontend.
   app.use('/', router);
   app.use('/api', router);
 

@@ -11,9 +11,11 @@ Siguiendo la sección `4.8` de la guía oficial, el backend separa estrictamente
   - **Servicios de Dominio**: `CalculadoraCumplimiento` (implementa la fórmula oficial `[(C + 0.5 * P) / (T - NA)] * 100` y la clasificación automática de estados de la `Tabla 4`) y `AccesoOrganizacion` (reglas puras de pertenencia y rol VSE).
   - **Puertos (`ports/repositories.ts`)**: contratos abstractos `IAuthGateway`, `INormaRepository`, `IEvaluacionRepository`.
 - `src/application/use-cases/`:
-  - Casos de uso con responsabilidad única (`SRP`): `LoginUseCase`, `ListarNormasUseCase`, `CrearEvaluacionUseCase`, `ObtenerTableroUseCase`, `CalcularCumplimientoUseCase`.
+  - Casos de uso con responsabilidad única (`SRP`): `LoginUseCase`, `ListarNormasUseCase`, `CrearEvaluacionUseCase`, `ObtenerTableroUseCase`, `CalcularCumplimientoUseCase`, `ExportarReporteUseCase`.
 - `src/infrastructure/supabase/`:
   - Adaptadores concretos hacia Supabase (`SupabaseAuthGateway`, `SupabaseNormaRepository`, `SupabaseEvaluacionRepository`).
+- `src/infrastructure/reportes/`:
+  - Generadores de reportes (`ExcelReportGenerator` con `exceljs` y `CsvReportGenerator` con BOM UTF-8 y escape RFC 4180).
 - `src/presentation/`:
   - Servidor HTTP Express, middlewares de autenticación JWT (`Bearer <token>`) y autorización por rol de plataforma (`administrador`, `evaluador`, `consultor`) y por organización/rol VSE, controlador de errores y rutas.
 
@@ -48,3 +50,13 @@ Todos los endpoints están disponibles tanto en la raíz (`/`) como bajo el pref
 | `POST` | `/evaluaciones` | `Bearer JWT` (`administrador`, `evaluador`) + acceso a la organización | Registra una evaluación para `{ organizacion_id, norma_id, respuestas[] }`, valida que el usuario tenga el `rol_aportante` asignado en la organización y que el ítem permita ese rol VSE, y calcula automáticamente porcentaje y estado. |
 | `GET` | `/tablero/:id` | `Bearer JWT` + acceso a la organización | Retorna el tablero de estado de la organización (o evaluación) `:id`: resumen global, avance por norma, desglose por proceso (`GP` / `IS`) y lista de brechas (`NC` / `P`) con acción de mejora. |
 | `GET` | `/evaluaciones/:id/cumplimiento` | `Bearer JWT` (`administrador`, `evaluador`, `consultor`) + acceso a la organización | Retorna las métricas oficiales de cumplimiento de una evaluación: conteos `C`, `P`, `NC`, `NA`, porcentaje, avance de revisión, estado y datos de la evaluación. |
+| `GET` | `/reportes/:evaluacionId/exportar` | `Bearer JWT` (`administrador`, `evaluador`, `consultor`) + acceso a la organización | Exporta el reporte de la evaluación en Excel `.xlsx` (hojas `Resumen` y `Detalle por Ítem`) o CSV UTF-8 con `?formato=csv`. Responde con `Content-Disposition: attachment`. |
+
+### Exportación de reportes (M6)
+
+`GET /reportes/:evaluacionId/exportar?formato=xlsx|csv`
+
+- `formato` es opcional y por defecto `xlsx`. Cualquier otro valor responde `400`.
+- `xlsx`: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` con dos hojas formateadas (`Resumen` y `Detalle por Ítem`).
+- `csv`: `text/csv; charset=utf-8`, con BOM UTF-8 y escape seguro de comas, comillas y saltos de línea.
+- Nombre de archivo: `reporte-<código-normalizado>-<YYYY-MM-DD>.<ext>` (por ejemplo, `reporte-ISO-IEC-29110-5-1-2-2026-12-08.xlsx`).
