@@ -213,6 +213,7 @@ function buildTestDependencies() {
           accionMejora: r.accionMejora ?? null,
           responsable: r.responsable ?? null,
           rolAportante: r.rolAportante ?? null,
+          validadoPorCliente: false,
           fecha: new Date('2026-12-08T18:00:00Z').toISOString(),
         })),
       };
@@ -380,6 +381,88 @@ describe('Endpoints base API REST + Auth (ISO-05)', () => {
     expect(response.body.metricas.porcentaje).toBe(62.5);
     expect(response.body.metricas.estado).toBe('En progreso');
     expect(response.body.estado).toBe('En progreso');
+  });
+
+  it('GET /reportes/:evaluacionId/exportar genera un XLSX con cabeceras de descarga', async () => {
+    const { app } = buildTestDependencies();
+
+    await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          { item_id: ITEM_GP1, valor: 'C', rol_aportante: 'GP' },
+          { item_id: ITEM_IS1, valor: 'P', rol_aportante: 'AN' },
+        ],
+      });
+
+    const response = await request(app)
+      .get(`/reportes/${EVAL_ID}/exportar`)
+      .set('Authorization', 'Bearer token-consultor-valido')
+      .buffer(true)
+      .parse((res, callback) => {
+        const fragmentos: Buffer[] = [];
+        res.on('data', (fragmento: Buffer) => fragmentos.push(fragmento));
+        res.on('end', () => callback(null, Buffer.concat(fragmentos)));
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('spreadsheetml');
+    expect(response.headers['content-disposition']).toBe(
+      'attachment; filename="reporte-29110-5-1-2-2026-12-08.xlsx"',
+    );
+    expect(Buffer.isBuffer(response.body)).toBe(true);
+    expect(response.body.subarray(0, 2).toString('latin1')).toBe('PK');
+  });
+
+  it('GET /reportes/:evaluacionId/exportar?formato=csv genera un CSV UTF-8 con BOM', async () => {
+    const { app } = buildTestDependencies();
+
+    await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          { item_id: ITEM_GP1, valor: 'C', rol_aportante: 'GP' },
+        ],
+      });
+
+    const response = await request(app)
+      .get(`/reportes/${EVAL_ID}/exportar?formato=csv`)
+      .set('Authorization', 'Bearer token-consultor-valido');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('text/csv');
+    expect(response.text.startsWith('\uFEFF')).toBe(true);
+    expect(response.text).toContain('Código de ítem');
+    expect(response.text).toContain('GP.1.1');
+    expect(response.text).toContain('Sin responder');
+  });
+
+  it('GET /reportes/:evaluacionId/exportar rechaza formatos no soportados', async () => {
+    const { app } = buildTestDependencies();
+
+    await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          { item_id: ITEM_GP1, valor: 'C', rol_aportante: 'GP' },
+        ],
+      });
+
+    const response = await request(app)
+      .get(`/reportes/${EVAL_ID}/exportar?formato=pdf`)
+      .set('Authorization', 'Bearer token-consultor-valido');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.message).toMatch(/xlsx/);
   });
 
   it('POST /evaluaciones rechaza un rol_aportante que el usuario no tiene asignado en la organización', async () => {
