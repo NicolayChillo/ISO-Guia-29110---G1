@@ -2,6 +2,9 @@ import { NextFunction, Request, Response, Router } from 'express';
 import { CalcularCumplimientoUseCase } from '../../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../../application/use-cases/CrearEvaluacionUseCase';
 import { ExportarReporteUseCase } from '../../application/use-cases/ExportarReporteUseCase';
+import { GestionarCatalogoUseCase } from '../../application/use-cases/GestionarCatalogoUseCase';
+import { GestionarEvaluacionesUseCase } from '../../application/use-cases/GestionarEvaluacionesUseCase';
+import { GestionarOrganizacionesUseCase } from '../../application/use-cases/GestionarOrganizacionesUseCase';
 import { ListarNormasUseCase } from '../../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../../application/use-cases/ObtenerTableroUseCase';
@@ -18,10 +21,14 @@ export interface RouterDependencies {
   authGateway: IAuthGateway;
   loginUseCase: LoginUseCase;
   listarNormasUseCase: ListarNormasUseCase;
+  gestionarCatalogoUseCase: GestionarCatalogoUseCase;
+  gestionarOrganizacionesUseCase: GestionarOrganizacionesUseCase;
+  gestionarEvaluacionesUseCase: GestionarEvaluacionesUseCase;
   crearEvaluacionUseCase: CrearEvaluacionUseCase;
   obtenerTableroUseCase: ObtenerTableroUseCase;
   calcularCumplimientoUseCase: CalcularCumplimientoUseCase;
   exportarReporteUseCase: ExportarReporteUseCase;
+  dataSourceMode?: 'supabase' | 'local';
 }
 
 export function createApiRouter(deps: RouterDependencies): Router {
@@ -33,9 +40,23 @@ export function createApiRouter(deps: RouterDependencies): Router {
     res.status(200).json({
       status: 'ok',
       service: 'iso-guia-29110-backend',
+      dataSource: deps.dataSourceMode ?? 'supabase',
       timestamp: new Date().toISOString(),
     });
   });
+
+  // 0. GET /familias - Familias de normas registradas (extensibilidad 4.1)
+  router.get(
+    '/familias',
+    async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        const familias = await deps.gestionarCatalogoUseCase.listarFamilias();
+        res.status(200).json({ total: familias.length, familias });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   // 1. GET /normas - Catálogo de normas ISO/IEC 29110 (M1, M2, M3)
   router.get(
@@ -52,6 +73,88 @@ export function createApiRouter(deps: RouterDependencies): Router {
           total: normas.length,
           normas,
         });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 1b. GET /normas/:id - Ficha completa de una norma (M2, M3)
+  router.get(
+    '/normas/:id',
+    async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        const detalle = await deps.gestionarCatalogoUseCase.obtenerNormaDetalle(
+          req.params.id,
+        );
+        res.status(200).json(detalle);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 1c. GET /normas/:id/items - Checklist de apartados e ítems por norma (M4)
+  router.get(
+    '/normas/:id/items',
+    async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        const datos = await deps.gestionarCatalogoUseCase.listarItemsDeNorma(
+          req.params.id,
+        );
+        res.status(200).json(datos);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 2b. GET /me - Perfil autenticado vigente
+  router.get(
+    '/me',
+    requireAuth,
+    (req: AuthenticatedRequest, res: Response): void => {
+      res.status(200).json({ usuario: req.usuario });
+    },
+  );
+
+  // 2c. GET /organizaciones y POST /organizaciones (RF-05)
+  router.get(
+    '/organizaciones',
+    requireAuth,
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const organizaciones = await deps.gestionarOrganizacionesUseCase.listar(
+          req.usuario,
+        );
+        res.status(200).json({ total: organizaciones.length, organizaciones });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.post(
+    '/organizaciones',
+    requireAuth,
+    requireRoles('administrador', 'evaluador'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const organizacion = await deps.gestionarOrganizacionesUseCase.crear(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ organizacion });
       } catch (error) {
         next(error);
       }
@@ -95,6 +198,100 @@ export function createApiRouter(deps: RouterDependencies): Router {
         });
 
         res.status(201).json(resultado);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 3b. GET /evaluaciones?organizacion_id=... - Historial de evaluaciones (RF-14)
+  router.get(
+    '/evaluaciones',
+    requireAuth,
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const evaluaciones =
+          await deps.gestionarEvaluacionesUseCase.listarPorOrganizacion(
+            req.query.organizacion_id ?? req.query.organizacionId,
+            req.query.norma_id ?? req.query.normaId,
+            req.usuario,
+          );
+        res.status(200).json({ total: evaluaciones.length, evaluaciones });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 3c. GET /evaluaciones/:id - Detalle de una evaluación para M4/M5
+  router.get(
+    '/evaluaciones/:id',
+    requireAuth,
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const resultado = await deps.gestionarEvaluacionesUseCase.obtenerPorId(
+          req.params.id,
+          req.usuario,
+        );
+        res.status(200).json(resultado);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 3d. PUT /evaluaciones/:id - Actualizar borrador/cierre de evaluación (M4)
+  router.put(
+    '/evaluaciones/:id',
+    requireAuth,
+    requireRoles('administrador', 'evaluador'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const resultado = await deps.gestionarEvaluacionesUseCase.actualizar(
+          req.params.id,
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json(resultado);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 3e. POST /evaluaciones/:id/evidencias - Adjuntar evidencia a respuesta (RF-08)
+  router.post(
+    '/evaluaciones/:id/evidencias',
+    requireAuth,
+    requireRoles('administrador', 'evaluador'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const evidencia = await deps.gestionarEvaluacionesUseCase.adjuntarEvidencia(
+          req.params.id,
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ evidencia });
       } catch (error) {
         next(error);
       }

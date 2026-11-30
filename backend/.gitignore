@@ -4,4 +4,5 @@ coverage/
 .env
 .env.local
 .env.*.local
+.local-data.json
 !.env.example

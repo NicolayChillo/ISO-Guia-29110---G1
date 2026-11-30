@@ -1,5 +1,6 @@
 import { ExternalServiceError } from '../../domain/errors/DomainError';
 import {
+  FamiliaCatalogo,
   FiltroNormas,
   ItemNormaCatalogo,
   NormaCatalogo,
@@ -8,8 +9,16 @@ import {
   TipoDocumentoNorma,
 } from '../../domain/models/types';
 import { INormaRepository } from '../../domain/ports/repositories';
+import { enriquecerNormaConVerificado } from '../catalog/normasCatalogoVerificado';
 import { AppEnvConfig } from './env';
 import { createSupabaseDataClient } from './supabaseClient';
+
+interface FilaFamiliaDb {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+}
 
 interface FilaNormaDb {
   id: string;
@@ -21,6 +30,10 @@ interface FilaNormaDb {
   proposito: string | null;
   audiencia: string;
   introduccion: string;
+  contenido_principal: string | null;
+  perfiles_relacionados: string | null;
+  normas_vinculadas: string | null;
+  fuentes_consultadas: string | null;
   enlace_oficial: string;
   tipo_acceso: TipoAccesoNorma;
   orden: number;
@@ -47,13 +60,36 @@ interface FilaApartadoConItemsDb {
 export class SupabaseNormaRepository implements INormaRepository {
   constructor(private readonly config: AppEnvConfig) {}
 
+  public async listarFamilias(): Promise<FamiliaCatalogo[]> {
+    const db = createSupabaseDataClient(this.config);
+    const { data, error } = await db
+      .from('familia')
+      .select('id, codigo, nombre, descripcion')
+      .eq('activo', true)
+      .order('codigo', { ascending: true })
+      .returns<FilaFamiliaDb[]>();
+
+    if (error) {
+      throw new ExternalServiceError(
+        `Error al listar familias desde Supabase: ${error.message}`,
+      );
+    }
+
+    return (data ?? []).map((f) => ({
+      id: f.id,
+      codigo: f.codigo,
+      nombre: f.nombre,
+      descripcion: f.descripcion,
+    }));
+  }
+
   public async listarNormas(filtro?: FiltroNormas): Promise<NormaCatalogo[]> {
     const db = createSupabaseDataClient(this.config);
 
     let query = db
       .from('norma')
       .select(
-        'id, familia_id, codigo, titulo, edicion, tipo, proposito, audiencia, introduccion, enlace_oficial, tipo_acceso, orden, familia:familia_id ( nombre )',
+        'id, familia_id, codigo, titulo, edicion, tipo, proposito, audiencia, introduccion, contenido_principal, perfiles_relacionados, normas_vinculadas, fuentes_consultadas, enlace_oficial, tipo_acceso, orden, familia:familia_id ( nombre )',
       )
       .eq('activo', true)
       .order('orden', { ascending: true });
@@ -90,7 +126,7 @@ export class SupabaseNormaRepository implements INormaRepository {
     const { data, error } = await db
       .from('norma')
       .select(
-        'id, familia_id, codigo, titulo, edicion, tipo, proposito, audiencia, introduccion, enlace_oficial, tipo_acceso, orden, familia:familia_id ( nombre )',
+        'id, familia_id, codigo, titulo, edicion, tipo, proposito, audiencia, introduccion, contenido_principal, perfiles_relacionados, normas_vinculadas, fuentes_consultadas, enlace_oficial, tipo_acceso, orden, familia:familia_id ( nombre )',
       )
       .eq('id', normaId)
       .eq('activo', true)
@@ -151,7 +187,7 @@ export class SupabaseNormaRepository implements INormaRepository {
   private mapearNorma(fila: FilaNormaDb): NormaCatalogo {
     const familiaInfo = Array.isArray(fila.familia) ? fila.familia[0] : fila.familia;
 
-    return {
+    return enriquecerNormaConVerificado({
       id: fila.id,
       familiaId: fila.familia_id,
       familiaNombre: familiaInfo?.nombre ?? 'ISO/IEC 29110',
@@ -162,9 +198,13 @@ export class SupabaseNormaRepository implements INormaRepository {
       proposito: fila.proposito,
       audiencia: fila.audiencia,
       introduccion: fila.introduccion,
+      contenidoPrincipal: fila.contenido_principal,
+      perfilesRelacionados: fila.perfiles_relacionados,
+      normasVinculadas: fila.normas_vinculadas,
+      fuentesConsultadas: fila.fuentes_consultadas,
       enlaceOficial: fila.enlace_oficial,
       tipoAcceso: fila.tipo_acceso,
       orden: fila.orden,
-    };
+    });
   }
 }
