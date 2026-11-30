@@ -1,0 +1,443 @@
+// ============================================================================
+// ISO-GUÍA 29110 — MAIN CONTROLLER, ROUTER & AUTH DRAWER (KAN-9)
+// ============================================================================
+
+import { api } from './api.js';
+import {
+  getToken,
+  getUsuario,
+  saveSession,
+  setReducedMotion,
+  setTheme,
+  state,
+} from './state.js';
+import { escapeHtml, showToast } from './utils.js';
+import { renderBiblioteca } from './views/biblioteca.js';
+import { renderEvaluacion } from './views/evaluacion.js';
+import { renderFicha } from './views/ficha.js';
+import { renderMapa } from './views/mapa.js';
+import { renderTablero } from './views/tablero.js';
+
+const mainStage = document.getElementById('main-stage');
+const authDrawer = document.getElementById('auth-drawer');
+const drawerBackdrop = document.getElementById('drawer-backdrop');
+const authDrawerBody = document.getElementById('auth-drawer-body');
+const orgModal = document.getElementById('org-modal');
+const orgModalBackdrop = document.getElementById('org-modal-backdrop');
+let orgCreatedCallback = null;
+
+const handlers = {
+  navigate(viewName) {
+    state.view = viewName;
+    updateNavActive();
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+  },
+
+  openFicha(normaId) {
+    state.selectedNormaId = normaId;
+    state.view = 'ficha';
+    updateNavActive();
+    renderFicha(mainStage, normaId, handlers);
+    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+  },
+
+  openEvaluacionConNorma(normaId) {
+    state.selectedEvalNormaId = normaId;
+    state.selectedEvaluacionId = null;
+    state.view = 'evaluar';
+    updateNavActive();
+    renderEvaluacion(mainStage, handlers);
+    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+  },
+
+  openAuthDrawer() {
+    renderAuthDrawerContent();
+    authDrawer.hidden = false;
+    drawerBackdrop.hidden = false;
+    authDrawer.querySelector('input, button')?.focus();
+  },
+
+  openOrgModal(onCreated) {
+    orgCreatedCallback = onCreated || null;
+    const errBox = document.getElementById('org-form-error');
+    if (errBox) errBox.hidden = true;
+    document.getElementById('org-create-form')?.reset();
+    orgModal.hidden = false;
+    orgModalBackdrop.hidden = false;
+    document.getElementById('org-nombre')?.focus();
+  },
+};
+
+function closeAuthDrawer() {
+  authDrawer.hidden = true;
+  drawerBackdrop.hidden = true;
+}
+
+function closeOrgModal() {
+  orgModal.hidden = true;
+  orgModalBackdrop.hidden = true;
+}
+
+function updateNavActive() {
+  const activeKey = state.view === 'ficha' ? 'biblioteca' : state.view;
+  document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
+    const isAct = btn.getAttribute('data-nav') === activeKey;
+    btn.classList.toggle('is-active', isAct);
+    if (isAct) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+}
+
+function updateAuthUI() {
+  const user = getUsuario();
+  const dot = document.getElementById('auth-status-dot');
+  const label = document.getElementById('auth-trigger-label');
+  const footerSession = document.getElementById('session-footer-text');
+
+  if (user) {
+    dot?.classList.add('is-online');
+    if (label) label.textContent = `${user.rol.toUpperCase()} · ${user.nombre.split(' ')[0].toUpperCase()}`;
+    if (footerSession) {
+      footerSession.textContent = `SESIÓN: ${user.correo.toUpperCase()} (${user.rol.toUpperCase()})`;
+    }
+  } else {
+    dot?.classList.remove('is-online');
+    if (label) label.textContent = 'INICIAR SESIÓN';
+    if (footerSession) footerSession.textContent = 'ACCESO PÚBLICO (SOLO BIBLIOTECA)';
+  }
+}
+
+function renderAuthDrawerContent() {
+  const user = getUsuario();
+  const title = document.getElementById('auth-drawer-title');
+
+  if (user) {
+    if (title) title.textContent = 'PERFIL Y ROLES ACTIVOS';
+    const orgList = (user.organizaciones || [])
+      .map(
+        (o) => `
+          <div style="padding:10px 12px; border:1px solid var(--theme-soft); background:var(--theme-raised);">
+            <span class="mono-kicker">ORG ID: ${escapeHtml(o.organizacionId.slice(0, 8))}…</span>
+            <p style="margin:4px 0 0; font-family:var(--font-mono); font-size:11px;">
+              ROLES VSE: <strong>${(o.rolesVse || []).join(', ') || 'Sin rol VSE'}</strong>
+            </p>
+          </div>
+        `,
+      )
+      .join('');
+
+    authDrawerBody.innerHTML = `
+      <div class="meta-kv-grid">
+        <div class="meta-kv" style="grid-column:1 / -1;">
+          <span class="mono-kicker">USUARIO AUTENTICADO</span>
+          <span class="meta-kv-val">${escapeHtml(user.nombre)}</span>
+        </div>
+        <div class="meta-kv" style="grid-column:1 / -1;">
+          <span class="mono-kicker">CORREO ELECTRÓNICO</span>
+          <span class="meta-kv-val">${escapeHtml(user.correo)}</span>
+        </div>
+        <div class="meta-kv">
+          <span class="mono-kicker">ROL PLATAFORMA (M7)</span>
+          <span class="meta-kv-val">${escapeHtml(user.rol.toUpperCase())}</span>
+        </div>
+        <div class="meta-kv">
+          <span class="mono-kicker">ROL VSE BASE</span>
+          <span class="meta-kv-val">${escapeHtml(user.rolVsePredeterminado || 'Multi-rol')}</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="mono-label">ASIGNACIONES POR ORGANIZACIÓN</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${orgList || '<span class="mono-meta">Sin asignaciones específicas.</span>'}
+        </div>
+      </div>
+
+      <button type="button" id="btn-logout" class="btn-secondary" style="width:100%;">
+        CERRAR SESIÓN
+      </button>
+    `;
+
+    authDrawerBody.querySelector('#btn-logout')?.addEventListener('click', () => {
+      saveSession(null);
+      state.organizaciones = [];
+      state.selectedOrgId = null;
+      updateAuthUI();
+      closeAuthDrawer();
+      showToast('Sesión cerrada correctamente.');
+      renderCurrentView();
+    });
+    return;
+  }
+
+  if (title) title.textContent = 'INICIAR SESIÓN';
+  authDrawerBody.innerHTML = `
+    <p class="preview-prose">
+      Autentícate con tu cuenta asignada para acceder a los paneles por rol VSE (M4), al tablero del cliente (M5)
+      y a la exportación de reportes (M6).
+    </p>
+
+    <form id="login-form" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="field">
+        <label class="mono-label" for="login-email">CORREO ELECTRÓNICO</label>
+        <input id="login-email" type="email" required autocomplete="username" placeholder="usuario@espe.edu.ec" />
+      </div>
+
+      <div class="field">
+        <label class="mono-label" for="login-password">CONTRASEÑA</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <div id="login-error" class="form-error" role="alert" hidden></div>
+
+      <button type="submit" class="btn-primary" id="login-submit-btn" style="width:100%;">
+        INGRESAR AL SISTEMA →
+      </button>
+    </form>
+
+    ${
+      state.dataSource === 'local'
+        ? `
+          <div class="demo-box">
+            <span class="mono-kicker">CUENTAS DE DEMOSTRACIÓN (MODO LOCAL · CLAVE: Espe2026!)</span>
+            <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
+              <span>ADMIN (GP/AN · TODOS)</span>
+              <span>admin@espe.edu.ec →</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
+              <span>EVALUADOR (PR/ET/GP...)</span>
+              <span>evaluador@espe.edu.ec →</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
+              <span>CLIENTE (CL · SOLO LECTURA)</span>
+              <span>cliente@fincajirah.ec →</span>
+            </button>
+          </div>
+        `
+        : ''
+    }
+  `;
+
+  authDrawerBody.querySelectorAll('[data-demo-email]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const email = btn.getAttribute('data-demo-email');
+      const eInput = authDrawerBody.querySelector('#login-email');
+      const pInput = authDrawerBody.querySelector('#login-password');
+      if (eInput) eInput.value = email;
+      if (pInput) pInput.value = 'Espe2026!';
+      authDrawerBody.querySelector('#login-form')?.requestSubmit();
+    });
+  });
+
+  authDrawerBody.querySelector('#login-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const correo = authDrawerBody.querySelector('#login-email')?.value.trim();
+    const password = authDrawerBody.querySelector('#login-password')?.value;
+    const errEl = authDrawerBody.querySelector('#login-error');
+    const submitBtn = authDrawerBody.querySelector('#login-submit-btn');
+
+    if (errEl) errEl.hidden = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const sesion = await api.login(correo, password);
+      saveSession(sesion);
+      updateAuthUI();
+      closeAuthDrawer();
+      showToast(`Bienvenido, ${sesion.usuario.nombre}.`);
+      // Si es cliente/consultor, llevar directo al tablero M5
+      if (sesion.usuario.rol === 'consultor') {
+        handlers.navigate('tablero');
+      } else {
+        renderCurrentView();
+      }
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+function renderCurrentView() {
+  if (state.view === 'biblioteca') {
+    renderBiblioteca(mainStage, handlers);
+  } else if (state.view === 'ficha' && state.selectedNormaId) {
+    renderFicha(mainStage, state.selectedNormaId, handlers);
+  } else if (state.view === 'mapa') {
+    renderMapa(mainStage, handlers);
+  } else if (state.view === 'evaluar') {
+    renderEvaluacion(mainStage, handlers);
+  } else if (state.view === 'tablero') {
+    renderTablero(mainStage, handlers);
+  } else {
+    renderBiblioteca(mainStage, handlers);
+  }
+}
+
+async function bootstrap() {
+  // Preferencias visuales
+  setTheme(state.theme);
+  setReducedMotion(state.reducedMotion);
+  const themeLbl = document.getElementById('theme-label');
+  if (themeLbl) themeLbl.textContent = state.theme === 'dark' ? 'LIGHT' : 'DARK';
+  document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(state.theme === 'dark'));
+  document.getElementById('btn-motion-toggle')?.setAttribute('aria-pressed', String(state.reducedMotion));
+
+  // Global navigation
+  document.querySelectorAll('[data-nav]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      handlers.navigate(el.getAttribute('data-nav'));
+    });
+  });
+
+  // Theme & Motion toggles
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', (e) => {
+    const next = state.theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    if (themeLbl) themeLbl.textContent = next === 'dark' ? 'LIGHT' : 'DARK';
+    e.currentTarget.setAttribute('aria-pressed', String(next === 'dark'));
+    if (state.view === 'tablero') renderTablero(mainStage, handlers);
+  });
+
+  document.getElementById('btn-motion-toggle')?.addEventListener('click', (e) => {
+    setReducedMotion(!state.reducedMotion);
+    e.currentTarget.setAttribute('aria-pressed', String(state.reducedMotion));
+  });
+
+  // Auth Drawer & Org Modal triggers
+  document.getElementById('btn-auth-open')?.addEventListener('click', () => handlers.openAuthDrawer());
+  document.getElementById('btn-auth-close')?.addEventListener('click', closeAuthDrawer);
+  drawerBackdrop?.addEventListener('click', closeAuthDrawer);
+
+  document.getElementById('btn-org-close')?.addEventListener('click', closeOrgModal);
+  document.getElementById('btn-org-cancel')?.addEventListener('click', closeOrgModal);
+  orgModalBackdrop?.addEventListener('click', closeOrgModal);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAuthDrawer();
+      closeOrgModal();
+    }
+  });
+
+  // Org creation submit (RF-05)
+  document.getElementById('org-create-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('org-form-error');
+    if (errBox) errBox.hidden = true;
+
+    const form = e.currentTarget;
+    const payload = {
+      nombre: form.nombre.value.trim(),
+      numero_personas: Number(form.numero_personas.value),
+      perfil_objetivo: form.perfil_objetivo.value,
+      descripcion: form.descripcion.value.trim(),
+    };
+
+    try {
+      const res = await api.crearOrganizacion(getToken(), payload);
+      // Refrescar perfil para incluir la nueva org asignada
+      try {
+        const me = await api.getMe(getToken());
+        if (me?.usuario) {
+          saveSession({ ...state.session, usuario: me.usuario });
+          updateAuthUI();
+        }
+      } catch {
+        // continuar
+      }
+      state.selectedOrgId = res.organizacion.id;
+      closeOrgModal();
+      showToast(`Organización "${res.organizacion.nombre}" registrada.`);
+      if (orgCreatedCallback) orgCreatedCallback();
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = err.message;
+        errBox.hidden = false;
+      }
+    }
+  });
+
+  // Validar salud API + cargar catálogo público (familias y normas)
+  const sq = document.getElementById('api-live-square');
+  const apiText = document.getElementById('api-status-text');
+  const countText = document.getElementById('catalog-count-text');
+
+  try {
+    const health = await api.getHealth();
+    state.apiOnline = true;
+    state.dataSource = health.dataSource || 'supabase';
+    if (apiText) {
+      apiText.textContent = `API ONLINE · ${state.dataSource.toUpperCase()}`;
+    }
+
+    // Validar sesión persistida si existe
+    if (getToken()) {
+      try {
+        const me = await api.getMe(getToken());
+        if (me?.usuario) {
+          saveSession({ ...state.session, usuario: me.usuario });
+        }
+      } catch {
+        saveSession(null);
+      }
+    }
+    updateAuthUI();
+
+    const [famRes, normRes] = await Promise.all([
+      api.getFamilias(),
+      api.getNormas(),
+    ]);
+    state.familias = famRes.familias || [];
+    state.normas = normRes.normas || [];
+
+    if (countText) {
+      countText.textContent = `${state.familias.length} FAMILIA · ${state.normas.length} PARTES VERIFICADAS`;
+    }
+
+    renderCurrentView();
+  } catch (err) {
+    const esErrorBd = state.apiOnline;
+    if (!esErrorBd) {
+      sq?.classList.add('is-err');
+      if (apiText) apiText.textContent = 'API DESCONECTADA';
+    } else {
+      sq?.classList.add('is-warn');
+      if (apiText) apiText.textContent = 'API ONLINE · ERROR EN BD';
+    }
+    updateAuthUI();
+
+    mainStage.innerHTML = `
+      <section class="blueprint-stage" style="flex:1; justify-content:center; align-items:center;">
+        <div class="blueprint-frame" style="max-width:620px; width:100%;">
+          <span class="crosshair tl" aria-hidden="true">+</span>
+          <span class="crosshair tr" aria-hidden="true">+</span>
+          <span class="crosshair bl" aria-hidden="true">+</span>
+          <span class="crosshair br" aria-hidden="true">+</span>
+          <p class="mono-kicker">${esErrorBd ? 'API ACTIVA · ERROR DE PERMISOS EN BASE DE DATOS' : 'SIN CONEXIÓN CON EL BACKEND'}</p>
+          <h1 style="margin:6px 0 0; font-size:28px; letter-spacing:-0.03em;">
+            ${esErrorBd ? 'ERROR AL CONSULTAR SUPABASE' : 'NO SE PUDO CONECTAR A LA API REST'}
+          </h1>
+          <p class="preview-prose">${escapeHtml(err.message)}</p>
+          <p class="mono-meta" style="text-transform:none; line-height:1.5;">
+            ${
+              esErrorBd
+                ? 'Para usar Supabase: ejecuta <code>supabase/sql/07_grants_y_enlaces_verificados.sql</code> en el SQL Editor. Para pruebas locales inmediatas: coloca <code>DATA_SOURCE=local</code> en <code>backend/.env</code> y reinicia el backend.'
+                : 'Inicia el servidor backend en <code>backend/</code> con <code>npm run dev</code> (puerto 4000) y recarga esta página.'
+            }
+          </p>
+          <button type="button" class="btn-primary" id="btn-retry-boot">REINTENTAR CONEXIÓN →</button>
+        </div>
+      </section>
+    `;
+    mainStage.querySelector('#btn-retry-boot')?.addEventListener('click', () => bootstrap());
+  }
+}
+
+bootstrap();

@@ -4,14 +4,20 @@ import {
   EstadoCicloEvaluacion,
   EstadoTrabajo,
   EvaluacionConDetalles,
+  EvidenciaDetalle,
+  EvidenciaRegistroEntrada,
   OrganizacionResumen,
   RolVse,
+  UsuarioPerfil,
   ValorRespuesta,
 } from '../../domain/models/types';
 import {
+  ActualizarEvaluacionPersistencia,
   CrearEvaluacionPersistencia,
+  CrearOrganizacionPersistencia,
   IEvaluacionRepository,
 } from '../../domain/ports/repositories';
+import { esAdministradorPlataforma } from '../../domain/services/AccesoOrganizacion';
 import { AppEnvConfig } from './env';
 import { createSupabaseDataClient } from './supabaseClient';
 
@@ -20,6 +26,19 @@ interface FilaOrganizacionDb {
   nombre: string;
   numero_personas: number;
   perfil_objetivo: string;
+  descripcion: string | null;
+}
+
+interface FilaEvidenciaDb {
+  id: string;
+  respuesta_id: string;
+  tipo: 'archivo' | 'enlace';
+  ruta: string;
+  descripcion: string | null;
+  version: string;
+  nombre_archivo: string | null;
+  rol_autor: RolVse | null;
+  created_at: string;
 }
 
 interface FilaEvaluacionDb {
@@ -47,6 +66,7 @@ interface FilaEvaluacionDb {
     rol_aportante: RolVse | null;
     validado_por_cliente: boolean;
     fecha: string;
+    evidencia?: FilaEvidenciaDb[] | null;
   }> | null;
 }
 
@@ -71,12 +91,97 @@ const SELECT_EVALUACION_COMPLETA = `
     responsable,
     rol_aportante,
     validado_por_cliente,
-    fecha
+    fecha,
+    evidencia (
+      id,
+      respuesta_id,
+      tipo,
+      ruta,
+      descripcion,
+      version,
+      nombre_archivo,
+      rol_autor,
+      created_at
+    )
   )
 `;
 
 export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
   constructor(private readonly config: AppEnvConfig) {}
+
+  public async listarOrganizaciones(
+    usuario: UsuarioPerfil,
+  ): Promise<OrganizacionResumen[]> {
+    const db = createSupabaseDataClient(this.config);
+    let query = db
+      .from('organizacion')
+      .select('id, nombre, numero_personas, perfil_objetivo, descripcion')
+      .order('created_at', { ascending: false });
+
+    if (!esAdministradorPlataforma(usuario)) {
+      const ids = usuario.organizaciones.map((o) => o.organizacionId);
+      if (ids.length === 0) return [];
+      query = query.in('id', ids);
+    }
+
+    const { data, error } = await query.returns<FilaOrganizacionDb[]>();
+    if (error) {
+      throw new ExternalServiceError(
+        `Error al listar organizaciones en Supabase: ${error.message}`,
+      );
+    }
+
+    return (data ?? []).map((o) => ({
+      id: o.id,
+      nombre: o.nombre,
+      numeroPersonas: o.numero_personas,
+      perfilObjetivo: o.perfil_objetivo,
+      descripcion: o.descripcion,
+    }));
+  }
+
+  public async crearOrganizacion(
+    datos: CrearOrganizacionPersistencia,
+  ): Promise<OrganizacionResumen> {
+    const db = createSupabaseDataClient(this.config);
+    const { data, error } = await db
+      .from('organizacion')
+      .insert({
+        nombre: datos.nombre,
+        numero_personas: datos.numeroPersonas,
+        perfil_objetivo: datos.perfilObjetivo,
+        descripcion: datos.descripcion ?? null,
+      })
+      .select('id, nombre, numero_personas, perfil_objetivo, descripcion')
+      .single<FilaOrganizacionDb>();
+
+    if (error || !data) {
+      throw new ExternalServiceError(
+        `Error al registrar la organización en Supabase: ${error?.message ?? 'sin respuesta'}`,
+      );
+    }
+
+    const roles = datos.rolesCreador?.length
+      ? datos.rolesCreador
+      : (['GP', 'LT', 'AN', 'DIS', 'PR', 'ET'] as RolVse[]);
+
+    await db.from('organizacion_usuario').upsert(
+      {
+        organizacion_id: data.id,
+        usuario_id: datos.creadorUsuarioId,
+        roles_vse: roles,
+      },
+      { onConflict: 'organizacion_id,usuario_id' },
+    );
+
+    return {
+      id: data.id,
+      nombre: data.nombre,
+      numeroPersonas: data.numero_personas,
+      perfilObjetivo: data.perfil_objetivo,
+      descripcion: data.descripcion,
+    };
+  }
 
   public async obtenerOrganizacionPorId(
     organizacionId: string,
@@ -85,7 +190,7 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
 
     const { data, error } = await db
       .from('organizacion')
-      .select('id, nombre, numero_personas, perfil_objetivo')
+      .select('id, nombre, numero_personas, perfil_objetivo, descripcion')
       .eq('id', organizacionId)
       .maybeSingle<FilaOrganizacionDb>();
 
@@ -102,6 +207,7 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
       nombre: data.nombre,
       numeroPersonas: data.numero_personas,
       perfilObjetivo: data.perfil_objetivo,
+      descripcion: data.descripcion,
     };
   }
 
@@ -143,11 +249,39 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
         rol_aportante: r.rolAportante ?? null,
       }));
 
-      const { error: respError } = await db.from('respuesta').insert(filasRespuestas);
+      const { data: respInsertadas, error: respError } = await db
+        .from('respuesta')
+        .insert(filasRespuestas)
+        .select('id, item_id')
+        .returns<Array<{ id: string; item_id: string }>>();
       if (respError) {
         throw new ExternalServiceError(
           `Error al guardar las respuestas de la evaluación: ${respError.message}`,
         );
+      }
+
+      const mapaRespuestas = new Map(
+        (respInsertadas ?? []).map((r) => [r.item_id, r.id]),
+      );
+      const filasEvidencias = [];
+      for (const r of datos.respuestas) {
+        const respId = mapaRespuestas.get(r.itemId);
+        if (!respId || !r.evidencias?.length) continue;
+        for (const ev of r.evidencias) {
+          filasEvidencias.push({
+            respuesta_id: respId,
+            tipo: ev.tipo,
+            ruta: ev.ruta,
+            descripcion: ev.descripcion ?? null,
+            version: ev.version ?? 'v1.0',
+            nombre_archivo: ev.nombreArchivo ?? null,
+            subido_por_id: datos.evaluadorId,
+            rol_autor: ev.rolAutor ?? r.rolAportante ?? null,
+          });
+        }
+      }
+      if (filasEvidencias.length > 0) {
+        await db.from('evidencia').insert(filasEvidencias);
       }
     }
 
@@ -159,6 +293,104 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
     }
 
     return creada;
+  }
+
+  public async actualizarEvaluacion(
+    datos: ActualizarEvaluacionPersistencia,
+  ): Promise<EvaluacionConDetalles> {
+    const db = createSupabaseDataClient(this.config);
+
+    const { error: evalError } = await db
+      .from('evaluacion')
+      .update({
+        porcentaje: datos.porcentaje,
+        estado: datos.estado,
+        estado_ciclo: datos.estadoCiclo,
+        observacion_general: datos.observacionGeneral ?? null,
+      })
+      .eq('id', datos.evaluacionId);
+
+    if (evalError) {
+      throw new ExternalServiceError(
+        `Error al actualizar la evaluación en Supabase: ${evalError.message}`,
+      );
+    }
+
+    if (datos.respuestas.length > 0) {
+      const filasRespuestas = datos.respuestas.map((r) => ({
+        evaluacion_id: datos.evaluacionId,
+        item_id: r.itemId,
+        valor: r.valor,
+        estado_trabajo:
+          r.estadoTrabajo ?? (r.valor === 'C' ? 'aprobado' : 'en_revision'),
+        observacion: r.observacion ?? null,
+        accion_mejora: r.accionMejora ?? null,
+        responsable: r.responsable ?? null,
+        rol_aportante: r.rolAportante ?? null,
+      }));
+
+      const { error: respError } = await db
+        .from('respuesta')
+        .upsert(filasRespuestas, { onConflict: 'evaluacion_id,item_id' });
+
+      if (respError) {
+        throw new ExternalServiceError(
+          `Error al actualizar las respuestas: ${respError.message}`,
+        );
+      }
+    }
+
+    const actualizada = await this.obtenerEvaluacionPorId(datos.evaluacionId);
+    if (!actualizada) {
+      throw new ExternalServiceError(
+        'No fue posible recuperar la evaluación actualizada en Supabase.',
+      );
+    }
+
+    return actualizada;
+  }
+
+  public async registrarEvidencia(
+    respuestaId: string,
+    evidencia: EvidenciaRegistroEntrada,
+    usuarioId: string,
+  ): Promise<EvidenciaDetalle> {
+    const db = createSupabaseDataClient(this.config);
+
+    const { data, error } = await db
+      .from('evidencia')
+      .insert({
+        respuesta_id: respuestaId,
+        tipo: evidencia.tipo,
+        ruta: evidencia.ruta,
+        descripcion: evidencia.descripcion ?? null,
+        version: evidencia.version ?? 'v1.0',
+        nombre_archivo: evidencia.nombreArchivo ?? null,
+        subido_por_id: usuarioId,
+        rol_autor: evidencia.rolAutor ?? null,
+      })
+      .select(
+        'id, respuesta_id, tipo, ruta, descripcion, version, nombre_archivo, rol_autor, created_at',
+      )
+      .single<FilaEvidenciaDb>();
+
+    if (error || !data) {
+      throw new ExternalServiceError(
+        `Error al registrar la evidencia en Supabase: ${error?.message ?? 'sin respuesta'}`,
+      );
+    }
+
+    return {
+      id: data.id,
+      respuestaId: data.respuesta_id,
+      tipo: data.tipo,
+      ruta: data.ruta,
+      descripcion: data.descripcion,
+      version: data.version,
+      nombreArchivo: data.nombre_archivo,
+      rolAutor: data.rol_autor,
+      createdAt: data.created_at,
+    };
   }
 
   public async listarEvaluacionesPorOrganizacion(
@@ -229,6 +461,17 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
         rolAportante: r.rol_aportante,
         validadoPorCliente: r.validado_por_cliente,
         fecha: r.fecha,
+        evidencias: (r.evidencia ?? []).map((ev) => ({
+          id: ev.id,
+          respuestaId: ev.respuesta_id,
+          tipo: ev.tipo,
+          ruta: ev.ruta,
+          descripcion: ev.descripcion,
+          version: ev.version,
+          nombreArchivo: ev.nombre_archivo,
+          rolAutor: ev.rol_autor,
+          createdAt: ev.created_at,
+        })),
       })),
     };
   }
