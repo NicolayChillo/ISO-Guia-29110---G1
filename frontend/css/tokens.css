@@ -4,6 +4,7 @@
    ============================================================================ */
 
 :root {
+  color-scheme: light;
   /* Light Theme — Warm Archival Paper */
   --theme-page: #f5f5f0;
   --theme-raised: #eeeee7;
@@ -48,29 +49,30 @@
 }
 
 :root[data-theme="dark"] {
-  /* Dark Theme — Pure Black Technical Console */
-  --theme-page: #000000;
-  --theme-raised: #0a0a0a;
-  --theme-cell: #171717;
-  --theme-header: rgba(0, 0, 0, 0.96);
-  --theme-ink: #ededed;
-  --theme-body: #b8b8b8;
-  --theme-muted: #9a9a9a;
-  --theme-line: #333333;
-  --theme-soft: #262626;
-  --theme-grid: rgba(255, 255, 255, 0.045);
-  --theme-invert-bg: #ededed;
-  --theme-invert-fg: #000000;
-  --theme-scrollbar: #555555;
+  color-scheme: dark;
+  /* Dark Theme — Pure Black Technical Console (high-contrast legible typography) */
+  --theme-page: #09090b;
+  --theme-raised: #111114;
+  --theme-cell: #1a1a1f;
+  --theme-header: rgba(9, 9, 11, 0.96);
+  --theme-ink: #f4f4ef;
+  --theme-body: #d2d2ca;
+  --theme-muted: #a4a49c;
+  --theme-line: #3a3a40;
+  --theme-soft: #27272c;
+  --theme-grid: rgba(244, 244, 239, 0.055);
+  --theme-invert-bg: #f4f4ef;
+  --theme-invert-fg: #09090b;
+  --theme-scrollbar: #52525b;
 
-  --status-ok: #46c873;
-  --status-ok-bg: rgba(70, 200, 115, 0.14);
-  --status-warn: #e4ac60;
-  --status-warn-bg: rgba(228, 172, 96, 0.16);
-  --status-err: #ff6242;
-  --status-err-bg: rgba(255, 98, 66, 0.16);
-  --status-na: #9a9a9a;
-  --status-na-bg: rgba(154, 154, 154, 0.14);
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.16);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.16);
+  --status-err: #fb7185;
+  --status-err-bg: rgba(251, 113, 133, 0.18);
+  --status-na: #a4a49c;
+  --status-na-bg: rgba(164, 164, 156, 0.16);
 }
 
 /* Reduced Motion Accessibility */

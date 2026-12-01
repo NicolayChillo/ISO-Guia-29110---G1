@@ -284,8 +284,14 @@ async function bootstrap() {
   setTheme(state.theme);
   setReducedMotion(state.reducedMotion);
   const themeLbl = document.getElementById('theme-label');
-  if (themeLbl) themeLbl.textContent = state.theme === 'dark' ? 'LIGHT' : 'DARK';
-  document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(state.theme === 'dark'));
+  const themeIcon = document.getElementById('theme-icon');
+  const syncThemeButton = (theme) => {
+    const isDark = theme === 'dark';
+    if (themeLbl) themeLbl.textContent = isDark ? 'MODO CLARO' : 'MODO OSCURO';
+    if (themeIcon) themeIcon.textContent = isDark ? '☀' : '☾';
+    document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(isDark));
+  };
+  syncThemeButton(state.theme);
   document.getElementById('btn-motion-toggle')?.setAttribute('aria-pressed', String(state.reducedMotion));
 
   // Global navigation
@@ -297,11 +303,10 @@ async function bootstrap() {
   });
 
   // Theme & Motion toggles
-  document.getElementById('btn-theme-toggle')?.addEventListener('click', (e) => {
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
     const next = state.theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    if (themeLbl) themeLbl.textContent = next === 'dark' ? 'LIGHT' : 'DARK';
-    e.currentTarget.setAttribute('aria-pressed', String(next === 'dark'));
+    syncThemeButton(next);
     if (state.view === 'tablero') renderTablero(mainStage, handlers);
   });
 
