@@ -510,4 +510,93 @@ describe('Endpoints base API REST + Auth (ISO-05)', () => {
 
     expect(response.status).toBe(403);
   });
+
+  it('GET /evaluaciones/:id/cumplimiento responde 404 si la evaluación no existe', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .get('/evaluaciones/66666666-6666-4666-8666-666666666666/cumplimiento')
+      .set('Authorization', 'Bearer token-consultor-valido');
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('GET /evaluaciones/:id/cumplimiento rechaza con 403 a un usuario de otra organización', async () => {
+    const { app } = buildTestDependencies();
+
+    const postRes = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [{ item_id: ITEM_GP1, valor: 'C', rol_aportante: 'GP' }],
+      });
+
+    expect(postRes.status).toBe(201);
+
+    const response = await request(app)
+      .get(`/evaluaciones/${EVAL_ID}/cumplimiento`)
+      .set('Authorization', 'Bearer token-ajeno-valido');
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
+  });
+
+  it('GET /evaluaciones/:id/cumplimiento rechaza con 400 un identificador que no es UUID', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .get('/evaluaciones/evaluacion-invalida/cumplimiento')
+      .set('Authorization', 'Bearer token-consultor-valido');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('POST /evaluaciones rechaza con 400 un roles_vse que no pertenece al Perfil Básico', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          {
+            item_id: ITEM_GP1,
+            valor: 'C',
+            rol_aportante: 'XX',
+          },
+        ],
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.message).toMatch(/GP, LT, AN, DIS, PR, ET, CL/);
+  });
+
+  it('POST /evaluaciones rechaza con 403 cuando el ítem no admite el rol VSE aportante', async () => {
+    const { app } = buildTestDependencies();
+
+    const response = await request(app)
+      .post('/evaluaciones')
+      .set('Authorization', 'Bearer token-evaluador-valido')
+      .send({
+        organizacion_id: ORG_ID,
+        norma_id: NORMA_ID,
+        respuestas: [
+          {
+            item_id: ITEM_GP2,
+            valor: 'C',
+            rol_aportante: 'AN',
+          },
+        ],
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.message).toMatch(/GP\.1\.2/);
+  });
 });
