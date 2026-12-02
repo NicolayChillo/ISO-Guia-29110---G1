@@ -183,4 +183,110 @@ export const api = {
     URL.revokeObjectURL(url);
     return filename;
   },
+
+  // --- Módulo M7: Administración (RF-15 · ISO-11) ---
+  adminCrearFamilia(token, body) {
+    return requestJson('/admin/familias', { method: 'POST', token, body });
+  },
+
+  adminActualizarFamilia(token, id, body) {
+    return requestJson(`/admin/familias/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      token,
+      body,
+    });
+  },
+
+  adminEliminarFamilia(token, id) {
+    return requestJson(`/admin/familias/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  adminCrearNorma(token, body) {
+    return requestJson('/admin/normas', { method: 'POST', token, body });
+  },
+
+  adminActualizarNorma(token, id, body) {
+    return requestJson(`/admin/normas/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      token,
+      body,
+    });
+  },
+
+  adminEliminarNorma(token, id) {
+    return requestJson(`/admin/normas/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  adminGetApartados(token, normaId) {
+    return requestJson(`/admin/normas/${encodeURIComponent(normaId)}/apartados`, {
+      token,
+    });
+  },
+
+  adminCrearApartado(token, body) {
+    return requestJson('/admin/apartados', { method: 'POST', token, body });
+  },
+
+  adminActualizarApartado(token, id, body) {
+    return requestJson(`/admin/apartados/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      token,
+      body,
+    });
+  },
+
+  adminEliminarApartado(token, id) {
+    return requestJson(`/admin/apartados/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  adminCrearItem(token, body) {
+    return requestJson('/admin/items', { method: 'POST', token, body });
+  },
+
+  adminActualizarItem(token, id, body) {
+    return requestJson(`/admin/items/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      token,
+      body,
+    });
+  },
+
+  adminEliminarItem(token, id) {
+    return requestJson(`/admin/items/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  adminGetUsuarios(token) {
+    return requestJson('/admin/usuarios', { token });
+  },
+
+  adminCrearUsuario(token, body) {
+    return requestJson('/admin/usuarios', { method: 'POST', token, body });
+  },
+
+  adminActualizarUsuario(token, id, body) {
+    return requestJson(`/admin/usuarios/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      token,
+      body,
+    });
+  },
+
+  adminEliminarUsuario(token, id) {
+    return requestJson(`/admin/usuarios/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
 };

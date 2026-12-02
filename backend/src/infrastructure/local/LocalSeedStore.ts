@@ -1,24 +1,38 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { UnauthorizedError } from '../../domain/errors/DomainError';
 import {
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from '../../domain/errors/DomainError';
+import {
+  ActualizarUsuarioAdminInput,
+  ApartadoCatalogo,
+  CrearUsuarioAdminInput,
   EvaluacionConDetalles,
   EvidenciaDetalle,
   EvidenciaRegistroEntrada,
   FamiliaCatalogo,
   FiltroNormas,
+  GuardarApartadoInput,
+  GuardarFamiliaInput,
+  GuardarItemInput,
+  GuardarNormaInput,
   ItemNormaCatalogo,
   NormaCatalogo,
   OrganizacionResumen,
   RolVse,
   SesionAutenticada,
+  UsuarioAdminDetalle,
   UsuarioPerfil,
 } from '../../domain/models/types';
 import {
   ActualizarEvaluacionPersistencia,
   CrearEvaluacionPersistencia,
   CrearOrganizacionPersistencia,
+  IAdminRepository,
   IAuthGateway,
   IEvaluacionRepository,
   INormaRepository,
@@ -35,12 +49,23 @@ import {
 interface CuentaLocal {
   perfil: UsuarioPerfil;
   passwordHash: string;
+  activo: boolean;
+  createdAt: string;
+}
+
+interface CatalogoPersistidoLocal {
+  familias: FamiliaCatalogo[];
+  normas: NormaCatalogo[];
+  apartados: ApartadoCatalogo[];
+  itemsPorNorma: Record<string, ItemNormaCatalogo[]>;
+  cuentas: CuentaLocal[];
 }
 
 interface PersistenciaLocal {
   organizaciones: OrganizacionResumen[];
   evaluaciones: EvaluacionConDetalles[];
   asignacionesExtra: Record<string, Array<{ organizacionId: string; rolesVse: RolVse[] }>>;
+  catalogoAdmin?: CatalogoPersistidoLocal;
 }
 
 function deterministicUuid(seed: string): string {
@@ -90,34 +115,39 @@ function parseSqlItemsPerfilBasico(normaId: string): ItemNormaCatalogo[] {
   const items: ItemNormaCatalogo[] = [];
   const reItem =
     /\('([A-Z]+\.\d+)',\s*'([A-Z]+\.\d+\.\d+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*ARRAY\[([^\]]+)\]::TEXT\[\],\s*(\d+)\)/g;
-  while ((m = reItem.exec(sql)) !== null) {
-    const apCodigo = m[1] ?? '';
-    const codigo = m[2] ?? '';
-    const enunciado = m[3] ?? '';
-    const producto = m[4] ?? null;
-    const rolResp = m[5] ?? '';
-    const rolesRaw = m[6] ?? '';
-    const apInfo = apartadosNombres.get(apCodigo) ?? {
-      proceso: apCodigo.split('.')[0] ?? 'GP',
-      nombre: apCodigo,
-    };
-    const rolesVse = rolesRaw
-      .split(',')
-      .map((s) => s.replace(/['"\s]/g, '') as RolVse)
-      .filter(Boolean);
+    let ord = 0;
+    while ((m = reItem.exec(sql)) !== null) {
+      ord += 1;
+      const apCodigo = m[1] ?? '';
+      const codigo = m[2] ?? '';
+      const enunciado = m[3] ?? '';
+      const producto = m[4] ?? null;
+      const rolResp = m[5] ?? '';
+      const rolesRaw = m[6] ?? '';
+      const ordenSql = Number(m[7] ?? ord);
+      const apInfo = apartadosNombres.get(apCodigo) ?? {
+        proceso: apCodigo.split('.')[0] ?? 'GP',
+        nombre: apCodigo,
+      };
+      const rolesVse = rolesRaw
+        .split(',')
+        .map((s) => s.replace(/['"\s]/g, '') as RolVse)
+        .filter(Boolean);
 
-    items.push({
-      id: deterministicUuid(`item:${normaId}:${codigo}`),
-      codigo,
-      enunciado,
-      productoEsperado: producto,
-      rolResponsable: rolResp,
-      rolesVse,
-      apartadoCodigo: apCodigo,
-      apartadoNombre: apInfo.nombre,
-      proceso: apInfo.proceso,
-    });
-  }
+      items.push({
+        id: deterministicUuid(`item:${normaId}:${codigo}`),
+        apartadoId: deterministicUuid(`apartado:${normaId}:${apCodigo}`),
+        codigo,
+        enunciado,
+        productoEsperado: producto,
+        rolResponsable: rolResp,
+        rolesVse,
+        apartadoCodigo: apCodigo,
+        apartadoNombre: apInfo.nombre,
+        proceso: apInfo.proceso,
+        orden: ordenSql,
+      });
+    }
 
   return items;
 }
@@ -148,6 +178,7 @@ function parseSqlItemsOtrasPartes(normasPorCodigo: Map<string, NormaCatalogo>): 
     const lista = mapa.get(norma.id) ?? [];
     lista.push({
       id: deterministicUuid(`item:${norma.id}:${codigo}`),
+      apartadoId: deterministicUuid(`apartado:${norma.id}:VER`),
       codigo,
       enunciado,
       productoEsperado: producto,
@@ -156,6 +187,7 @@ function parseSqlItemsOtrasPartes(normasPorCodigo: Map<string, NormaCatalogo>): 
       apartadoCodigo: 'VER',
       apartadoNombre: norma.titulo,
       proceso: 'VER',
+      orden: Number(m[7] ?? lista.length + 1),
     });
     mapa.set(norma.id, lista);
   }
@@ -196,12 +228,13 @@ function parseSqlDetallesNormas(): Map<
 }
 
 export class LocalSeedStore
-  implements IAuthGateway, INormaRepository, IEvaluacionRepository
+  implements IAuthGateway, INormaRepository, IEvaluacionRepository, IAdminRepository
 {
-  private readonly familias: FamiliaCatalogo[];
-  private readonly normas: NormaCatalogo[];
+  private familias: FamiliaCatalogo[];
+  private normas: NormaCatalogo[];
+  private readonly apartadosPorNorma = new Map<string, ApartadoCatalogo[]>();
   private readonly itemsPorNorma: Map<string, ItemNormaCatalogo[]>;
-  private readonly cuentas: CuentaLocal[];
+  private cuentas: CuentaLocal[];
   private readonly tokensActivos = new Map<string, string>();
   private readonly storagePath: string;
   private estado: PersistenciaLocal;
@@ -265,6 +298,29 @@ export class LocalSeedStore
       );
     }
 
+    for (const [normaId, listaItems] of this.itemsPorNorma.entries()) {
+      const vistos = new Map<string, ApartadoCatalogo>();
+      let ordAp = 0;
+      for (const it of listaItems) {
+        const apId =
+          it.apartadoId ?? deterministicUuid(`apartado:${normaId}:${it.apartadoCodigo}`);
+        it.apartadoId = apId;
+        if (!vistos.has(apId)) {
+          ordAp += 1;
+          vistos.set(apId, {
+            id: apId,
+            normaId,
+            codigo: it.apartadoCodigo,
+            proceso: it.proceso,
+            nombre: it.apartadoNombre,
+            descripcion: null,
+            orden: ordAp,
+          });
+        }
+      }
+      this.apartadosPorNorma.set(normaId, Array.from(vistos.values()));
+    }
+
     const orgFincaId = deterministicUuid('org:finca-jirah');
     const orgTurnoId = deterministicUuid('org:turno-salud');
 
@@ -288,6 +344,8 @@ export class LocalSeedStore
           ],
         },
         passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:00:00.000Z',
       },
       {
         perfil: {
@@ -308,6 +366,8 @@ export class LocalSeedStore
           ],
         },
         passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:05:00.000Z',
       },
       {
         perfil: {
@@ -324,10 +384,60 @@ export class LocalSeedStore
           ],
         },
         passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:10:00.000Z',
       },
     ];
 
     this.estado = this.cargarOInicializarEstado(orgFincaId, orgTurnoId, perfilBasico);
+    this.restaurarCatalogoAdminSiExiste();
+  }
+
+  private restaurarCatalogoAdminSiExiste(): void {
+    const snap = this.estado.catalogoAdmin;
+    if (!snap) return;
+    if (Array.isArray(snap.familias) && snap.familias.length > 0) {
+      this.familias = snap.familias;
+    }
+    if (Array.isArray(snap.normas) && snap.normas.length > 0) {
+      this.normas = snap.normas;
+    }
+    if (Array.isArray(snap.apartados)) {
+      this.apartadosPorNorma.clear();
+      for (const ap of snap.apartados) {
+        const list = this.apartadosPorNorma.get(ap.normaId) ?? [];
+        list.push(ap);
+        this.apartadosPorNorma.set(ap.normaId, list);
+      }
+    }
+    if (snap.itemsPorNorma && typeof snap.itemsPorNorma === 'object') {
+      this.itemsPorNorma.clear();
+      for (const [normaId, lista] of Object.entries(snap.itemsPorNorma)) {
+        this.itemsPorNorma.set(normaId, lista);
+      }
+    }
+    if (Array.isArray(snap.cuentas) && snap.cuentas.length > 0) {
+      this.cuentas = snap.cuentas;
+    }
+  }
+
+  private persistirCatalogoAdmin(): void {
+    const apartados: ApartadoCatalogo[] = [];
+    for (const lista of this.apartadosPorNorma.values()) {
+      apartados.push(...lista);
+    }
+    const itemsObj: Record<string, ItemNormaCatalogo[]> = {};
+    for (const [normaId, lista] of this.itemsPorNorma.entries()) {
+      itemsObj[normaId] = lista;
+    }
+    this.estado.catalogoAdmin = {
+      familias: this.familias,
+      normas: this.normas,
+      apartados,
+      itemsPorNorma: itemsObj,
+      cuentas: this.cuentas,
+    };
+    this.guardarEstado();
   }
 
   private cargarOInicializarEstado(
@@ -540,6 +650,9 @@ export class LocalSeedStore
     if (!cuenta) {
       throw new UnauthorizedError('Correo electrónico o contraseña incorrectos.');
     }
+    if (!cuenta.activo) {
+      throw new ForbiddenError('La cuenta de usuario se encuentra desactivada.');
+    }
 
     const accessToken = `local.${cuenta.perfil.id}.${crypto.randomBytes(12).toString('hex')}`;
     this.tokensActivos.set(accessToken, cuenta.perfil.id);
@@ -564,6 +677,9 @@ export class LocalSeedStore
     const cuenta = this.cuentas.find((c) => c.perfil.id === userId);
     if (!cuenta) {
       throw new UnauthorizedError('Token de sesión inválido o expirado.');
+    }
+    if (!cuenta.activo) {
+      throw new ForbiddenError('La cuenta de usuario se encuentra desactivada.');
     }
     return this.construirPerfilConAsignaciones(cuenta.perfil);
   }
@@ -776,5 +892,380 @@ export class LocalSeedStore
     evaluacionId: string,
   ): Promise<EvaluacionConDetalles | null> {
     return this.estado.evaluaciones.find((e) => e.id === evaluacionId) ?? null;
+  }
+
+  // --- IAdminRepository (M7 · RF-15) ---
+  public async crearFamilia(datos: GuardarFamiliaInput): Promise<FamiliaCatalogo> {
+    const dup = this.familias.find(
+      (f) => f.codigo.toLowerCase() === datos.codigo.toLowerCase(),
+    );
+    if (dup) {
+      throw new ValidationError(`Ya existe una familia con el código "${datos.codigo}".`);
+    }
+    const nueva: FamiliaCatalogo = {
+      id: crypto.randomUUID(),
+      codigo: datos.codigo,
+      nombre: datos.nombre,
+      descripcion: datos.descripcion ?? null,
+    };
+    this.familias.push(nueva);
+    this.persistirCatalogoAdmin();
+    return nueva;
+  }
+
+  public async actualizarFamilia(
+    id: string,
+    datos: Partial<GuardarFamiliaInput>,
+  ): Promise<FamiliaCatalogo> {
+    const fam = this.familias.find((f) => f.id === id);
+    if (!fam) {
+      throw new NotFoundError(`No se encontró la familia con id "${id}".`);
+    }
+    if (datos.codigo !== undefined) fam.codigo = datos.codigo;
+    if (datos.nombre !== undefined) {
+      fam.nombre = datos.nombre;
+      for (const n of this.normas) {
+        if (n.familiaId === id) n.familiaNombre = datos.codigo ?? datos.nombre;
+      }
+    }
+    if (datos.descripcion !== undefined) fam.descripcion = datos.descripcion ?? null;
+    this.persistirCatalogoAdmin();
+    return { ...fam };
+  }
+
+  public async eliminarFamilia(id: string): Promise<void> {
+    const idx = this.familias.findIndex((f) => f.id === id);
+    if (idx < 0) {
+      throw new NotFoundError(`No se encontró la familia con id "${id}".`);
+    }
+    const normasDeFamilia = this.normas.filter((n) => n.familiaId === id);
+    for (const n of normasDeFamilia) {
+      this.apartadosPorNorma.delete(n.id);
+      this.itemsPorNorma.delete(n.id);
+    }
+    this.normas = this.normas.filter((n) => n.familiaId !== id);
+    this.familias.splice(idx, 1);
+    this.persistirCatalogoAdmin();
+  }
+
+  public async crearNorma(datos: GuardarNormaInput): Promise<NormaCatalogo> {
+    const familia = this.familias.find((f) => f.id === datos.familiaId);
+    if (!familia) {
+      throw new NotFoundError(`No existe la familia con id "${datos.familiaId}".`);
+    }
+    const nueva: NormaCatalogo = {
+      id: crypto.randomUUID(),
+      familiaId: familia.id,
+      familiaNombre: familia.codigo,
+      codigo: datos.codigo,
+      titulo: datos.titulo,
+      edicion: datos.edicion,
+      tipo: datos.tipo,
+      proposito: datos.proposito ?? null,
+      audiencia: datos.audiencia,
+      introduccion: datos.introduccion,
+      contenidoPrincipal: datos.contenidoPrincipal ?? datos.proposito ?? null,
+      perfilesRelacionados: datos.perfilesRelacionados ?? null,
+      normasVinculadas: datos.normasVinculadas ?? null,
+      fuentesConsultadas: datos.fuentesConsultadas ?? null,
+      enlaceOficial: datos.enlaceOficial,
+      tipoAcceso: datos.tipoAcceso,
+      orden: datos.orden ?? this.normas.length + 1,
+    };
+    this.normas.push(nueva);
+    this.normas.sort((a, b) => a.orden - b.orden);
+    this.persistirCatalogoAdmin();
+    return { ...nueva };
+  }
+
+  public async actualizarNorma(
+    id: string,
+    datos: Partial<GuardarNormaInput>,
+  ): Promise<NormaCatalogo> {
+    const norma = this.normas.find((n) => n.id === id);
+    if (!norma) {
+      throw new NotFoundError(`No se encontró la norma con id "${id}".`);
+    }
+    if (datos.familiaId !== undefined) {
+      const fam = this.familias.find((f) => f.id === datos.familiaId);
+      if (!fam) {
+        throw new NotFoundError(`No existe la familia con id "${datos.familiaId}".`);
+      }
+      norma.familiaId = fam.id;
+      norma.familiaNombre = fam.codigo;
+    }
+    if (datos.codigo !== undefined) norma.codigo = datos.codigo;
+    if (datos.titulo !== undefined) norma.titulo = datos.titulo;
+    if (datos.edicion !== undefined) norma.edicion = datos.edicion;
+    if (datos.tipo !== undefined) norma.tipo = datos.tipo;
+    if (datos.proposito !== undefined) norma.proposito = datos.proposito;
+    if (datos.audiencia !== undefined) norma.audiencia = datos.audiencia;
+    if (datos.introduccion !== undefined) norma.introduccion = datos.introduccion;
+    if (datos.contenidoPrincipal !== undefined) {
+      norma.contenidoPrincipal = datos.contenidoPrincipal;
+    }
+    if (datos.perfilesRelacionados !== undefined) {
+      norma.perfilesRelacionados = datos.perfilesRelacionados;
+    }
+    if (datos.normasVinculadas !== undefined) {
+      norma.normasVinculadas = datos.normasVinculadas;
+    }
+    if (datos.fuentesConsultadas !== undefined) {
+      norma.fuentesConsultadas = datos.fuentesConsultadas;
+    }
+    if (datos.enlaceOficial !== undefined) norma.enlaceOficial = datos.enlaceOficial;
+    if (datos.tipoAcceso !== undefined) norma.tipoAcceso = datos.tipoAcceso;
+    if (datos.orden !== undefined) norma.orden = datos.orden;
+    this.normas.sort((a, b) => a.orden - b.orden);
+    this.persistirCatalogoAdmin();
+    return { ...norma };
+  }
+
+  public async eliminarNorma(id: string): Promise<void> {
+    const idx = this.normas.findIndex((n) => n.id === id);
+    if (idx < 0) {
+      throw new NotFoundError(`No se encontró la norma con id "${id}".`);
+    }
+    this.normas.splice(idx, 1);
+    this.apartadosPorNorma.delete(id);
+    this.itemsPorNorma.delete(id);
+    this.persistirCatalogoAdmin();
+  }
+
+  public async listarApartadosPorNorma(normaId: string): Promise<ApartadoCatalogo[]> {
+    const lista = this.apartadosPorNorma.get(normaId) ?? [];
+    return [...lista].sort((a, b) => a.orden - b.orden);
+  }
+
+  public async crearApartado(datos: GuardarApartadoInput): Promise<ApartadoCatalogo> {
+    const norma = this.normas.find((n) => n.id === datos.normaId);
+    if (!norma) {
+      throw new NotFoundError(`No existe la norma con id "${datos.normaId}".`);
+    }
+    const existentes = this.apartadosPorNorma.get(norma.id) ?? [];
+    const nuevo: ApartadoCatalogo = {
+      id: crypto.randomUUID(),
+      normaId: norma.id,
+      codigo: datos.codigo,
+      proceso: datos.proceso ?? datos.codigo.split('.')[0] ?? 'VER',
+      nombre: datos.nombre,
+      descripcion: datos.descripcion ?? null,
+      orden: datos.orden ?? existentes.length + 1,
+    };
+    existentes.push(nuevo);
+    existentes.sort((a, b) => a.orden - b.orden);
+    this.apartadosPorNorma.set(norma.id, existentes);
+    this.persistirCatalogoAdmin();
+    return { ...nuevo };
+  }
+
+  public async actualizarApartado(
+    id: string,
+    datos: Partial<GuardarApartadoInput>,
+  ): Promise<ApartadoCatalogo> {
+    for (const [normaId, lista] of this.apartadosPorNorma.entries()) {
+      const ap = lista.find((a) => a.id === id);
+      if (ap) {
+        if (datos.codigo !== undefined) ap.codigo = datos.codigo;
+        if (datos.proceso !== undefined && datos.proceso !== null) {
+          ap.proceso = datos.proceso;
+        }
+        if (datos.nombre !== undefined) ap.nombre = datos.nombre;
+        if (datos.descripcion !== undefined) ap.descripcion = datos.descripcion;
+        if (datos.orden !== undefined) ap.orden = datos.orden;
+        lista.sort((a, b) => a.orden - b.orden);
+
+        const items = this.itemsPorNorma.get(normaId) ?? [];
+        for (const it of items) {
+          if (it.apartadoId === id) {
+            it.apartadoCodigo = ap.codigo;
+            it.apartadoNombre = ap.nombre;
+            it.proceso = ap.proceso;
+          }
+        }
+        this.persistirCatalogoAdmin();
+        return { ...ap };
+      }
+    }
+    throw new NotFoundError(`No se encontró el apartado con id "${id}".`);
+  }
+
+  public async eliminarApartado(id: string): Promise<void> {
+    for (const [normaId, lista] of this.apartadosPorNorma.entries()) {
+      const idx = lista.findIndex((a) => a.id === id);
+      if (idx >= 0) {
+        lista.splice(idx, 1);
+        const items = (this.itemsPorNorma.get(normaId) ?? []).filter(
+          (it) => it.apartadoId !== id,
+        );
+        this.itemsPorNorma.set(normaId, items);
+        this.persistirCatalogoAdmin();
+        return;
+      }
+    }
+    throw new NotFoundError(`No se encontró el apartado con id "${id}".`);
+  }
+
+  public async crearItem(datos: GuardarItemInput): Promise<ItemNormaCatalogo> {
+    let apartadoEncontrado: ApartadoCatalogo | undefined;
+    for (const lista of this.apartadosPorNorma.values()) {
+      const hit = lista.find((a) => a.id === datos.apartadoId);
+      if (hit) {
+        apartadoEncontrado = hit;
+        break;
+      }
+    }
+    if (!apartadoEncontrado) {
+      throw new NotFoundError(`No existe el apartado con id "${datos.apartadoId}".`);
+    }
+
+    const items = this.itemsPorNorma.get(apartadoEncontrado.normaId) ?? [];
+    const nuevo: ItemNormaCatalogo = {
+      id: crypto.randomUUID(),
+      apartadoId: apartadoEncontrado.id,
+      codigo: datos.codigo,
+      enunciado: datos.enunciado,
+      productoEsperado: datos.productoEsperado ?? null,
+      rolResponsable: datos.rolResponsable,
+      rolesVse: datos.rolesVse,
+      apartadoCodigo: apartadoEncontrado.codigo,
+      apartadoNombre: apartadoEncontrado.nombre,
+      proceso: apartadoEncontrado.proceso,
+      orden: datos.orden ?? items.length + 1,
+    };
+    items.push(nuevo);
+    items.sort((a, b) => (a.orden ?? 1) - (b.orden ?? 1));
+    this.itemsPorNorma.set(apartadoEncontrado.normaId, items);
+    this.persistirCatalogoAdmin();
+    return { ...nuevo };
+  }
+
+  public async actualizarItem(
+    id: string,
+    datos: Partial<GuardarItemInput>,
+  ): Promise<ItemNormaCatalogo> {
+    for (const lista of this.itemsPorNorma.values()) {
+      const it = lista.find((x) => x.id === id);
+      if (it) {
+        if (datos.codigo !== undefined) it.codigo = datos.codigo;
+        if (datos.enunciado !== undefined) it.enunciado = datos.enunciado;
+        if (datos.productoEsperado !== undefined) {
+          it.productoEsperado = datos.productoEsperado;
+        }
+        if (datos.rolResponsable !== undefined) {
+          it.rolResponsable = datos.rolResponsable;
+        }
+        if (datos.rolesVse !== undefined) it.rolesVse = datos.rolesVse;
+        if (datos.orden !== undefined) it.orden = datos.orden;
+        lista.sort((a, b) => (a.orden ?? 1) - (b.orden ?? 1));
+        this.persistirCatalogoAdmin();
+        return { ...it };
+      }
+    }
+    throw new NotFoundError(`No se encontró el ítem con id "${id}".`);
+  }
+
+  public async eliminarItem(id: string): Promise<void> {
+    for (const [normaId, lista] of this.itemsPorNorma.entries()) {
+      const idx = lista.findIndex((x) => x.id === id);
+      if (idx >= 0) {
+        lista.splice(idx, 1);
+        this.itemsPorNorma.set(normaId, lista);
+        this.persistirCatalogoAdmin();
+        return;
+      }
+    }
+    throw new NotFoundError(`No se encontró el ítem con id "${id}".`);
+  }
+
+  public async listarUsuarios(): Promise<UsuarioAdminDetalle[]> {
+    return this.cuentas.map((c) => {
+      const perfil = this.construirPerfilConAsignaciones(c.perfil);
+      return {
+        ...perfil,
+        activo: c.activo,
+        createdAt: c.createdAt,
+      };
+    });
+  }
+
+  public async crearUsuario(
+    datos: CrearUsuarioAdminInput,
+  ): Promise<UsuarioAdminDetalle> {
+    const dup = this.cuentas.find(
+      (c) => c.perfil.correo.toLowerCase() === datos.correo.toLowerCase(),
+    );
+    if (dup) {
+      throw new ValidationError(`Ya existe un usuario con el correo "${datos.correo}".`);
+    }
+
+    const ahora = new Date().toISOString();
+    const nuevaCuenta: CuentaLocal = {
+      perfil: {
+        id: crypto.randomUUID(),
+        nombre: datos.nombre,
+        correo: datos.correo,
+        rol: datos.rol,
+        rolVsePredeterminado: datos.rolVsePredeterminado ?? null,
+        organizaciones: datos.organizaciones ?? [],
+      },
+      passwordHash: hashPassword(datos.password),
+      activo: true,
+      createdAt: ahora,
+    };
+    this.cuentas.push(nuevaCuenta);
+    this.persistirCatalogoAdmin();
+
+    return {
+      ...nuevaCuenta.perfil,
+      activo: true,
+      createdAt: ahora,
+    };
+  }
+
+  public async actualizarUsuario(
+    id: string,
+    datos: ActualizarUsuarioAdminInput,
+  ): Promise<UsuarioAdminDetalle> {
+    const cuenta = this.cuentas.find((c) => c.perfil.id === id);
+    if (!cuenta) {
+      throw new NotFoundError(`No se encontró el usuario con id "${id}".`);
+    }
+    if (datos.nombre !== undefined) cuenta.perfil.nombre = datos.nombre;
+    if (datos.rol !== undefined) cuenta.perfil.rol = datos.rol;
+    if (datos.rolVsePredeterminado !== undefined) {
+      cuenta.perfil.rolVsePredeterminado = datos.rolVsePredeterminado;
+    }
+    if (datos.password !== undefined) {
+      cuenta.passwordHash = hashPassword(datos.password);
+    }
+    if (datos.activo !== undefined) {
+      cuenta.activo = datos.activo;
+    }
+    if (datos.organizaciones !== undefined) {
+      cuenta.perfil.organizaciones = datos.organizaciones;
+      delete this.estado.asignacionesExtra[id];
+    }
+    this.persistirCatalogoAdmin();
+
+    const perfil = this.construirPerfilConAsignaciones(cuenta.perfil);
+    return {
+      ...perfil,
+      activo: cuenta.activo,
+      createdAt: cuenta.createdAt,
+    };
+  }
+
+  public async eliminarUsuario(id: string): Promise<void> {
+    const idx = this.cuentas.findIndex((c) => c.perfil.id === id);
+    if (idx < 0) {
+      throw new NotFoundError(`No se encontró el usuario con id "${id}".`);
+    }
+    this.cuentas.splice(idx, 1);
+    delete this.estado.asignacionesExtra[id];
+    for (const [tok, uid] of this.tokensActivos.entries()) {
+      if (uid === id) this.tokensActivos.delete(tok);
+    }
+    this.persistirCatalogoAdmin();
   }
 }
