@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: iso-guia-29110-espe
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci && npm --prefix backend run build
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: DATA_SOURCE
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: evidencias
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

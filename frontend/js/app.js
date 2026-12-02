@@ -220,27 +220,25 @@ function renderAuthDrawerContent() {
       </button>
     </form>
 
-    ${
-      state.dataSource === 'local'
-        ? `
-          <div class="demo-box">
-            <span class="mono-kicker">CUENTAS DE DEMOSTRACIÓN (MODO LOCAL · CLAVE: Espe2026!)</span>
-            <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
-              <span>ADMIN (GP/AN · TODOS)</span>
-              <span>admin@espe.edu.ec →</span>
-            </button>
-            <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
-              <span>EVALUADOR (PR/ET/GP...)</span>
-              <span>evaluador@espe.edu.ec →</span>
-            </button>
-            <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
-              <span>CLIENTE (CL · SOLO LECTURA)</span>
-              <span>cliente@fincajirah.ec →</span>
-            </button>
-          </div>
-        `
-        : ''
-    }
+    <div class="demo-box">
+      <span class="mono-kicker">CREDENCIALES DE PRUEBA OFICIALES (${state.dataSource.toUpperCase()} · CLAVE: Espe2026!)</span>
+      <button type="button" class="demo-account-btn" data-demo-email="docente@espe.edu.ec">
+        <span>DOCENTE (CONSULTA · CHECKLIST · EVIDENCIAS)</span>
+        <span>docente@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
+        <span>ADMIN (M7 CATÁLOGO Y USUARIOS)</span>
+        <span>admin@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
+        <span>EVALUADOR EQUIPO (PR/ET/GP...)</span>
+        <span>evaluador@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
+        <span>CLIENTE (CL · SOLO LECTURA TABLERO)</span>
+        <span>cliente@fincajirah.ec →</span>
+      </button>
+    </div>
   `;
 
   authDrawerBody.querySelectorAll('[data-demo-email]').forEach((btn) => {
