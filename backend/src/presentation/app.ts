@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { AdministrarPlataformaUseCase } from '../application/use-cases/AdministrarPlataformaUseCase';
 import { CalcularCumplimientoUseCase } from '../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../application/use-cases/CrearEvaluacionUseCase';
 import { ExportarReporteUseCase } from '../application/use-cases/ExportarReporteUseCase';
@@ -12,6 +13,7 @@ import { ListarNormasUseCase } from '../application/use-cases/ListarNormasUseCas
 import { LoginUseCase } from '../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../application/use-cases/ObtenerTableroUseCase';
 import {
+  IAdminRepository,
   IAuthGateway,
   IEvaluacionRepository,
   INormaRepository,
@@ -21,6 +23,7 @@ import { LocalSeedStore } from '../infrastructure/local/LocalSeedStore';
 import { CsvReportGenerator } from '../infrastructure/reportes/CsvReportGenerator';
 import { ExcelReportGenerator } from '../infrastructure/reportes/ExcelReportGenerator';
 import { loadEnvConfig } from '../infrastructure/supabase/env';
+import { SupabaseAdminRepository } from '../infrastructure/supabase/SupabaseAdminRepository';
 import { SupabaseAuthGateway } from '../infrastructure/supabase/SupabaseAuthGateway';
 import { SupabaseEvaluacionRepository } from '../infrastructure/supabase/SupabaseEvaluacionRepository';
 import { SupabaseNormaRepository } from '../infrastructure/supabase/SupabaseNormaRepository';
@@ -31,6 +34,7 @@ export interface AppDependencies {
   authGateway: IAuthGateway;
   normaRepository: INormaRepository;
   evaluacionRepository: IEvaluacionRepository;
+  adminRepository: IAdminRepository;
 }
 
 export function createApp(overrides: Partial<AppDependencies> = {}): Express {
@@ -38,7 +42,10 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
 
   const localStore =
     envConfig.dataSource === 'local' &&
-    (!overrides.authGateway || !overrides.normaRepository || !overrides.evaluacionRepository)
+    (!overrides.authGateway ||
+      !overrides.normaRepository ||
+      !overrides.evaluacionRepository ||
+      !overrides.adminRepository)
       ? new LocalSeedStore()
       : null;
 
@@ -50,12 +57,17 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     overrides.evaluacionRepository ??
     localStore ??
     new SupabaseEvaluacionRepository(envConfig);
+  const adminRepository =
+    overrides.adminRepository ?? localStore ?? new SupabaseAdminRepository(envConfig);
 
   const calculadora = new CalculadoraCumplimiento();
 
   const loginUseCase = new LoginUseCase(authGateway);
   const listarNormasUseCase = new ListarNormasUseCase(normaRepository);
   const gestionarCatalogoUseCase = new GestionarCatalogoUseCase(normaRepository);
+  const administrarPlataformaUseCase = new AdministrarPlataformaUseCase(
+    adminRepository,
+  );
   const gestionarOrganizacionesUseCase = new GestionarOrganizacionesUseCase(
     evaluacionRepository,
   );
@@ -118,6 +130,7 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     loginUseCase,
     listarNormasUseCase,
     gestionarCatalogoUseCase,
+    administrarPlataformaUseCase,
     gestionarOrganizacionesUseCase,
     gestionarEvaluacionesUseCase,
     crearEvaluacionUseCase,

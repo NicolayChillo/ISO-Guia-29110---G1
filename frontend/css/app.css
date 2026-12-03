@@ -1075,10 +1075,29 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-.valor-btn.is-active[data-val="C"] { background: var(--status-ok); color: #ffffff; }
-.valor-btn.is-active[data-val="P"] { background: var(--status-warn); color: #ffffff; }
-.valor-btn.is-active[data-val="NC"] { background: var(--status-err); color: #ffffff; }
-.valor-btn.is-active[data-val="NA"] { background: var(--status-na); color: #ffffff; }
+.valor-btn.is-active[data-val="C"] { background: #1d9b49; color: #ffffff; border-color: #1d9b49; }
+.valor-btn.is-active[data-val="P"] { background: #b87614; color: #ffffff; border-color: #b87614; }
+.valor-btn.is-active[data-val="NC"] { background: #d9381e; color: #ffffff; border-color: #d9381e; }
+.valor-btn.is-active[data-val="NA"] { background: #52525b; color: #ffffff; border-color: #52525b; }
+
+.theme-toggle-btn {
+  border-left: 1px solid var(--theme-line);
+  padding: 0 16px;
+  font-weight: 500;
+}
+.theme-toggle-btn .theme-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--theme-cell);
+  color: var(--theme-ink);
+  padding: 1px 5px;
+  border: 1px solid var(--theme-soft);
+}
 
 .item-details {
   padding-top: 12px;
@@ -1092,6 +1111,18 @@
   grid-column: 1 / -1;
 }
 
+.select-control,
+.filter-select {
+  color: var(--theme-ink);
+  background-color: var(--theme-page);
+}
+.select-control option,
+.filter-select option,
+.field select option {
+  background-color: var(--theme-raised);
+  color: var(--theme-ink);
+}
+
 .field input,
 .field select,
 .field textarea {
@@ -1099,7 +1130,12 @@
   padding: 8px 10px;
   border: 1px solid var(--theme-soft);
   background: var(--theme-page);
+  color: var(--theme-ink);
   font-size: 13px;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--theme-muted);
 }
 .field input:focus,
 .field select:focus,
@@ -1353,6 +1389,109 @@
   border-color: var(--status-err);
   background: var(--status-err);
   color: #ffffff;
+}
+
+/* ============================================================================
+   VIEW 6: M7 ADMINISTRACIÓN DE CATÁLOGO Y USUARIOS (RF-15 · ISO-11)
+   ============================================================================ */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--theme-raised);
+}
+
+.admin-tab-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--theme-soft);
+  padding: 14px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.admin-tab-btn:hover,
+.admin-tab-btn.is-active {
+  background: var(--theme-invert-bg);
+  color: var(--theme-invert-fg);
+}
+
+.admin-split {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  border-bottom: 1px solid var(--theme-line);
+}
+
+.admin-pane {
+  padding: 24px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-pane + .admin-pane {
+  border-left: 1px solid var(--theme-line);
+  background: var(--theme-raised);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.role-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-check-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-soft);
+  background: var(--theme-page);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.org-role-card {
+  padding: 10px 12px;
+  border: 1px solid var(--theme-soft);
+  background: var(--theme-page);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-danger-inline {
+  border-color: var(--status-err);
+  color: var(--status-err);
+}
+.btn-danger-inline:hover {
+  background: var(--status-err);
+  border-color: var(--status-err);
+  color: #ffffff;
+}
+
+@media (max-width: 1100px) {
+  .admin-split {
+    grid-template-columns: 1fr;
+  }
+  .admin-pane + .admin-pane {
+    border-left: 0;
+    border-top: 1px solid var(--theme-line);
+  }
 }
 
 /* ============================================================================

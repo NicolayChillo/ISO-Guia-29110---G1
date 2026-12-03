@@ -1,6 +1,6 @@
 # ISO-Guía 29110
 
-Sistema web para la consulta, autoevaluación y seguimiento del estado de aplicación de la familia de normas **ISO/IEC 29110** (entidades muy pequeñas - VSE).
+Sistema web para la consulta, autoevaluación por roles y seguimiento del estado de aplicación de la familia de normas **ISO/IEC 29110** (entidades muy pequeñas — VSE).
 
 Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del Software** (NRC 36844/5) — Departamento de Ciencias de la Computación, Carrera de Ingeniería de Software, **Universidad de las Fuerzas Armadas ESPE**.
 
@@ -10,8 +10,8 @@ Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del So
 
 | Integrante | Rol ISO/IEC 29110 | Responsabilidad Principal |
 | :--- | :--- | :--- |
-| **Nicolay Chillo** | Gestor de Proyecto (GP) / Analista (AN) | Gestión en Jira y Git, documentación GP/IS, fichas de normas (M1-M3). |
-| **Justin Villarroel** | Líder Técnico (LT) / Diseñador (DIS) | Arquitectura de 3 capas, base de datos en Supabase, API de administración (M7) y despliegue. |
+| **Nicolay Chillo** | Gestor de Proyecto (GP) / Analista (AN) | Gestión en Jira y Git, documentación GP/IS, fichas de normas (M1–M3). |
+| **Justin Villarroel** | Líder Técnico (LT) / Diseñador (DIS) | Arquitectura de 3 capas, base de datos en Supabase, módulo M7 (Admin) y despliegue. |
 | **Ariel Morillo** | Programador (PR) / Equipo de Trabajo (ET) | Interfaz web (HTML/CSS/JS), vistas por rol, checklists (M4) y tablero de control (M5). |
 | **Kenny Gavilanez** | Programador (PR) / Equipo de Trabajo (ET) | Lógica de cálculo, exportación de reportes (M6), carga de checklists y pruebas automatizadas. |
 
@@ -19,81 +19,105 @@ Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del So
 
 ## Arquitectura y Tecnologías
 
-El sistema sigue una **arquitectura de tres capas** con separación entre presentación, lógica de negocio y datos:
+El sistema sigue una **arquitectura de tres capas** desacoplada con inversión de dependencias (principios **SOLID**):
 
-* **Frontend (Presentación):** HTML5, CSS3, JavaScript (consumo de API REST vía `fetch`).
-* **Backend (Lógica de Negocio):** API REST independiente (validación de roles, cálculo de cumplimiento y generación de reportes).
-* **Base de Datos y Almacenamiento (Datos):** [Supabase](https://supabase.com/) (PostgreSQL, Auth y Storage para evidencias).
+* **Frontend (Presentación):** HTML5, CSS3 (diseño editorial Swiss-Grid con modo claro y modo oscuro accesible `RNF-07`), JavaScript ES Modules y Chart.js, servido de forma unificada por el servidor Express o por cualquier host estático.
+* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de 28 pruebas automatizadas con Vitest + Supertest).
+* **Base de Datos y Almacenamiento (Datos):** [Supabase](https://supabase.com/) (PostgreSQL con Row Level Security, Supabase Auth con contraseñas cifradas bcrypt y Supabase Storage bucket `evidencias`), más motor portable `LocalSeedStore` (`DATA_SOURCE=local`) para instalaciones autónomas sin conexión (`RNF-06`).
 
 ---
 
 ## Estructura del Repositorio
 
 ```text
-├── frontend/          # Interfaz web (HTML, CSS, JS) dividida por módulos y paneles de rol
-├── backend/           # API REST, lógica de negocio, cálculo de estado y exportación
-├── supabase/          # Scripts SQL de creación de tablas (schema) y datos iniciales (seed)
-├── docs/              # Informe técnico (APA 7), manuales, diagramas y evidencias GP/IS
-└── README.md          # Guía de instalación y uso del sistema
+├── frontend/                  # Interfaz web (M1 Biblioteca, M2 Ficha, Mapa, M4 Checklist, M5 Tablero, M7 Admin)
+├── backend/                   # API REST en TypeScript (domain, application, infrastructure, presentation, tests)
+├── supabase/                  # Scripts SQL numerados (01..09) y catálogo JSON verificado de las 14 normas
+├── instalar-y-ejecutar.bat    # Instalador y lanzador local de 1 clic para Windows (RNF-06)
+├── instalar-y-ejecutar.sh     # Instalador y lanzador local para Linux / macOS
+├── Dockerfile                 # Imagen Docker unificada (Frontend + Backend en puerto 4000)
+├── render.yaml                # Blueprint de despliegue en la nube (Render Web Service)
+└── README.md                  # Guía de instalación, despliegue y credenciales de prueba
 ```
 
 ---
 
-## Módulos del Sistema
+## Opción A — Instalación Rápida de 1 Clic (Portable / Otro Equipo · `RNF-06`)
 
-* **M1. Biblioteca / Guía:** Índice navegable de la familia ISO/IEC 29110, buscador por palabra clave y mapa gráfico.
-* **M2. Ficha de cada norma:** Detalle de edición, propósito, audiencia e introducción redactada por el equipo.
-* **M3. Acceso al documento:** Enlace a la fuente oficial o catálogo institucional respetando derechos de autor.
-* **M4. Lista de verificación:** Paneles diferenciados por rol (`GP`, `LT`, `AN`, `DIS`, `PR`, `ET`, `CL`) para marcar cumplimiento y adjuntar evidencias.
-* **M5. Tablero de resultados:** Cálculo automático del porcentaje de cumplimiento, estado de aplicación, gráficos de avance y brechas pendientes.
-* **M6. Reportes:** Exportación del estado de evaluación a formato de hoja de cálculo (`.xlsx` / `.csv`).
-* **M7. Administración:** Gestión de normas, apartados, ítems de verificación y usuarios por rol.
+Requisito único: tener instalado **Node.js v20 LTS o superior** ([nodejs.org](https://nodejs.org/)).
+
+1. Clonar o descomprimir el proyecto:
+   ```bash
+   git clone https://github.com/NicolayChillo/ISO-Guia-29110---G1.git
+   cd ISO-Guia-29110---G1
+   ```
+2. Ejecutar el instalador según el sistema operativo:
+   * **Windows:** doble clic sobre `instalar-y-ejecutar.bat` (o ejecutar `.\instalar-y-ejecutar.bat` en terminal).
+   * **Linux / macOS:** `chmod +x instalar-y-ejecutar.sh && ./instalar-y-ejecutar.sh`
+
+El instalador verifica Node.js, genera automáticamente `backend/.env` en modo portable (`DATA_SOURCE=local`) si no existe, instala dependencias, compila TypeScript y abre la aplicación completa (Frontend + Backend) en **`http://localhost:4000`**.
 
 ---
 
-## Instalación y Ejecución Local
+## Opción B — Instalación Conectada a Supabase (Entorno en la Nube)
 
-### 1. Clonar el repositorio
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <NOMBRE_DE_LA_CARPETA>
-```
+### 1. Ejecutar scripts SQL en Supabase
+En tu proyecto de [Supabase](https://supabase.com/) → **SQL Editor**, ejecuta en orden los scripts de `supabase/sql/`:
+1. `01_tablas_modelo_datos.sql` (9 entidades de la Tabla 5 + `organizacion_usuario`).
+2. `02_auth_y_rls.sql` (trigger `auth.users` → `public.usuario` y políticas RLS).
+3. `03_storage_bucket.sql` (bucket privado `evidencias` y políticas de Storage).
+4. `04_seed_familia_normas.sql`, `05_seed_perfil_basico_5_1_2.sql` y `06_seed_items_otras_partes.sql` (14 partes de la Tabla 6 y 105 ítems).
+5. `09_activar_permisos_y_demo_docente.sql` (consolida permisos `GRANT` de lectura/escritura y M7, enlaces oficiales verificados y organizaciones de demostración).
 
-### 2. Configurar la Base de Datos en Supabase
-1. Ingresa a tu proyecto en [Supabase](https://supabase.com/) y abre el **SQL Editor**.
-2. Ejecuta los scripts ubicados en la carpeta `/supabase`:
-   * Primero el archivo `.sql` de esquema para crear las tablas, relaciones y políticas.
-   * Luego el script `seed` para cargar las normas iniciales, checklists y usuarios de prueba.
-
-### 3. Configurar variables de entorno (Backend)
-Crea un archivo `.env` dentro de la carpeta `/backend` con las credenciales de tu proyecto en Supabase:
+### 2. Configurar `backend/.env`
+Copia `backend/.env.example` a `backend/.env` y coloca las credenciales del proyecto Supabase:
 ```env
-SUPABASE_URL=tu_url_de_supabase
-SUPABASE_KEY=tu_anon_o_service_key
-PORT=3000
+PORT=4000
+CORS_ORIGIN=*
+DATA_SOURCE=supabase
+
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_ANON_KEY=tu-publishable-o-anon-key
+SUPABASE_SERVICE_ROLE_KEY=tu-secret-o-service-role-key
+SUPABASE_STORAGE_BUCKET=evidencias
 ```
 
-### 4. Ejecutar el Backend
+### 3. Aprovisionar cuentas de prueba, probar y levantar el sistema
 ```bash
-cd backend
-# Instalar dependencias y arrancar el servidor (completar según lenguaje elegido)
+npm --prefix backend install
+npm --prefix backend run seed:demo   # Crea/actualiza las cuentas en Supabase Auth + evaluación Finca JIRAH
+npm --prefix backend test            # Ejecuta las 28 pruebas automatizadas (Vitest + Supertest)
+npm --prefix backend run dev         # Inicia Frontend + API REST en http://localhost:4000
 ```
-
-### 5. Ejecutar el Frontend
-Abre `frontend/index.html` mediante un servidor local (por ejemplo, la extensión *Live Server* en VS Code o `npx serve frontend`).
 
 ---
 
-## Credenciales de Prueba (Demo)
+## Despliegue en la Nube (Render / Railway / Docker)
 
-*(Completar antes de la entrega final con el usuario de prueba para el docente)*
+El backend sirve estáticamente la carpeta `frontend/` bajo el mismo dominio, por lo que **un solo servicio web** publica todo el sistema sin problemas de CORS:
 
-* **URL del sistema:** `http://localhost:...`
-* **Usuario Evaluador / Admin:** `pendiente@espe.edu.ec`
-* **Contraseña:** `********`
+* **Render (Blueprint automático):** Conecta el repositorio en Render → *New Blueprint Instance* (`render.yaml`) y define en el panel las 3 variables secretas (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+* **Docker / Railway:** Usa el `Dockerfile` de la raíz:
+  ```bash
+  docker build -t iso-guia-29110 .
+  docker run -p 4000:4000 --env-file backend/.env iso-guia-29110
+  ```
+
+---
+
+## Credenciales de Prueba Oficiales (Incluye Usuario para el Docente)
+
+Las siguientes cuentas funcionan **tanto conectadas a Supabase como en el instalador local** (también disponibles con botón de autocompletado rápido en el panel *Iniciar Sesión*):
+
+| Perfil / Propósito | Correo Electrónico | Contraseña | Rol Plataforma | Roles VSE Asignados | Qué puede evaluar en la demostración |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Usuario Docente (Ing. Diego Gamboa Mgtr.)** | `docente@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET, CL` | Consultar biblioteca/fichas (M1–M3), crear organizaciones, realizar checklists en todos los roles VSE y adjuntar evidencias (M4), consultar tablero (M5) y exportar reportes Excel/CSV (M6). |
+| **Administrador de Plataforma** | `admin@espe.edu.ec` | `Espe2026!` | `administrador` | `GP, LT, AN, DIS, PR, ET, CL` | Acceso total M1–M6 + consola **`05 ADMIN M7`** (crear nuevas familias como ISO/IEC 25010 sin tocar código, gestionar normas, apartados, ítems y usuarios). |
+| **Evaluador del Equipo VSE** | `evaluador@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET` | Evaluar listas de verificación, registrar observaciones, brechas, acciones de mejora y evidencias en sus organizaciones. |
+| **Cliente / Consultor (`Finca JIRAH`)** | `cliente@fincajirah.ec` | `Espe2026!` | `consultor` | `CL` | Acceso de **solo lectura** (`RNF-03`): visualización del tablero ejecutivo M5, brechas pendientes, historial y descarga de reportes M6. |
 
 ---
 
 ## Declaración de Integridad Académica
 
-Las descripciones de las normas han sido redactadas con paráfrasis propia citando las fuentes oficiales de ISO/IEC. Cualquier herramienta de Inteligencia Artificial utilizada como apoyo en el desarrollo y documentación se encuentra debidamente declarada en el Informe Técnico.
+Las descripciones e introducciones de las 14 normas de la familia ISO/IEC 29110 han sido redactadas con paráfrasis propia del equipo citando las fuentes oficiales verificadas. El uso de herramientas de Inteligencia Artificial como apoyo en el desarrollo y documentación se declara detalladamente en el Informe Técnico conforme a la sección 10 de la guía de actividad.

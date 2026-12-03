@@ -44,6 +44,9 @@
         <button type="button" class="nav-btn" data-nav="tablero">
           <span class="nav-idx">04</span> TABLERO M5
         </button>
+        <button type="button" class="nav-btn" id="nav-btn-admin" data-nav="admin" hidden>
+          <span class="nav-idx">05</span> ADMIN M7
+        </button>
       </nav>
 
       <div class="topbar-controls">
@@ -60,12 +63,13 @@
         <button
           type="button"
           id="btn-theme-toggle"
-          class="icon-btn"
-          title="Cambiar tema claro/oscuro"
-          aria-label="Cambiar entre tema claro y oscuro"
+          class="icon-btn theme-toggle-btn"
+          title="Cambiar entre modo claro y modo oscuro"
+          aria-label="Cambiar entre modo claro y modo oscuro"
           aria-pressed="false"
         >
-          <span id="theme-label">DARK</span>
+          <span class="theme-icon" id="theme-icon" aria-hidden="true">☾</span>
+          <span id="theme-label">MODO OSCURO</span>
         </button>
         <button type="button" id="btn-auth-open" class="auth-trigger">
           <span class="auth-dot" id="auth-status-dot" aria-hidden="true"></span>

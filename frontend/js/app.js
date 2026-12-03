@@ -17,6 +17,7 @@ import { renderEvaluacion } from './views/evaluacion.js';
 import { renderFicha } from './views/ficha.js';
 import { renderMapa } from './views/mapa.js';
 import { renderTablero } from './views/tablero.js';
+import { renderAdmin } from './views/admin.js';
 
 const mainStage = document.getElementById('main-stage');
 const authDrawer = document.getElementById('auth-drawer');
@@ -67,6 +68,20 @@ const handlers = {
     orgModalBackdrop.hidden = false;
     document.getElementById('org-nombre')?.focus();
   },
+
+  async refreshCatalogo() {
+    const [famRes, normRes] = await Promise.all([
+      api.getFamilias(),
+      api.getNormas(),
+    ]);
+    state.familias = famRes.familias || [];
+    state.normas = normRes.normas || [];
+    const countText = document.getElementById('catalog-count-text');
+    if (countText) {
+      const famWord = state.familias.length === 1 ? 'FAMILIA' : 'FAMILIAS';
+      countText.textContent = `${state.familias.length} ${famWord} · ${state.normas.length} PARTES VERIFICADAS`;
+    }
+  },
 };
 
 function closeAuthDrawer() {
@@ -94,6 +109,11 @@ function updateAuthUI() {
   const dot = document.getElementById('auth-status-dot');
   const label = document.getElementById('auth-trigger-label');
   const footerSession = document.getElementById('session-footer-text');
+  const navAdminBtn = document.getElementById('nav-btn-admin');
+
+  if (navAdminBtn) {
+    navAdminBtn.hidden = !(user && user.rol === 'administrador');
+  }
 
   if (user) {
     dot?.classList.add('is-online');
@@ -105,6 +125,10 @@ function updateAuthUI() {
     dot?.classList.remove('is-online');
     if (label) label.textContent = 'INICIAR SESIÓN';
     if (footerSession) footerSession.textContent = 'ACCESO PÚBLICO (SOLO BIBLIOTECA)';
+    if (state.view === 'admin') {
+      state.view = 'biblioteca';
+      updateNavActive();
+    }
   }
 }
 
@@ -196,27 +220,25 @@ function renderAuthDrawerContent() {
       </button>
     </form>
 
-    ${
-      state.dataSource === 'local'
-        ? `
-          <div class="demo-box">
-            <span class="mono-kicker">CUENTAS DE DEMOSTRACIÓN (MODO LOCAL · CLAVE: Espe2026!)</span>
-            <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
-              <span>ADMIN (GP/AN · TODOS)</span>
-              <span>admin@espe.edu.ec →</span>
-            </button>
-            <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
-              <span>EVALUADOR (PR/ET/GP...)</span>
-              <span>evaluador@espe.edu.ec →</span>
-            </button>
-            <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
-              <span>CLIENTE (CL · SOLO LECTURA)</span>
-              <span>cliente@fincajirah.ec →</span>
-            </button>
-          </div>
-        `
-        : ''
-    }
+    <div class="demo-box">
+      <span class="mono-kicker">CREDENCIALES DE PRUEBA OFICIALES (${state.dataSource.toUpperCase()} · CLAVE: Espe2026!)</span>
+      <button type="button" class="demo-account-btn" data-demo-email="docente@espe.edu.ec">
+        <span>DOCENTE (CONSULTA · CHECKLIST · EVIDENCIAS)</span>
+        <span>docente@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
+        <span>ADMIN (M7 CATÁLOGO Y USUARIOS)</span>
+        <span>admin@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
+        <span>EVALUADOR EQUIPO (PR/ET/GP...)</span>
+        <span>evaluador@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
+        <span>CLIENTE (CL · SOLO LECTURA TABLERO)</span>
+        <span>cliente@fincajirah.ec →</span>
+      </button>
+    </div>
   `;
 
   authDrawerBody.querySelectorAll('[data-demo-email]').forEach((btn) => {
@@ -274,6 +296,8 @@ function renderCurrentView() {
     renderEvaluacion(mainStage, handlers);
   } else if (state.view === 'tablero') {
     renderTablero(mainStage, handlers);
+  } else if (state.view === 'admin') {
+    renderAdmin(mainStage, handlers);
   } else {
     renderBiblioteca(mainStage, handlers);
   }
@@ -284,8 +308,14 @@ async function bootstrap() {
   setTheme(state.theme);
   setReducedMotion(state.reducedMotion);
   const themeLbl = document.getElementById('theme-label');
-  if (themeLbl) themeLbl.textContent = state.theme === 'dark' ? 'LIGHT' : 'DARK';
-  document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(state.theme === 'dark'));
+  const themeIcon = document.getElementById('theme-icon');
+  const syncThemeButton = (theme) => {
+    const isDark = theme === 'dark';
+    if (themeLbl) themeLbl.textContent = isDark ? 'MODO CLARO' : 'MODO OSCURO';
+    if (themeIcon) themeIcon.textContent = isDark ? '☀' : '☾';
+    document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(isDark));
+  };
+  syncThemeButton(state.theme);
   document.getElementById('btn-motion-toggle')?.setAttribute('aria-pressed', String(state.reducedMotion));
 
   // Global navigation
@@ -297,11 +327,10 @@ async function bootstrap() {
   });
 
   // Theme & Motion toggles
-  document.getElementById('btn-theme-toggle')?.addEventListener('click', (e) => {
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
     const next = state.theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    if (themeLbl) themeLbl.textContent = next === 'dark' ? 'LIGHT' : 'DARK';
-    e.currentTarget.setAttribute('aria-pressed', String(next === 'dark'));
+    syncThemeButton(next);
     if (state.view === 'tablero') renderTablero(mainStage, handlers);
   });
 
