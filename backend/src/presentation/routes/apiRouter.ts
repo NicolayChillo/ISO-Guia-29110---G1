@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { AdministrarPlataformaUseCase } from '../../application/use-cases/AdministrarPlataformaUseCase';
 import { CalcularCumplimientoUseCase } from '../../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../../application/use-cases/CrearEvaluacionUseCase';
 import { ExportarReporteUseCase } from '../../application/use-cases/ExportarReporteUseCase';
@@ -22,6 +23,7 @@ export interface RouterDependencies {
   loginUseCase: LoginUseCase;
   listarNormasUseCase: ListarNormasUseCase;
   gestionarCatalogoUseCase: GestionarCatalogoUseCase;
+  administrarPlataformaUseCase: AdministrarPlataformaUseCase;
   gestionarOrganizacionesUseCase: GestionarOrganizacionesUseCase;
   gestionarEvaluacionesUseCase: GestionarEvaluacionesUseCase;
   crearEvaluacionUseCase: CrearEvaluacionUseCase;
@@ -377,6 +379,311 @@ export function createApiRouter(deps: RouterDependencies): Router {
           `attachment; filename="${resultado.filename}"`,
         );
         res.status(200).send(resultado.buffer);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // ===========================================================================
+  // 7. MÓDULO M7 — ADMINISTRACIÓN DE CATÁLOGO Y USUARIOS (RF-15 · ISO-11)
+  //    Protegido estrictamente para rol 'administrador'
+  // ===========================================================================
+  const adminGuard = [requireAuth, requireRoles('administrador')];
+
+  // --- Familias (Extensibilidad § 4.1) ---
+  router.post(
+    '/admin/familias',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const familia = await deps.administrarPlataformaUseCase.crearFamilia(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ familia });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/admin/familias/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const familia = await deps.administrarPlataformaUseCase.actualizarFamilia(
+          req.usuario,
+          req.params.id,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json({ familia });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/admin/familias/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        await deps.administrarPlataformaUseCase.eliminarFamilia(
+          req.usuario,
+          req.params.id,
+        );
+        res.status(200).json({ deleted: true, id: req.params.id });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // --- Normas ---
+  router.post(
+    '/admin/normas',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const norma = await deps.administrarPlataformaUseCase.crearNorma(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ norma });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/admin/normas/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const norma = await deps.administrarPlataformaUseCase.actualizarNorma(
+          req.usuario,
+          req.params.id,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json({ norma });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/admin/normas/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        await deps.administrarPlataformaUseCase.eliminarNorma(
+          req.usuario,
+          req.params.id,
+        );
+        res.status(200).json({ deleted: true, id: req.params.id });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // --- Apartados ---
+  router.get(
+    '/admin/normas/:normaId/apartados',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const apartados =
+          await deps.administrarPlataformaUseCase.listarApartadosPorNorma(
+            req.usuario,
+            req.params.normaId,
+          );
+        res.status(200).json({ total: apartados.length, apartados });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.post(
+    '/admin/apartados',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const apartado = await deps.administrarPlataformaUseCase.crearApartado(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ apartado });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/admin/apartados/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const apartado = await deps.administrarPlataformaUseCase.actualizarApartado(
+          req.usuario,
+          req.params.id,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json({ apartado });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/admin/apartados/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        await deps.administrarPlataformaUseCase.eliminarApartado(
+          req.usuario,
+          req.params.id,
+        );
+        res.status(200).json({ deleted: true, id: req.params.id });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // --- Ítems de verificación ---
+  router.post(
+    '/admin/items',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const item = await deps.administrarPlataformaUseCase.crearItem(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ item });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/admin/items/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const item = await deps.administrarPlataformaUseCase.actualizarItem(
+          req.usuario,
+          req.params.id,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json({ item });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/admin/items/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        await deps.administrarPlataformaUseCase.eliminarItem(
+          req.usuario,
+          req.params.id,
+        );
+        res.status(200).json({ deleted: true, id: req.params.id });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // --- Usuarios y roles ---
+  router.get(
+    '/admin/usuarios',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const usuarios = await deps.administrarPlataformaUseCase.listarUsuarios(
+          req.usuario,
+        );
+        res.status(200).json({ total: usuarios.length, usuarios });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.post(
+    '/admin/usuarios',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const usuario = await deps.administrarPlataformaUseCase.crearUsuario(
+          req.usuario,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(201).json({ usuario });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/admin/usuarios/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const usuario = await deps.administrarPlataformaUseCase.actualizarUsuario(
+          req.usuario,
+          req.params.id,
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        res.status(200).json({ usuario });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/admin/usuarios/:id',
+    ...adminGuard,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        await deps.administrarPlataformaUseCase.eliminarUsuario(
+          req.usuario,
+          req.params.id,
+        );
+        res.status(200).json({ deleted: true, id: req.params.id });
       } catch (error) {
         next(error);
       }

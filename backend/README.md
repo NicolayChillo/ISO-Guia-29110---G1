@@ -38,6 +38,26 @@ npm run build   # Compila TypeScript a JavaScript en dist/
 npm start       # Inicia el servidor compilado en producción
 ```
 
+## Pruebas automatizadas y evidencia de reportes (ISO-12 / ISO-16)
+
+La suite de pruebas cubre las reglas de dominio, los casos de uso y los endpoints HTTP:
+
+- `tests/domain/calculadoraCumplimiento.test.ts`: fórmula oficial de cumplimiento y clasificación de estados.
+- `tests/domain/accesoOrganizacion.test.ts`: los 7 roles VSE (`GP`, `LT`, `AN`, `DIS`, `PR`, `ET`, `CL`), bypass del administrador, organizaciones ajenas y roles no asignados.
+- `tests/application/exportarReporte.test.ts`: generación real de `.xlsx` y `.csv` (BOM UTF-8, escape RFC 4180) y errores `400`, `403` y `404`.
+- `tests/presentation/apiEndpoints.test.ts`: integración de los endpoints con Supertest.
+
+```bash
+cd backend
+npm test                 # Ejecuta toda la suite (Vitest)
+npm run demo:reporte     # Genera la evidencia de demostración en docs/evidencia-reportes/
+```
+
+El comando `npm run demo:reporte` simula una evaluación del Perfil Básico (`ISO/IEC 29110-5-1-2`) con ítems de Gestión de Proyectos (`GP.1`–`GP.4`) e Implementación de Software (`IS.1`–`IS.6`), y utiliza el `ExportarReporteUseCase` real para dejar como evidencia:
+
+- `docs/evidencia-reportes/reporte-demo-29110-5-1-2.xlsx`
+- `docs/evidencia-reportes/reporte-demo-29110-5-1-2.csv`
+
 ## Endpoints Base (`ISO-05`)
 
 Todos los endpoints están disponibles tanto en la raíz (`/`) como bajo el prefijo `/api`:

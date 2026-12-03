@@ -1392,6 +1392,109 @@ code {
 }
 
 /* ============================================================================
+   VIEW 6: M7 ADMINISTRACIÓN DE CATÁLOGO Y USUARIOS (RF-15 · ISO-11)
+   ============================================================================ */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--theme-raised);
+}
+
+.admin-tab-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--theme-soft);
+  padding: 14px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.admin-tab-btn:hover,
+.admin-tab-btn.is-active {
+  background: var(--theme-invert-bg);
+  color: var(--theme-invert-fg);
+}
+
+.admin-split {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  border-bottom: 1px solid var(--theme-line);
+}
+
+.admin-pane {
+  padding: 24px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-pane + .admin-pane {
+  border-left: 1px solid var(--theme-line);
+  background: var(--theme-raised);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.role-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-check-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-soft);
+  background: var(--theme-page);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.org-role-card {
+  padding: 10px 12px;
+  border: 1px solid var(--theme-soft);
+  background: var(--theme-page);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-danger-inline {
+  border-color: var(--status-err);
+  color: var(--status-err);
+}
+.btn-danger-inline:hover {
+  background: var(--status-err);
+  border-color: var(--status-err);
+  color: #ffffff;
+}
+
+@media (max-width: 1100px) {
+  .admin-split {
+    grid-template-columns: 1fr;
+  }
+  .admin-pane + .admin-pane {
+    border-left: 0;
+    border-top: 1px solid var(--theme-line);
+  }
+}
+
+/* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
 @media (max-width: 1100px) {
