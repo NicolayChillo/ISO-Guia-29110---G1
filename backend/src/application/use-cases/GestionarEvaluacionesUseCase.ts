@@ -22,6 +22,8 @@ import {
 } from '../../domain/ports/repositories';
 import {
   esAdministradorPlataforma,
+  esConsultorCliente,
+  puedeCerrarYPublicarEvaluacion,
   usuarioPerteneceOrganizacion,
   usuarioTieneRolVseEnOrganizacion,
 } from '../../domain/services/AccesoOrganizacion';
@@ -65,12 +67,16 @@ export class GestionarEvaluacionesUseCase {
     const evaluaciones =
       await this.evaluacionRepository.listarEvaluacionesPorOrganizacion(organizacionId);
 
+    const visibles = esConsultorCliente(usuario)
+      ? evaluaciones.filter((ev) => ev.estadoCiclo === 'cerrada')
+      : evaluaciones;
+
     if (rawNormaId !== undefined && rawNormaId !== null && rawNormaId !== '') {
       const normaId = IdentificadorUuid.create(rawNormaId, 'norma_id').getValue();
-      return evaluaciones.filter((ev) => ev.normaId === normaId);
+      return visibles.filter((ev) => ev.normaId === normaId);
     }
 
-    return evaluaciones;
+    return visibles;
   }
 
   public async obtenerPorId(
@@ -91,6 +97,12 @@ export class GestionarEvaluacionesUseCase {
       !usuarioPerteneceOrganizacion(usuario, evaluacion.organizacionId)
     ) {
       throw new ForbiddenError('No tiene acceso a la evaluación solicitada.');
+    }
+
+    if (esConsultorCliente(usuario) && evaluacion.estadoCiclo !== 'cerrada') {
+      throw new ForbiddenError(
+        'El cliente (CL) solo puede consultar entregas publicadas (estado cerrada).',
+      );
     }
 
     const items = await this.normaRepository.listarItemsPorNorma(evaluacion.normaId);
@@ -175,6 +187,15 @@ export class GestionarEvaluacionesUseCase {
           ? 'borrador'
           : existente.estadoCiclo;
 
+    if (
+      estadoCicloRaw === 'cerrada' &&
+      !puedeCerrarYPublicarEvaluacion(usuario, existente.organizacionId)
+    ) {
+      throw new ForbiddenError(
+        'Solo GP, LT o el administrador pueden cerrar y publicar un corte al Cliente (CL).',
+      );
+    }
+
     const obsRaw = body.observacion_general ?? body.observacionGeneral;
     const observacionGeneral =
       typeof obsRaw === 'string'
@@ -241,6 +262,14 @@ export class GestionarEvaluacionesUseCase {
     if (tipo === 'enlace' && !/^https?:\/\//i.test(ruta)) {
       throw new ValidationError(
         'El enlace de evidencia debe comenzar con http:// o https://.',
+      );
+    }
+    if (
+      tipo === 'archivo' &&
+      !/^(https?:\/\/|\/api\/evidencias\/archivos\/)/i.test(ruta)
+    ) {
+      throw new ValidationError(
+        'La ruta del archivo de evidencia debe ser una URL válida o un archivo cargado en el servidor.',
       );
     }
 
@@ -324,6 +353,51 @@ export class GestionarEvaluacionesUseCase {
         estadoTrabajo = rawEstado as EstadoTrabajo;
       }
 
+      const evidenciasRaw = Array.isArray(reg.evidencias) ? reg.evidencias : [];
+      const evidencias: EvidenciaRegistroEntrada[] = [];
+      for (const ev of evidenciasRaw) {
+        if (typeof ev !== 'object' || ev === null) continue;
+        const evObj = ev as Record<string, unknown>;
+        const rutaEv = typeof evObj.ruta === 'string' ? evObj.ruta.trim() : '';
+        if (!rutaEv) continue;
+        const tipoEv = evObj.tipo === 'archivo' ? 'archivo' : 'enlace';
+        if (
+          tipoEv === 'enlace' &&
+          !/^https?:\/\//i.test(rutaEv)
+        ) {
+          continue;
+        }
+        if (
+          tipoEv === 'archivo' &&
+          !/^(https?:\/\/|\/api\/evidencias\/archivos\/)/i.test(rutaEv)
+        ) {
+          continue;
+        }
+        const rolEvRaw = evObj.rol_autor ?? evObj.rolAutor;
+        const rolEv =
+          typeof rolEvRaw === 'string' && ROLES_VSE_VALIDOS.has(rolEvRaw.toUpperCase())
+            ? (rolEvRaw.toUpperCase() as RolVse)
+            : undefined;
+        evidencias.push({
+          tipo: tipoEv,
+          ruta: rutaEv,
+          descripcion:
+            typeof evObj.descripcion === 'string' && evObj.descripcion.trim()
+              ? evObj.descripcion.trim()
+              : undefined,
+          version:
+            typeof evObj.version === 'string' && evObj.version.trim()
+              ? evObj.version.trim()
+              : 'v1.0',
+          nombreArchivo:
+            typeof (evObj.nombre_archivo ?? evObj.nombreArchivo) === 'string' &&
+            String(evObj.nombre_archivo ?? evObj.nombreArchivo).trim()
+              ? String(evObj.nombre_archivo ?? evObj.nombreArchivo).trim()
+              : undefined,
+          rolAutor: rolEv,
+        });
+      }
+
       resultado.push({
         itemId,
         valor,
@@ -342,6 +416,7 @@ export class GestionarEvaluacionesUseCase {
             ? reg.responsable.trim()
             : undefined,
         rolAportante,
+        evidencias: evidencias.length > 0 ? evidencias : undefined,
       });
     }
     return resultado;

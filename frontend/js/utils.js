@@ -49,6 +49,9 @@ export function safeHref(url) {
   if (typeof url !== 'string') return '#';
   const trimmed = url.trim();
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^\/api\/evidencias\/archivos\/[a-zA-Z0-9._%-]+$/.test(trimmed)) {
+    return trimmed;
+  }
   return '#';
 }
 

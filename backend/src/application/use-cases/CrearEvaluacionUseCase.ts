@@ -7,6 +7,7 @@ import {
   EstadoCicloEvaluacion,
   EstadoTrabajo,
   EvaluacionConDetalles,
+  EvidenciaRegistroEntrada,
   ItemNormaCatalogo,
   RespuestaRegistroEntrada,
   ResultadoCumplimiento,
@@ -20,6 +21,7 @@ import {
 } from '../../domain/ports/repositories';
 import {
   esAdministradorPlataforma,
+  puedeCerrarYPublicarEvaluacion,
   usuarioPerteneceOrganizacion,
   usuarioTieneRolVseEnOrganizacion,
 } from '../../domain/services/AccesoOrganizacion';
@@ -113,6 +115,15 @@ export class CrearEvaluacionUseCase {
     const estadoCicloRaw = input.body.estado_ciclo ?? input.body.estadoCiclo;
     const estadoCiclo: EstadoCicloEvaluacion =
       estadoCicloRaw === 'cerrada' ? 'cerrada' : 'borrador';
+
+    if (
+      estadoCiclo === 'cerrada' &&
+      !puedeCerrarYPublicarEvaluacion(input.usuarioActual, organizacionId)
+    ) {
+      throw new ForbiddenError(
+        'Solo GP, LT o el administrador pueden cerrar y publicar un corte al Cliente (CL).',
+      );
+    }
 
     const observacionRaw =
       input.body.observacion_general ?? input.body.observacionGeneral;
@@ -230,6 +241,40 @@ export class CrearEvaluacionUseCase {
         registro.estado_trabajo ?? registro.estadoTrabajo,
       );
 
+      const evidenciasRaw = Array.isArray(registro.evidencias)
+        ? registro.evidencias
+        : [];
+      const evidencias: EvidenciaRegistroEntrada[] = [];
+      for (const ev of evidenciasRaw) {
+        if (typeof ev !== 'object' || ev === null) continue;
+        const evObj = ev as Record<string, unknown>;
+        const rutaEv = typeof evObj.ruta === 'string' ? evObj.ruta.trim() : '';
+        if (!rutaEv) continue;
+        const tipoEv = evObj.tipo === 'archivo' ? 'archivo' : 'enlace';
+        if (tipoEv === 'enlace' && !/^https?:\/\//i.test(rutaEv)) continue;
+        if (
+          tipoEv === 'archivo' &&
+          !/^(https?:\/\/|\/api\/evidencias\/archivos\/)/i.test(rutaEv)
+        ) {
+          continue;
+        }
+        const rolEvRaw = evObj.rol_autor ?? evObj.rolAutor;
+        const rolEv =
+          typeof rolEvRaw === 'string' && ROLES_VSE_VALIDOS.has(rolEvRaw.toUpperCase())
+            ? (rolEvRaw.toUpperCase() as RolVse)
+            : undefined;
+        evidencias.push({
+          tipo: tipoEv,
+          ruta: rutaEv,
+          descripcion: this.textoOpcional(evObj.descripcion),
+          version: this.textoOpcional(evObj.version) ?? 'v1.0',
+          nombreArchivo: this.textoOpcional(
+            evObj.nombre_archivo ?? evObj.nombreArchivo,
+          ),
+          rolAutor: rolEv,
+        });
+      }
+
       porItem.set(itemId, {
         itemId,
         valor,
@@ -240,6 +285,7 @@ export class CrearEvaluacionUseCase {
         ),
         responsable: this.textoOpcional(registro.responsable),
         rolAportante,
+        evidencias: evidencias.length > 0 ? evidencias : undefined,
       });
     }
 

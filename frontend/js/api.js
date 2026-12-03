@@ -138,6 +138,14 @@ export const api = {
     });
   },
 
+  subirArchivoEvidencia(token, payload) {
+    return requestJson('/evidencias/archivo', {
+      method: 'POST',
+      token,
+      body: payload,
+    });
+  },
+
   getTablero(token, targetId) {
     return requestJson(`/tablero/${encodeURIComponent(targetId)}`, { token });
   },

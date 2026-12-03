@@ -36,7 +36,7 @@ export const state = {
   selectedOrgId: null,
   selectedEvalNormaId: null,
   selectedEvaluacionId: null,
-  activeRoleFilter: 'TODOS', // 'TODOS' | GP | LT | AN | DIS | PR | ET | CL
+  activeRoleFilter: null, // null (auto por rol del usuario) | 'TODOS' | GP | LT | AN | DIS | PR | ET | CL
 
   // UI Preferences
   theme: localStorage.getItem(THEME_KEY) || 'light',
@@ -90,4 +90,18 @@ export function getRolesUsuarioEnOrg(orgId) {
 export function puedeEditar() {
   const user = getUsuario();
   return Boolean(user && (user.rol === 'administrador' || user.rol === 'evaluador'));
+}
+
+export function esCliente() {
+  const user = getUsuario();
+  return Boolean(user && user.rol === 'consultor');
+}
+
+export function puedeConsolidarYPublicar(orgId) {
+  const user = getUsuario();
+  if (!user) return false;
+  if (user.rol === 'administrador') return true;
+  if (user.rol !== 'evaluador') return false;
+  const roles = getRolesUsuarioEnOrg(orgId);
+  return roles.includes('GP') || roles.includes('LT');
 }

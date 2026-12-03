@@ -393,6 +393,94 @@ export class LocalSeedStore
       },
       {
         perfil: {
+          id: deterministicUuid('user:gp'),
+          nombre: 'Nicolay Chillo (GP / AN · Gestión y Análisis)',
+          correo: 'gp@espe.edu.ec',
+          rol: 'evaluador',
+          rolVsePredeterminado: 'GP',
+          organizaciones: [
+            {
+              organizacionId: orgFincaId,
+              rolesVse: ['GP', 'AN'],
+            },
+            {
+              organizacionId: orgTurnoId,
+              rolesVse: ['GP', 'AN'],
+            },
+          ],
+        },
+        passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:12:00.000Z',
+      },
+      {
+        perfil: {
+          id: deterministicUuid('user:lt'),
+          nombre: 'Justin Villarroel (LT / DIS · Líder Técnico y Diseño)',
+          correo: 'lt@espe.edu.ec',
+          rol: 'evaluador',
+          rolVsePredeterminado: 'LT',
+          organizaciones: [
+            {
+              organizacionId: orgFincaId,
+              rolesVse: ['LT', 'DIS'],
+            },
+            {
+              organizacionId: orgTurnoId,
+              rolesVse: ['LT', 'DIS'],
+            },
+          ],
+        },
+        passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:14:00.000Z',
+      },
+      {
+        perfil: {
+          id: deterministicUuid('user:pr'),
+          nombre: 'Ariel Morillo (PR / ET · Programación y Pruebas)',
+          correo: 'pr@espe.edu.ec',
+          rol: 'evaluador',
+          rolVsePredeterminado: 'PR',
+          organizaciones: [
+            {
+              organizacionId: orgFincaId,
+              rolesVse: ['PR', 'ET'],
+            },
+            {
+              organizacionId: orgTurnoId,
+              rolesVse: ['PR', 'ET'],
+            },
+          ],
+        },
+        passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:16:00.000Z',
+      },
+      {
+        perfil: {
+          id: deterministicUuid('user:et'),
+          nombre: 'Kenny Gavilanez (ET / PR · Pruebas y QA)',
+          correo: 'et@espe.edu.ec',
+          rol: 'evaluador',
+          rolVsePredeterminado: 'ET',
+          organizaciones: [
+            {
+              organizacionId: orgFincaId,
+              rolesVse: ['ET', 'PR'],
+            },
+            {
+              organizacionId: orgTurnoId,
+              rolesVse: ['ET', 'PR'],
+            },
+          ],
+        },
+        passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T12:18:00.000Z',
+      },
+      {
+        perfil: {
           id: deterministicUuid('user:cliente'),
           nombre: 'Cliente Finca JIRAH (Consultor · CL)',
           correo: 'cliente@fincajirah.ec',
@@ -439,7 +527,18 @@ export class LocalSeedStore
       }
     }
     if (Array.isArray(snap.cuentas) && snap.cuentas.length > 0) {
-      this.cuentas = snap.cuentas;
+      const defaultsPorCorreo = new Map(
+        this.cuentas.map((c) => [c.perfil.correo.toLowerCase(), c]),
+      );
+      const existentes = new Set(
+        snap.cuentas.map((c) => c.perfil.correo.toLowerCase()),
+      );
+      this.cuentas = [...snap.cuentas];
+      for (const [correo, cuentaBase] of defaultsPorCorreo.entries()) {
+        if (!existentes.has(correo)) {
+          this.cuentas.push(cuentaBase);
+        }
+      }
     }
   }
 
@@ -840,6 +939,18 @@ export class LocalSeedStore
     for (const r of datos.respuestas) {
       const prev = mapa.get(r.itemId);
       const respId = prev?.id ?? crypto.randomUUID();
+      const evidenciasPrevias = prev?.evidencias ?? [];
+      const evidenciasNuevas = (r.evidencias ?? []).map((ev) => ({
+        id: crypto.randomUUID(),
+        respuestaId: respId,
+        tipo: ev.tipo,
+        ruta: ev.ruta,
+        descripcion: ev.descripcion ?? null,
+        version: ev.version ?? 'v1.0',
+        nombreArchivo: ev.nombreArchivo ?? null,
+        rolAutor: ev.rolAutor ?? r.rolAportante ?? null,
+        createdAt: ahora,
+      }));
       mapa.set(r.itemId, {
         id: respId,
         itemId: r.itemId,
@@ -854,7 +965,7 @@ export class LocalSeedStore
         rolAportante: r.rolAportante ?? prev?.rolAportante ?? null,
         validadoPorCliente: prev?.validadoPorCliente ?? false,
         fecha: ahora,
-        evidencias: prev?.evidencias ?? [],
+        evidencias: [...evidenciasPrevias, ...evidenciasNuevas],
       });
     }
 

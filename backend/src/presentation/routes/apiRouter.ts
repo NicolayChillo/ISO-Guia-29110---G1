@@ -11,6 +11,7 @@ import { LoginUseCase } from '../../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../../application/use-cases/ObtenerTableroUseCase';
 import { UnauthorizedError } from '../../domain/errors/DomainError';
 import { IAuthGateway } from '../../domain/ports/repositories';
+import { EvidenciaStorageService } from '../../infrastructure/storage/EvidenciaStorageService';
 import {
   AuthenticatedRequest,
   createRequireAuth,
@@ -30,6 +31,7 @@ export interface RouterDependencies {
   obtenerTableroUseCase: ObtenerTableroUseCase;
   calcularCumplimientoUseCase: CalcularCumplimientoUseCase;
   exportarReporteUseCase: ExportarReporteUseCase;
+  evidenciaStorageService?: EvidenciaStorageService;
   dataSourceMode?: 'supabase' | 'local';
 }
 
@@ -294,6 +296,80 @@ export function createApiRouter(deps: RouterDependencies): Router {
           (req.body ?? {}) as Record<string, unknown>,
         );
         res.status(201).json({ evidencia });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 3f. POST /evidencias/archivo y GET /evidencias/archivos/:archivoId (RF-08 archivos físicos)
+  router.post(
+    '/evidencias/archivo',
+    requireAuth,
+    requireRoles('administrador', 'evaluador'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        if (!deps.evidenciaStorageService) {
+          res.status(501).json({
+            error: {
+              code: 'STORAGE_UNAVAILABLE',
+              message: 'El servicio de carga de archivos no está habilitado.',
+            },
+          });
+          return;
+        }
+        const body = (req.body ?? {}) as Record<string, unknown>;
+        const archivo = await deps.evidenciaStorageService.guardarArchivo({
+          nombreArchivo: String(
+            body.nombre_archivo ?? body.nombreArchivo ?? '',
+          ),
+          mimeType:
+            typeof (body.mime_type ?? body.mimeType) === 'string'
+              ? String(body.mime_type ?? body.mimeType)
+              : undefined,
+          contenidoBase64: String(
+            body.contenido_base64 ?? body.contenidoBase64 ?? '',
+          ),
+          organizacionId:
+            typeof (body.organizacion_id ?? body.organizacionId) === 'string'
+              ? String(body.organizacion_id ?? body.organizacionId)
+              : undefined,
+        });
+        res.status(201).json({ archivo });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.get(
+    '/evidencias/archivos/:archivoId',
+    (req: Request, res: Response, next: NextFunction): void => {
+      try {
+        if (!deps.evidenciaStorageService) {
+          res.status(404).json({
+            error: {
+              code: 'NOT_FOUND',
+              message: 'Archivo de evidencia no disponible.',
+            },
+          });
+          return;
+        }
+        const archivo = deps.evidenciaStorageService.obtenerArchivoLocal(
+          req.params.archivoId ?? '',
+        );
+        const safeDispositionName = archivo.nombreArchivo.replace(/"/g, '');
+        res.setHeader('Content-Type', archivo.mimeType);
+        res.setHeader(
+          'Content-Disposition',
+          `inline; filename="${safeDispositionName}"`,
+        );
+        res.status(200).send(archivo.buffer);
       } catch (error) {
         next(error);
       }

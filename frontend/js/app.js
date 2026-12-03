@@ -29,6 +29,22 @@ let orgCreatedCallback = null;
 
 const handlers = {
   navigate(viewName) {
+    const user = getUsuario();
+    if (viewName === 'evaluar' && user?.rol === 'consultor') {
+      showToast('El Cliente (CL) consulta entregas publicadas directamente en el Tablero M5.');
+      state.view = 'tablero';
+      updateNavActive();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+      return;
+    }
+    if (viewName === 'admin' && user?.rol !== 'administrador') {
+      showToast('El módulo M7 está reservado para el rol Administrador.', true);
+      state.view = 'biblioteca';
+      updateNavActive();
+      renderCurrentView();
+      return;
+    }
     state.view = viewName;
     updateNavActive();
     renderCurrentView();
@@ -44,6 +60,12 @@ const handlers = {
   },
 
   openEvaluacionConNorma(normaId) {
+    const user = getUsuario();
+    if (user?.rol === 'consultor') {
+      showToast('Como Cliente (CL) visualizas el estado publicado en el Tablero M5.');
+      handlers.navigate('tablero');
+      return;
+    }
     state.selectedEvalNormaId = normaId;
     state.selectedEvaluacionId = null;
     state.view = 'evaluar';
@@ -109,17 +131,53 @@ function updateAuthUI() {
   const dot = document.getElementById('auth-status-dot');
   const label = document.getElementById('auth-trigger-label');
   const footerSession = document.getElementById('session-footer-text');
+  const navEvalBtn = document.getElementById('nav-btn-evaluar');
+  const navTableroBtn = document.getElementById('nav-btn-tablero');
   const navAdminBtn = document.getElementById('nav-btn-admin');
 
+  const esCli = Boolean(user && user.rol === 'consultor');
+  const esAdm = Boolean(user && user.rol === 'administrador');
+
   if (navAdminBtn) {
-    navAdminBtn.hidden = !(user && user.rol === 'administrador');
+    navAdminBtn.hidden = !esAdm;
+  }
+
+  if (navEvalBtn) {
+    navEvalBtn.hidden = esCli;
+    if (user && user.rol === 'evaluador') {
+      const rolesPrimeraOrg = (user.organizaciones?.[0]?.rolesVse || []).filter((r) => r !== 'CL');
+      const etiquetaRoles =
+        rolesPrimeraOrg.length > 0 && rolesPrimeraOrg.length <= 2
+          ? `PANEL ${rolesPrimeraOrg.join('/')} · M4`
+          : 'CHECKLIST M4';
+      navEvalBtn.innerHTML = `<span class="nav-idx">03</span> ${escapeHtml(etiquetaRoles)}`;
+    } else {
+      navEvalBtn.innerHTML = `<span class="nav-idx">03</span> CHECKLIST M4`;
+    }
+  }
+
+  if (navTableroBtn) {
+    if (esCli) {
+      navTableroBtn.innerHTML = `<span class="nav-idx">03</span> MI TABLERO (CL)`;
+    } else {
+      navTableroBtn.innerHTML = `<span class="nav-idx">04</span> TABLERO M5`;
+    }
   }
 
   if (user) {
     dot?.classList.add('is-online');
-    if (label) label.textContent = `${user.rol.toUpperCase()} · ${user.nombre.split(' ')[0].toUpperCase()}`;
+    const roleTag = esCli
+      ? 'CLIENTE · CL'
+      : user.rolVsePredeterminado
+        ? `${user.rol.toUpperCase()} · ${user.rolVsePredeterminado}`
+        : user.rol.toUpperCase();
+    if (label) label.textContent = `${roleTag} · ${user.nombre.split(' ')[0].toUpperCase()}`;
     if (footerSession) {
-      footerSession.textContent = `SESIÓN: ${user.correo.toUpperCase()} (${user.rol.toUpperCase()})`;
+      footerSession.textContent = `SESIÓN: ${user.correo.toUpperCase()} (${roleTag})`;
+    }
+    if (esCli && (state.view === 'evaluar' || state.view === 'admin')) {
+      state.view = 'tablero';
+      updateNavActive();
     }
   } else {
     dot?.classList.remove('is-online');
@@ -187,6 +245,7 @@ function renderAuthDrawerContent() {
       saveSession(null);
       state.organizaciones = [];
       state.selectedOrgId = null;
+      state.activeRoleFilter = null;
       updateAuthUI();
       closeAuthDrawer();
       showToast('Sesión cerrada correctamente.');
@@ -221,22 +280,38 @@ function renderAuthDrawerContent() {
     </form>
 
     <div class="demo-box">
-      <span class="mono-kicker">CREDENCIALES DE PRUEBA OFICIALES (${state.dataSource.toUpperCase()} · CLAVE: Espe2026!)</span>
+      <span class="mono-kicker">CUENTAS OFICIALES (${state.dataSource.toUpperCase()} · CLAVE: Espe2026!)</span>
       <button type="button" class="demo-account-btn" data-demo-email="docente@espe.edu.ec">
-        <span>DOCENTE (CONSULTA · CHECKLIST · EVIDENCIAS)</span>
+        <span>DOCENTE (EVALUACIÓN COMPLETA · TODOS LOS ROLES)</span>
         <span>docente@espe.edu.ec →</span>
       </button>
       <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
-        <span>ADMIN (M7 CATÁLOGO Y USUARIOS)</span>
+        <span>ADMIN (M7 CATÁLOGO, EXTENSIBILIDAD Y USUARIOS)</span>
         <span>admin@espe.edu.ec →</span>
       </button>
-      <button type="button" class="demo-account-btn" data-demo-email="evaluador@espe.edu.ec">
-        <span>EVALUADOR EQUIPO (PR/ET/GP...)</span>
-        <span>evaluador@espe.edu.ec →</span>
-      </button>
       <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
-        <span>CLIENTE (CL · SOLO LECTURA TABLERO)</span>
+        <span>CLIENTE (CL · SOLO ENTREGAS PUBLICADAS EN M5)</span>
         <span>cliente@fincajirah.ec →</span>
+      </button>
+    </div>
+
+    <div class="demo-box">
+      <span class="mono-kicker">EQUIPO POR ROL ISO/IEC 29110 (FLUJO COLABORATIVO)</span>
+      <button type="button" class="demo-account-btn" data-demo-email="gp@espe.edu.ec">
+        <span>NICOLAY · ROL GP / AN (CONSOLIDA Y PUBLICA)</span>
+        <span>gp@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="lt@espe.edu.ec">
+        <span>JUSTIN · ROL LT / DIS (LÍDER TÉCNICO Y DISEÑO)</span>
+        <span>lt@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="pr@espe.edu.ec">
+        <span>ARIEL · ROL PR / ET (CONSTRUCCIÓN Y PRUEBAS)</span>
+        <span>pr@espe.edu.ec →</span>
+      </button>
+      <button type="button" class="demo-account-btn" data-demo-email="et@espe.edu.ec">
+        <span>KENNY · ROL ET / PR (QA E INTEGRACIÓN)</span>
+        <span>et@espe.edu.ec →</span>
       </button>
     </div>
   `;
@@ -265,10 +340,12 @@ function renderAuthDrawerContent() {
     try {
       const sesion = await api.login(correo, password);
       saveSession(sesion);
+      state.activeRoleFilter = null;
+      state.selectedEvaluacionId = null;
       updateAuthUI();
       closeAuthDrawer();
       showToast(`Bienvenido, ${sesion.usuario.nombre}.`);
-      // Si es cliente/consultor, llevar directo al tablero M5
+      // Si es cliente/consultor, llevar directo al tablero M5; si es evaluador enfocado por rol, abrir M4 o mantener vista
       if (sesion.usuario.rol === 'consultor') {
         handlers.navigate('tablero');
       } else {

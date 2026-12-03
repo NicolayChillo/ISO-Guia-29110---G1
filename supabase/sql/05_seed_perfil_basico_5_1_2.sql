@@ -85,7 +85,7 @@ JOIN (VALUES
   ('GP.2', 'GP.2.1', 'Se ejecutan las actividades del Plan del Proyecto y se registra el avance real de las tareas.', 'Registro de avance y tareas ejecutadas', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 1),
   ('GP.2', 'GP.2.2', 'Se gestionan las solicitudes de cambio y se evalúa su impacto en alcance, plazo y costo.', 'Registro de cambios aprobados y evaluados', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 2),
   ('GP.2', 'GP.2.3', 'Se mantiene comunicación formal con el cliente y el equipo mediante reuniones, actas y acuerdos.', 'Actas de reunión y matriz de comunicación', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 3),
-  ('GP.2', 'GP.2.4', 'Se identifican, evalúan y atienden los riesgos, incidencias y acciones correctivas del proyecto.', 'Registro de riesgos e incidencias actualizado', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 4),
+  ('GP.2', 'GP.2.4', 'El repositorio del proyecto tiene respaldo periódico y se identifican, evalúan y atienden los riesgos, incidencias y acciones correctivas.', 'Respaldo del repositorio y registro de riesgos e incidencias', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 4),
 
   -- GP.3 Evaluación y control del proyecto
   ('GP.3', 'GP.3.1', 'Se realizan reuniones de revisión de avance y se comparan los resultados con el plan aprobado.', 'Informe de avance y desviaciones', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 1),
@@ -100,7 +100,7 @@ JOIN (VALUES
   ('GP.4', 'GP.4.3', 'Se archivan los productos, evidencias y registros del proyecto para su consulta posterior.', 'Repositorio del proyecto archivado', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 3),
 
   -- IS.1 Inicio de la implementación
-  ('IS.1', 'IS.1.1', 'Se revisan el Enunciado del Trabajo y los requisitos de alto nivel con el cliente.', 'Requisitos iniciales revisados y validados', 'LT, AN, CL', ARRAY['LT','AN','CL']::TEXT[], 1),
+  ('IS.1', 'IS.1.1', 'El equipo revisó el Plan del proyecto al iniciar la implementación, junto con el Enunciado del Trabajo y los requisitos de alto nivel con el cliente.', 'Acta de reunión y requisitos iniciales revisados', 'LT, ET, AN, CL', ARRAY['LT','ET','AN','CL']::TEXT[], 1),
   ('IS.1', 'IS.1.2', 'Se define el alcance técnico y la arquitectura inicial de la solución de software.', 'Documento de alcance técnico y arquitectura preliminar', 'LT, DIS, AN', ARRAY['LT','DIS','AN']::TEXT[], 2),
   ('IS.1', 'IS.1.3', 'Se identifican los estándares, tecnologías, restricciones y dependencias aplicables.', 'Registro de restricciones, estándares y dependencias', 'LT, DIS, PR', ARRAY['LT','DIS','PR']::TEXT[], 3),
   ('IS.1', 'IS.1.4', 'Se planifican las actividades de implementación, verificación y pruebas del software.', 'Plan de implementación y pruebas', 'LT, AN, PR', ARRAY['LT','AN','PR']::TEXT[], 4),
@@ -130,7 +130,7 @@ JOIN (VALUES
   ('IS.5', 'IS.5.4', 'Se verifica el cumplimiento de los requisitos y criterios de aceptación antes de la entrega.', 'Informe de verificación y validación', 'ET, AN, CL, LT', ARRAY['ET','AN','CL','LT']::TEXT[], 4),
 
   -- IS.6 Entrega del producto
-  ('IS.6', 'IS.6.1', 'Se preparan el producto, los instaladores y la documentación necesaria para la entrega.', 'Paquete de entrega y manuales', 'LT, ET, PR', ARRAY['LT','ET','PR']::TEXT[], 1),
+  ('IS.6', 'IS.6.1', 'Se preparan la configuración de software, el producto, los instaladores, la guía de usuario y el documento de mantenimiento para la entrega.', 'Configuración de software, guía de usuario y documento de mantenimiento', 'LT, ET, PR', ARRAY['LT','ET','PR']::TEXT[], 1),
   ('IS.6', 'IS.6.2', 'Se ejecuta la validación de aceptación del producto con el cliente.', 'Acta de validación y aceptación del cliente', 'CL, LT, ET', ARRAY['CL','LT','ET']::TEXT[], 2),
   ('IS.6', 'IS.6.3', 'Se capacita al cliente o usuario en el uso, operación y soporte del producto entregado.', 'Registro de capacitación y manual de usuario', 'ET, CL, LT', ARRAY['ET','CL','LT']::TEXT[], 3),
   ('IS.6', 'IS.6.4', 'Se cierra la entrega, se archivan las evidencias y se registran las lecciones aprendidas técnicas.', 'Acta de entrega y evidencias archivadas', 'LT, ET, GP', ARRAY['LT','ET','GP']::TEXT[], 4)

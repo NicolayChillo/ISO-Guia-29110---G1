@@ -3,7 +3,7 @@
 // Estética Swiss-Grid Index + Blueprint Live Preview (billcreates.tech)
 // ============================================================================
 
-import { getUsuario, state } from '../state.js';
+import { esCliente, getUsuario, state } from '../state.js';
 import {
   escapeHtml,
   formatAccesoBadge,
@@ -94,7 +94,9 @@ export function renderBiblioteca(container, handlers) {
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${
             usuario
-              ? `<button type="button" class="btn-primary" data-quick-nav="evaluar">IR A CHECKLIST →</button>`
+              ? esCliente()
+                ? `<button type="button" class="btn-primary" data-quick-nav="tablero">IR A MI TABLERO (CL) →</button>`
+                : `<button type="button" class="btn-primary" data-quick-nav="evaluar">IR A CHECKLIST →</button>`
               : `<button type="button" class="btn-primary" id="hero-login-btn">INICIAR SESIÓN →</button>`
           }
           <button type="button" class="btn-secondary" data-quick-nav="mapa">MAPA FAMILIA</button>
@@ -263,6 +265,10 @@ export function renderBiblioteca(container, handlers) {
     const evalBtn = container.querySelector('#preview-eval-norma');
     if (evalBtn) {
       evalBtn.addEventListener('click', () => {
+        if (esCliente()) {
+          handlers.navigate('tablero');
+          return;
+        }
         if (state.selectedNormaId) handlers.openEvaluacionConNorma(state.selectedNormaId);
       });
     }
@@ -342,7 +348,7 @@ function renderPreviewCard(norma) {
           ABRIR FICHA (M2) →
         </button>
         <button type="button" id="preview-eval-norma" class="btn-secondary">
-          EVALUAR (M4) ↗
+          ${esCliente() ? 'VER TABLERO (M5) →' : 'EVALUAR (M4) ↗'}
         </button>
       </div>
 
