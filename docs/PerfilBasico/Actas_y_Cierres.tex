@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.2cm, bottom=2.2cm, left=2cm, right=2cm}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{espegreen}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+\sloppy
+
+\begin{center}
+    {\Large \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ``ESPE''}}\\[0.2cm]
+    {\large Departamento de Ciencias de la Computación}\\[0.1cm]
+    {\normalsize Aseguramiento de la Calidad de Software (NRC 36844)}\\[0.6cm]
+    \rule{\textwidth}{1.2pt}\\[0.3cm]
+    {\Large \textbf{\color{espegreen} ACTAS, CONTROL DE CAMBIOS Y ACEPTACIÓN (GP)}}\\[0.2cm]
+    {\large \textbf{Proyecto: Plataforma Web ISO-Guía 29110 (Perfil Básico)}}\\[0.2cm]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\vspace{0.3cm}
+
+\section{Actas de Reunión y Seguimiento (GP.2)}
+
+\subsection{Acta N.° 01 -- Inicio y Planificación del Proyecto}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|}
+\hline
+\textbf{Fecha y Modalidad} & 26 de noviembre de 2026 -- Reunión virtual (Google Meet) \\ \hline
+\textbf{Asistentes} & Nicolay Chillo (GP), Kenny Gavilanez (LT), Justin Villarroel (PR), Ariel Morillo (ET) \\ \hline
+\textbf{Temas Tratados} & 
+1. Definición de la arquitectura web (Next.js + Supabase/PostgreSQL). \newline
+2. Creación del repositorio \texttt{ISO-Guia-29110---G1} y estándar de commits (\texttt{feat (ISO-\#)}). \newline
+3. Distribución de los 7 módulos (M1--M7) y tareas en el tablero de Jira (\texttt{ISO-01} a \texttt{ISO-16}). \\ \hline
+\textbf{Acuerdos} & Iniciar el desarrollo paralelo de frontend/backend y ejecutar la verificación manual de las 14 normas de la familia ISO/IEC 29110. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Acta N.° 02 -- Seguimiento Técnico y Validación del Catálogo}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|}
+\hline
+\textbf{Fecha y Modalidad} & 03 de diciembre de 2026 -- Reunión virtual de seguimiento \\ \hline
+\textbf{Asistentes} & Nicolay Chillo (GP), Kenny Gavilanez (LT), Justin Villarroel (PR), Ariel Morillo (ET) \\ \hline
+\textbf{Temas Tratados} & 
+1. Revisión del archivo \texttt{normas\_29110.json} y sincronización con \texttt{manifest.json} (corrección de códigos \texttt{5-3} y \texttt{5-4}). \newline
+2. Carga del catálogo inicial (\textit{seed}) en Supabase. \newline
+3. Notificación del adelanto de la fecha de entrega final para el 10 de diciembre de 2026. \\ \hline
+\textbf{Acuerdos} & Emitir la solicitud de cambio \textbf{SC-001} para comprimir el cronograma en Jira y priorizar los entregables mínimos viables. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Acta N.° 03 -- Revisión Pre-Entrega y Preparación de Demo}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|}
+\hline
+\textbf{Fecha y Modalidad} & 09 de diciembre de 2026 -- Reunión de cierre técnico \\ \hline
+\textbf{Asistentes} & Nicolay Chillo (GP), Kenny Gavilanez (LT), Justin Villarroel (PR), Ariel Morillo (ET) \\ \hline
+\textbf{Temas Tratados} & 
+1. Verificación del despliegue funcional y usuario de prueba para el docente. \newline
+2. Consolidación de la documentación en la carpeta \texttt{docs/} del repositorio. \newline
+3. Repaso de pruebas funcionales y guion para la demostración de 10 minutos. \\ \hline
+\textbf{Acuerdos} & Cerrar los commits finales en la rama \texttt{main} y preparar el Acta de Aceptación para la sustentación del 10 de diciembre. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Registro de Solicitud de Cambio (GP.3)}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.8cm}|Y|}
+\hline
+\textbf{ID y Tipo} & \textbf{SC-001} -- Ajuste de Cronograma (Replanificación de Entrega) \\ \hline
+\textbf{Solicitante y Fecha} & Ing. Diego Leonardo Gamboa Safla (Cliente/Docente) -- 03 de diciembre de 2026 \\ \hline
+\textbf{Descripción} & Adelanto de la fecha límite de presentación y entrega final del proyecto del 15 de diciembre al \textbf{10 de diciembre de 2026}. \\ \hline
+\textbf{Impacto Evaluado} & Reducción de 5 días en el calendario disponible. No afecta el alcance funcional de los módulos M1--M7, pero exige paralelizar las pruebas y la documentación final. \\ \hline
+\textbf{Acción Tomada} & Replanificación de fechas en Jira (ciclo comprimido del 26/11 al 09/12), actualización del cronograma exportado en \texttt{docs/} y priorización de entregables obligatorios. \\ \hline
+\textbf{Estado} & \textbf{Aprobada e Implementada} \\ \hline
+\end{tabularx}
+\caption{Registro y evaluación de impacto de la solicitud de cambio SC-001.}
+\end{table}
+
+\section{Acta de Aceptación Formal del Proyecto (GP.4)}
+\begin{center}
+\fbox{\begin{minipage}{0.95\textwidth}
+\vspace{0.2cm}
+\centering \textbf{ACTA DE ACEPTACIÓN -- PLATAFORMA WEB ISO-GUÍA 29110}\\[0.3cm]
+\raggedright
+
+En Sangolquí, a los 10 días del mes de diciembre de 2026, se deja constancia de la entrega y revisión de los productos de trabajo del proyecto \textbf{ISO-Guía 29110 (Perfil Básico)}, incluyendo: (1) Sistema web funcional desplegado con credenciales de prueba, (2) Informe Técnico en formato APA 7, (3) Carpeta de evidencias del Perfil Básico (enunciado, plan, actas, solicitud de cambio SC-001 e informe de pruebas), (4) Manual de Usuario y Manual Técnico, y (5) Reporte de evaluación de ejemplo generado por el sistema, formalizando el cierre del proyecto bajo el Perfil Básico de la norma ISO/IEC 29110.\\[0.8cm]
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{Recibido por Cliente (CL):} & \textbf{Entregado por Gestor de Proyecto (GP):} \\[1.0cm]
+
+\text{Ing. Diego Leonardo Gamboa Safla, Mgtr.} & \text{Nicolay Alberto Chillo Cuichan} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Ing. Diego Leonardo Gamboa Safla, Mgtr.} & \textbf{Nicolay Alberto Chillo Cuichan} \\
+Docente / Cliente Simulado & Gestor de Proyecto -- Grupo 1
+\end{tabularx}
+\end{center}
+\vspace{0.2cm}
+\end{minipage}}
+\end{center}
+
+\end{document}

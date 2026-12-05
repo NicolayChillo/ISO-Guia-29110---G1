@@ -1,0 +1,192 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.2cm, bottom=2.2cm, left=2cm, right=2cm}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{espegreen}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+\sloppy
+
+% ENCABEZADO FORMAL
+\begin{center}
+    {\Large \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ``ESPE''}}\\[0.2cm]
+    {\large Departamento de Ciencias de la Computación}\\[0.1cm]
+    {\normalsize Ingeniería de Software -- Aseguramiento de la Calidad (NRC 36844)}\\[0.8cm]
+    \rule{\textwidth}{1.2pt}\\[0.3cm]
+    {\Large \textbf{\color{espegreen} INFORME DE PRUEBAS UNITARIAS, INTEGRACIÓN Y SISTEMA}}\\[0.2cm]
+    {\large \textbf{Proyecto: Plataforma Web ISO-Guía 29110 (Perfil Básico)}}\\[0.1cm]
+    {\small Procesos IS.4 (Construcción) e IS.5 (Integración y Pruebas) -- ISO/IEC 29110}\\[0.2cm]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{4.5cm}|Y|}
+\hline
+\textbf{Versión y Línea Base} & v1.0 (Alineada al Perfil Básico ISO/IEC 29110 y Módulos M1--M7) \\ \hline
+\textbf{Fecha de Ejecución} & 9 de diciembre de 2026 \\ \hline
+\textbf{Especialista de Pruebas (ET)} & Ariel Esteban Morillo Mosquera \\ \hline
+\textbf{Líder Técnico / Dev (LT / PR)} & Kenny Jesus Gavilanez Ocampo / Justin Joshua Villarroel Barreno \\ \hline
+\textbf{Gestor de Proyecto (GP)} & Nicolay Alberto Chillo Cuichan \\ \hline
+\textbf{Cliente Simulado (CL)} & Ing. Diego Leonardo Gamboa Safla, Mgtr. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Objetivo y Entorno de Pruebas}
+Este documento presenta los resultados de la verificación y validación técnica ejecutada sobre la plataforma web \textbf{ISO-Guía 29110}, comprobando el correcto funcionamiento del motor de cumplimiento, el control de acceso por roles VSE, la carga idempotente del catálogo normativo (14 normas y 105 ítems), la exportación de reportes y los flujos de extremo a extremo.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{4.2cm}|Y|}
+\hline
+\textbf{Componente} & \textbf{Especificación Técnica} \\ \hline
+\textbf{Lenguaje y Runtime} & TypeScript 5.7.3 (\texttt{tsc -p tsconfig.build.json}) sobre Node.js \\ \hline
+\textbf{Motor de Pruebas} & Vitest 3.2.7 (\texttt{vitest run}) y Supertest 7.0.0 (caja negra HTTP) \\ \hline
+\textbf{Verificación de Reportes} & ExcelJS 4.4.0 (relectura de \texttt{.xlsx}) y validación byte a byte de \texttt{.csv} (BOM UTF-8) \\ \hline
+\textbf{Aislamiento de Datos} & \texttt{LocalSeedStore} temporal y stubs en memoria (sin dependencia de red ni Supabase) \\ \hline
+\textbf{Validación Frontend} & \texttt{node --check} sobre módulos ES en \path{frontend/js/**/*.js} \\ \hline
+\end{tabularx}
+\caption{Configuración del entorno de ejecución de pruebas.}
+\end{table}
+
+\section{Resumen Consolidado de Resultados}
+Se ejecutaron \textbf{7 suites automatizadas} (unitarias de dominio, integración de aplicación, contratos API REST, flujos de sistema E2E y aceptación), totalizando \textbf{65 casos de prueba} con un índice de aprobación del \textbf{100\% (0 fallos)} en un tiempo total de \texttt{3.50 s}:
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{5.0cm}|L{2.3cm}|Y|L{1.0cm}|L{1.2cm}|}
+\hline
+\textbf{Archivo de Prueba (\texttt{backend/tests/})} & \textbf{Capa / Tipo} & \textbf{Cobertura Funcional Verificada} & \textbf{Casos} & \textbf{Estado} \\ \hline
+\path{domain/accesoOrganizacion.test.ts} & Dominio (Unitaria) & \texttt{RNF-03}, roles VSE (\texttt{GP, LT, AN, DIS, PR, ET, CL}) y aislamiento multiorganización. & 25 & Passed \\ \hline
+\path{domain/calculadoraCumplimiento.test.ts} & Dominio (Unitaria) & Fórmula oficial, clasificación de 6 estados y Value Objects (\texttt{Email}, \texttt{IdentificadorUuid}). & 11 & Passed \\ \hline
+\path{application/exportarReporte.test.ts} & Aplicación (Integración) & Módulo M6: exportación \texttt{.xlsx} (2 hojas) y \texttt{.csv} (BOM UTF-8 / RFC 4180), errores 400/403/404. & 6 & Passed \\ \hline
+\path{presentation/apiEndpoints.test.ts} & Presentación (API REST) & M1, M4, M5, M6: contratos HTTP 200/201/400/403/404 y reglas ítem--rol. & 16 & Passed \\ \hline
+\path{presentation/catalogoYFlujoCompleto.test.ts} & Sistema (E2E) & 14 normas verificadas, 105 ítems (40 + 65) y ciclo completo M1--M6. & 3 & Passed \\ \hline
+\path{presentation/adminM7.test.ts} & Sistema (M7) & Seguridad RBAC en \path{/api/admin/*}, extensibilidad a \texttt{ISO/IEC 25010} y gestión de usuarios. & 3 & Passed \\ \hline
+\path{presentation/docenteCredenciales.test.ts} & Aceptación & Cuenta \texttt{docente@espe.edu.ec}: permisos M1--M6 y bloqueo M7 (\texttt{403}). & 1 & Passed \\ \hline\path{presentation/flujoRolesYEvidencias.test.ts} & Sistema (Roles / RF-08) & Cuentas por rol, aislamiento de borradores frente a \texttt{CL}, adjunto PDF y frases Tabla 7. & 4 & Passed \\ \hline
+\multicolumn{3}{|r|}{\textbf{Total General (8/8 suites, 0 fallos, 0 errores, 0 omitidos)}} & \textbf{69} & \textbf{100\%} \\ \hline
+\end{tabularx}
+\caption{Resumen ejecutivo de suites de prueba ejecutadas (IS.4 -- IS.5).}
+\end{table}
+
+\section{Detalle de Casos de Prueba por Suite}
+
+\subsection{Suite 1: Autorización de Dominio (\texttt{accesoOrganizacion.test.ts} -- 25 casos)}
+Verifica las reglas puras en \texttt{AccesoOrganizacion.ts} mediante tablas de decisión y partición de equivalencia (\texttt{it.each}):
+\begin{itemize}[label=-]
+    \item \textbf{A-01 a A-07:} Reconocimiento positivo de los 7 roles VSE (\texttt{GP, LT, AN, DIS, PR, ET, CL}) en organización propia.
+    \item \textbf{A-08 a A-14:} Rechazo estricto (\texttt{false}) de los 7 roles VSE al consultar sobre una organización ajena.
+    \item \textbf{A-15 a A-18:} Validación multi-rol (\texttt{GP, AN, PR}), rechazo de roles no asignados, usuario sin organizaciones y rol asignado únicamente en organización ajena.
+    \item \textbf{A-19 a A-25:} Pertenencia a organización y reglas de \texttt{esAdministradorPlataforma} (bypass para \texttt{administrador}, denegado para \texttt{evaluador} y \texttt{consultor}).
+\end{itemize}
+
+\subsection{Suite 2: Fórmula Oficial y Value Objects (\texttt{calculadoraCumplimiento.test.ts} -- 11 casos)}
+Valida la normalización de \texttt{Email} y \texttt{IdentificadorUuid} (4 casos) y la fórmula $\text{Porcentaje} = \frac{C + 0.5 \cdot P}{T - NA} \times 100$ con sus casos límite (7 casos):
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{0.9cm}|L{3.0cm}|L{3.5cm}|L{1.7cm}|L{1.5cm}|Y|}
+\hline
+\textbf{ID} & \textbf{Escenario} & \textbf{Respuestas} & \textbf{Aplicables} & \textbf{Resultado} & \textbf{Estado Esperado} \\ \hline
+C-01 & Sin ítems evaluados & 13 ítems, 0 respuestas & 13 & 0\% & \textbf{No iniciado} \\ \hline
+C-02 & Caso mixto estándar & 4 C, 2 P, 2 NC, 2 NA & 8 & 62.5\% & \textbf{En progreso} \\ \hline
+C-03 & Evaluación parcial & 2 C, 1 P, 1 NC (6 sin resp.) & 10 & 25\% & \textbf{En inicio} (avance 40\%) \\ \hline
+C-04 & Todos en NC (borde 0\%) & 2 NC (3 sin responder) & 5 & 0\% & \textbf{En inicio} (no «No iniciado») \\ \hline
+C-05 & Nivel alto con brecha & 8 C, 1 P, 1 NC & 10 & 85\% & \textbf{Casi conforme} \\ \hline
+C-06 & Cumplimiento total & 8 C, 2 NA & 8 & 100\% & \textbf{Conforme} \\ \hline
+C-07 & División por cero & 3 NA & 0 & 0\% & \textbf{No evaluable} (evita \texttt{NaN}) \\ \hline
+\end{tabularx}
+\caption{Matriz de casos de prueba para la fórmula oficial de cumplimiento.}
+\end{table}
+
+\subsection{Suites 3 a 8: Aplicación, API REST, E2E y Aceptación (33 casos)}
+\begin{itemize}[label=-]
+    \item \textbf{\texttt{exportarReporte.test.ts} (6 casos):} Verifica generación de \texttt{.xlsx} (2 hojas: \textit{Resumen} y \textit{Detalle por Ítem}, firma \texttt{PK}) y \texttt{.csv} (BOM UTF-8, escape RFC 4180, fin de línea \texttt{\textbackslash r\textbackslash n}), más rechazos \texttt{400}, \texttt{403} y \texttt{404}.
+    \item \textbf{\texttt{apiEndpoints.test.ts} (16 casos):} Prueba endpoints \texttt{GET /normas}, \texttt{POST /login}, \texttt{POST /evaluaciones}, \texttt{GET /tablero/:id}, \texttt{GET /evaluaciones/:id/cumplimiento} y \texttt{GET /reportes/:id/exportar}, validando códigos HTTP y bloqueo de rol \texttt{AN} en ítems exclusivos de \texttt{GP}.
+    \item \textbf{\texttt{catalogoYFlujoCompleto.test.ts} (3 casos):} Confirma la carga de las 14 normas verificadas, exactamente 105 ítems (40 del Perfil Básico + 65 de las otras 13 partes) y el flujo completo autenticado M1--M6.
+    \item \textbf{\texttt{adminM7.test.ts} (3 casos):} Valida bloqueo \texttt{401/403} en \path{/api/admin/*}, extensibilidad sin modificar código creando y eliminando \texttt{ISO/IEC 25010}, y gestión de usuarios.
+    \item \textbf{\texttt{docenteCredenciales.test.ts} (1 caso):} Prueba de aceptación con \texttt{docente@espe.edu.ec} (acceso M1--M6 y bloqueo \texttt{403} en M7).
+    \item \textbf{\texttt{flujoRolesYEvidencias.test.ts} (4 casos):} Valida cuentas separadas (\texttt{GP/AN}, \texttt{LT/DIS}, \texttt{PR/ET}, \texttt{ET/PR}), aislamiento de borradores frente al rol \texttt{CL}, rechazo de \texttt{.exe} y subida/descarga de PDF (\texttt{RF-08}), y verificación literal de las 3 frases de la Tabla 7 (\texttt{GP.2.4}, \texttt{IS.1.1}, \texttt{IS.6.1}).
+\end{itemize}
+
+\section{Pruebas Complementarias, Humo y Evidencia}
+\begin{itemize}[label=-]
+    \item \textbf{Compilación TypeScript (\texttt{npm run build}):} 0 errores en todas las capas.
+    \item \textbf{Validación Frontend (\texttt{node --check}):} 0 errores de sintaxis en \path{frontend/js/**/*.js}.
+    \item \textbf{Prueba de humo sobre servidor (\texttt{localhost:4000}):} \texttt{GET /api/health} (\texttt{200 OK}), \texttt{GET /} (\texttt{200 OK}), login \texttt{gp@espe.edu.ec} y consulta de tablero como \texttt{cliente@fincajirah.ec} (\texttt{200 OK}, cumplimiento \texttt{89.74\%}).
+    \item \textbf{Artefactos de reporte (\texttt{npm run demo:reporte}):} Generación reproducible en \path{backend/docs/evidencia-reportes/} de \texttt{reporte-demo-29110-5-1-2.xlsx} y \texttt{.csv} (10 ítems evaluados, 66.67\%, estado \textit{En progreso}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/pruebas_vitest.png}
+    \caption{Evidencia de ejecución exitosa de 7 suites (65/65 casos aprobados) en Vitest, previa a la incorporación de la octava suite.}
+    \label{fig:vitest}
+\end{figure}
+
+\section{Dictamen de Calidad}
+Con el \textbf{100\% de los 69 casos automatizados aprobados} (0 fallos), compilación limpia en TypeScript y pruebas de humo verificadas sobre el servidor local, el sistema \textbf{ISO-Guía 29110} cumple con los criterios de aceptación técnica establecidos para el cierre del Perfil Básico.
+
+\vspace{1.2cm}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{Elaborado por (ET):} & \textbf{Revisado por (LT):} \\[1.2cm]
+
+\text{Ariel Esteban Morillo Mosquera} & \text{Kenny Jesus Gavilanez Ocampo} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Ariel Esteban Morillo Mosquera} & \textbf{Kenny Jesus Gavilanez Ocampo} \\
+Especialista de Pruebas & Líder Técnico \\[1.5cm]
+
+\textbf{Validado por (PR):} & \textbf{Aprobado por (GP):} \\[1.2cm]
+
+\text{Justin Joshua Villarroel Barreno} & \text{Nicolay Alberto Chillo Cuichan} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Justin Joshua Villarroel Barreno} & \textbf{Nicolay Alberto Chillo Cuichan} \\
+Desarrollador & Gestor de Proyecto
+\end{tabularx}
+\end{table}
+\end{document}
