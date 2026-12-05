@@ -1,0 +1,223 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.54cm, bottom=2.54cm, left=2.54cm, right=2.54cm} % Márgenes APA 7
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen,
+    citecolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{espegreen}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+\sloppy
+
+% PORTADA ESTILO APA 7
+\begin{titlepage}
+    \centering
+    \vspace*{-0.5cm}
+    
+    % LOGO SUPERIOR ESPE
+    \includegraphics[width=0.85\textwidth]{img/logo_espe.png}\\[0.5cm]
+    
+    \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS - ESPE}\\[0.25cm]
+    \textbf{DEPARTAMENTO DE CIENCIAS DE LA COMPUTACIÓN}\\[0.25cm]
+    \textbf{INGENIERÍA DE SOFTWARE}\\[0.25cm]
+    \textbf{ASEGURAMIENTO DE LA CALIDAD DE SOFTWARE}\\
+    \textbf{NRC: 36844}\\[0.5cm]
+    
+    % LOGO CENTRAL DCCO
+    \includegraphics[width=0.3\textwidth]{img/logo_dcc.png}\\[0.5cm]
+    
+    \textbf{TÍTULO:}\\
+    \textbf{``INFORME TÉCNICO: PLATAFORMA WEB ISO-GUÍA 29110 (PERFIL BÁSICO)''}\\[0.7cm]
+    
+    \textbf{DOCENTE:}\\
+    \textbf{ING. DIEGO LEONARDO GAMBOA SAFLA, MGTR.}\\[0.7cm]
+    
+    \textbf{INTEGRANTES:}\\
+    \textbf{NICOLAY ALBERTO CHILLO CUICHAN}\\
+    \textbf{KENNY JESUS GAVILANEZ OCAMPO}\\
+    \textbf{ARIEL ESTEBAN MORILLO MOSQUERA}\\
+    \textbf{JUSTIN JOSHUA VILLARROEL BARRENO}\\[0.8cm]
+    
+    \textbf{FECHA: 10 - 12 - 2026}
+\end{titlepage}
+
+\section{Introducción}
+El presente informe técnico documenta el diseño, arquitectura, modelo de datos, decisiones tecnológicas y resultados de validación de la plataforma web \textbf{ISO-Guía 29110}, desarrollada para guiar y evaluar a Entidades Muy Pequeñas (VSE) en la adopción del Perfil Básico de la norma ISO/IEC 29110. El sistema automatiza la consulta del catálogo normativo (14 partes), la aplicación de checklists por roles VSE, la gestión de evidencias y el cálculo oficial de cumplimiento para los procesos de Gestión de Proyectos (GP) e Implementación de Software (IS).
+
+\section{Especificación de Requisitos y Módulos Implementados}
+El sistema cubre el ciclo completo de evaluación y administración mediante siete módulos funcionales (M1--M7) y dos capacidades transversales:
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{1.5cm}|L{3.5cm}|Y|}
+\hline
+\textbf{Módulo} & \textbf{Nombre} & \textbf{Descripción Funcional Implementada} \\ \hline
+M1 & Biblioteca digital y mapa & Catálogo público de familias y 14 normas con filtros por tipo/búsqueda y mapa de relaciones (\path{biblioteca.js}, \path{mapa.js}). \\ \hline
+M2 & Ficha de norma & Visualización de propósito, audiencia, introducción, contenido, perfiles relacionados y fuentes (\path{ficha.js}). \\ \hline
+M3 & Acceso oficial & Enlaces verificados a fuentes oficiales ISO y clasificación de tipo de acceso. \\ \hline
+M4 & Checklist y evidencias & Evaluaciones por roles VSE (\texttt{C, P, NC, NA}), observaciones, acciones de mejora, validación por cliente y adjunto de evidencias (\path{evaluacion.js}). \\ \hline
+M5 & Tablero de cumplimiento & Resumen global, por norma, por proceso GP/IS, por rol VSE y brechas con gráficos en Chart.js 4.4.7 (\path{tablero.js}). \\ \hline
+M6 & Exportación de reportes & Descarga en formato \texttt{.xlsx} (hojas \textit{Resumen} y \textit{Detalle por Ítem}) y \texttt{.csv} UTF-8 con BOM y escape RFC 4180. \\ \hline
+M7 & Administración & CRUD de familias, normas, apartados, ítems y usuarios; permite extender el catálogo (ej. ISO/IEC 25010) sin modificar código (\path{admin.js}). \\ \hline
+Transversal & Seguridad y Portabilidad & Autenticación JWT, control de acceso por organización/rol VSE y modo autónomo (\texttt{DATA\_SOURCE=local}). \\ \hline
+\end{tabularx}
+\caption{Módulos funcionales implementados en la plataforma ISO-Guía 29110.}
+\end{table}
+
+\section{Arquitectura del Sistema}
+La plataforma opera bajo una arquitectura cliente-servidor desacoplada. El servidor Express (puerto \texttt{4000}) sirve el frontend estático y expone la API REST bajo \path{/api}. En el backend se implementa una \textbf{arquitectura en capas con inversión de dependencias (puertos y adaptadores)}:
+
+\begin{itemize}[label=-]
+    \item \textbf{Capa de Presentación (\path{presentation/}):} Contiene \path{app.ts} (\textit{composition root}), rutas REST (\path{apiRouter.ts}), validación de tokens JWT (\path{authMiddleware.ts}) y manejo uniforme de errores (\path{errorHandler.ts}).
+    \item \textbf{Capa de Aplicación (\path{application/}):} Agrupa los 10 casos de uso del sistema independientes de la infraestructura.
+    \item \textbf{Capa de Dominio (\path{domain/}):} Núcleo puro sin dependencias de Express ni Supabase; incluye \texttt{CalculadoraCumplimiento}, \texttt{AccesoOrganizacion}, puertos, errores de dominio y \textit{Value Objects}.
+    \item \textbf{Capa de Infraestructura (\path{infrastructure/}):} Implementa los adaptadores para Supabase (PostgreSQL, Auth, Storage), el almacenamiento portátil \texttt{LocalSeedStore} (\path{.local-data.json}) y los generadores de reportes (\texttt{ExcelReportGenerator}, \texttt{CsvReportGenerator}).
+\end{itemize}
+
+El frontend está construido como una SPA ligera con HTML5, CSS3 (variables de diseño en \path{tokens.css}) y JavaScript moderno (ES Modules) sin herramientas de compilación, comunicándose vía \texttt{fetch} con tokens \texttt{Bearer}.
+
+\section{Modelo de Datos y Fórmula de Cumplimiento}
+El esquema relacional en PostgreSQL (gestionado por Supabase) consta de \textbf{10 tablas} con integridad referencial, 11 índices de rendimiento para cumplir tiempos de respuesta menores a 2 segundos, 8 \textit{triggers} de actualización temporal y políticas \textit{Row Level Security} (RLS):
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|L{4.5cm}|}
+\hline
+\textbf{Tabla} & \textbf{Propósito} & \textbf{Relaciones Clave (FK)} \\ \hline
+\texttt{familia} & Agrupación de estándares (ej. ISO/IEC 29110). & Entidad raíz. \\ \hline
+\texttt{norma} & Las 14 partes oficiales, tipo y enlace oficial. & \texttt{familia\_id} $\rightarrow$ \texttt{familia} \\ \hline
+\texttt{apartado} & Procesos y apartados (ej. GP.1--GP.4, IS.1--IS.6). & \texttt{norma\_id} $\rightarrow$ \texttt{norma} \\ \hline
+\texttt{item} & 105 ítems de verificación y roles VSE permitidos. & \texttt{apartado\_id} $\rightarrow$ \texttt{apartado} \\ \hline
+\texttt{organizacion} & Perfiles de VSE evaluadas. & Entidad independiente. \\ \hline
+\texttt{usuario} & Usuarios, rol de plataforma y rol VSE base. & \texttt{id} $\rightarrow$ \texttt{auth.users} \\ \hline
+\texttt{organizacion\_usuario} & Asignación N:N de usuarios y roles VSE por VSE. & \texttt{organizacion\_id}, \texttt{usuario\_id} \\ \hline
+\texttt{evaluacion} & Ciclo (\texttt{borrador}/\texttt{cerrada}), porcentaje y estado. & \texttt{organizacion\_id}, \texttt{norma\_id}, \texttt{evaluador\_id} \\ \hline
+\texttt{respuesta} & Valor (\texttt{C, P, NC, NA}), estado de trabajo y rol aportante. & \texttt{evaluacion\_id}, \texttt{item\_id}, \texttt{validado\_por\_id} \\ \hline
+\texttt{evidencia} & Archivos (bucket privado \texttt{evidencias}) o enlaces. & \texttt{respuesta\_id}, \texttt{subido\_por\_id} \\ \hline
+\end{tabularx}
+\caption{Resumen del modelo relacional de base de datos en PostgreSQL/Supabase.}
+\end{table}
+
+El cálculo oficial del porcentaje de cumplimiento en \texttt{CalculadoraCumplimiento} aplica la fórmula:
+\[
+\text{Cumplimiento}(\%) = \frac{C + 0.5\,P}{T - NA} \times 100
+\]
+Clasificando automáticamente la evaluación en seis estados: \textit{No iniciado} ($T=0$ o sin respuestas), \textit{No evaluable} ($T - NA = 0$), \textit{En inicio} ($<40\%$), \textit{En progreso} ($\ge 40\%$), \textit{Casi conforme} ($\ge 80\%$) y \textit{Conforme} ($100\%$ de aplicables en \texttt{C}). \\
+
+\textbf{Justificación de la tabla intermedia \texttt{organizacion\_usuario}:}
+En el modelo relacional, un mismo usuario puede participar en múltiples organizaciones (VSE) y desempeñar distintos roles dentro de cada una (por ejemplo, ser \texttt{GP} en una evaluación y \texttt{CL} en otra). La tabla \texttt{organizacion\_usuario} resuelve esta relación muchos a muchos (N:N) almacenando el arreglo \texttt{roles\_vse} por cada par único (\texttt{organizacion\_id}, \texttt{usuario\_id}), lo que garantiza el aislamiento multiorganización exigido por \texttt{RNF-03} y permite validar permisos granulares sin duplicar cuentas de usuario. \\
+
+\textbf{Casos borde contemplados en la fórmula de cumplimiento:}
+\begin{itemize}[label=-]
+    \item \textbf{División por cero ($T - NA = 0$):} Si todos los ítems se marcan como \textit{No aplica} (\texttt{NA}), el sistema evita errores matemáticos (\texttt{NaN} o infinito) devolviendo \texttt{0\%} y asignando el estado \textit{No evaluable}.
+    \item \textbf{Evaluación en \texttt{0\%} ya iniciada:} Si existen ítems respondidos como \textit{No cumple} (\texttt{NC}), el porcentaje es \texttt{0\%}, pero el sistema distingue el estado como \textit{En inicio} en lugar de \textit{No iniciado}.
+    \item \textbf{Exclusión de \texttt{NA} para el \texttt{100\%}:} Si todos los ítems aplicables están en \textit{Cumple} (\texttt{C}) y el resto en \texttt{NA}, se alcanza el \texttt{100\%} (\textit{Conforme}).
+\end{itemize}
+
+\section{Justificación Tecnológica}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{4.0cm}|Y|}
+\hline
+\textbf{Decisión Tecnológica} & \textbf{Justificación Técnica} \\ \hline
+\textbf{Node.js + Express + TypeScript 5.7} & Unifica el servicio web y la API REST; el tipado estricto y los \textit{Value Objects} reducen errores en tiempo de compilación y facilitan el mantenimiento. \\ \hline
+\textbf{Arquitectura Hexagonal (Puertos y Adaptadores)} & Desacopla la lógica de negocio de la base de datos, permitiendo alternar entre Supabase y el modo portátil \texttt{LocalSeedStore} sin alterar los casos de uso. \\ \hline
+\textbf{Supabase (PostgreSQL + Auth + Storage + RLS)} & Provee motor relacional ACID, autenticación segura con \textit{bcrypt}, almacenamiento privado de evidencias y control de acceso a nivel de fila. \\ \hline
+\textbf{Frontend Vanilla (HTML/CSS/JS + Chart.js)} & Elimina dependencias de compilación en el cliente, garantizando portabilidad, carga ligera y visualización clara de métricas en el tablero. \\ \hline
+\textbf{ExcelJS + Generador CSV propio} & Genera reportes \texttt{.xlsx} multihoja con estilos institucionales y archivos \texttt{.csv} compatibles con Excel en español (BOM UTF-8, RFC 4180). \\ \hline
+\textbf{Docker + Render + Instaladores} & Empaqueta el sistema en un único contenedor (\texttt{node:22-alpine}) y habilita ejecución local inmediata mediante scripts \texttt{.bat} y \texttt{.sh}. \\ \hline
+\end{tabularx}
+\caption{Justificación de la pila tecnológica seleccionada.}
+\end{table}
+
+\section{Pruebas y Validación}
+La verificación de calidad se ejecutó mediante \textbf{Vitest} y \textbf{Supertest 7.0.0} sobre la suite ubicada en \path{backend/tests/} (8 archivos de prueba), alcanzando un total de \textbf{69 casos automatizados aprobados (100\% de éxito, 0 fallos)}:
+\begin{itemize}[label=-]
+    \item \textbf{Dominio (36 casos):} 25 casos de control de acceso RBAC por roles VSE y aislamiento multiorganización (\path{accesoOrganizacion.test.ts}) y 11 casos de la fórmula oficial, casos borde y \textit{Value Objects} (\path{calculadoraCumplimiento.test.ts}).
+    \item \textbf{Aplicación y API REST (22 casos):} 6 casos de exportación \texttt{.xlsx}/\texttt{.csv} (\path{exportarReporte.test.ts}) y 16 casos de contratos HTTP 200/201/400/403/404 (\path{apiEndpoints.test.ts}).
+    \item \textbf{Sistema E2E y Aceptación (11 casos):} 3 casos de catálogo oficial de 14 normas y 105 ítems (\path{catalogoYFlujoCompleto.test.ts}), 3 casos de extensibilidad M7 (\path{adminM7.test.ts}), 1 caso de validación de credenciales del docente (\path{docenteCredenciales.test.ts}) y 4 casos de flujo colaborativo por roles y adjunto de archivos (\path{flujoRolesYEvidencias.test.ts}).
+\end{itemize}
+
+% Descomenta el siguiente bloque cuando subas tu captura a Overleaf:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{captura_vitest.jpg}
+%     \caption{Evidencia de ejecución de la suite de pruebas automatizadas en Vitest.}
+%     \label{fig:vitest}
+% \end{figure}
+
+\section{Declaración de Uso de Inteligencia Artificial}
+En cumplimiento con las directrices de transparencia académica, se declara que durante el desarrollo del proyecto se utilizaron herramientas de Inteligencia Artificial Generativa como apoyo técnico en las siguientes áreas específicas:
+\begin{itemize}[label=-]
+    \item \textbf{Automatización de pruebas:} Asistencia en la generación de casos parametrizados (\texttt{it.each}), escenarios borde para la suite de Vitest y validación de contratos HTTP en Supertest.
+    \item \textbf{Diseño UI/UX:} Apoyo en la definición de la paleta de colores, estructura de tokens CSS (\path{tokens.css}), diseño responsivo y mejora visual de los tableros en el frontend.
+    \item \textbf{Estructuración técnica:} Refinamiento de documentación en formato LaTeX y revisión de consultas SQL de carga inicial (\textit{seed}).
+\end{itemize}
+Toda la lógica de negocio, arquitectura, integración y validación final de los entregables fue revisada, adaptada y verificada manualmente por los integrantes del equipo.
+
+\section*{Referencias}
+\begin{itemize}[label={}, leftmargin=0pt]
+    \item International Organization for Standardization. (2011). \textit{Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-2: Management and engineering guide: Generic profile group: Basic profile} (ISO/IEC TR 29110-5-1-2:2011). \url{https://www.iso.org/standard/51153.html}
+    \item Repositorio del Proyecto. (2026). \textit{ISO-Guía 29110 — Grupo 1}. GitHub. \url{https://github.com/NicolayChillo/ISO-Guia-29110---G1}
+\end{itemize}
+
+\vspace{1.2cm}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{Elaborado por (GP):} & \textbf{Revisado por (LT):} \\[1.2cm]
+
+\text{Nicolay Alberto Chillo Cuichan} & \text{Kenny Jesus Gavilanez Ocampo} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Nicolay Alberto Chillo Cuichan} & \textbf{Kenny Jesus Gavilanez Ocampo} \\
+Gestor de Proyecto & Líder Técnico \\[1.5cm]
+
+\textbf{Validado por (PR):} & \textbf{Aseguramiento de Calidad (ET):} \\[1.2cm]
+
+\text{Justin Joshua Villarroel Barreno} & \text{Ariel Esteban Morillo Mosquera} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Justin Joshua Villarroel Barreno} & \textbf{Ariel Esteban Morillo Mosquera} \\
+Desarrollador & Especialista de Pruebas
+\end{tabularx}
+\end{table}
+
+\end{document}
