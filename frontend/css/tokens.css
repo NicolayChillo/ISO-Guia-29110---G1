@@ -5,30 +5,30 @@
 
 :root {
   color-scheme: light;
-  /* Light Theme — Warm Archival Paper */
+  /* Light Theme — Warm Archival Paper (high-contrast editorial hierarchy) */
   --theme-page: #f5f5f0;
-  --theme-raised: #eeeee7;
-  --theme-cell: #e8e8e2;
-  --theme-header: rgba(245, 245, 240, 0.96);
-  --theme-ink: #0a0a0a;
-  --theme-body: #454540;
-  --theme-muted: #65655f;
-  --theme-line: #0a0a0a;
-  --theme-soft: #cecec6;
+  --theme-raised: #ecece4;
+  --theme-cell: #e2e2d9;
+  --theme-header: rgba(245, 245, 240, 0.97);
+  --theme-ink: #080808;
+  --theme-body: #262623;
+  --theme-muted: #4a4a44;
+  --theme-line: #080808;
+  --theme-soft: #bcbcb2;
   --theme-grid: rgba(10, 10, 10, 0.055);
-  --theme-invert-bg: #0a0a0a;
+  --theme-invert-bg: #080808;
   --theme-invert-fg: #f5f5f0;
-  --theme-scrollbar: #99998f;
+  --theme-scrollbar: #828278;
 
   /* Semantic Status Accents (used with restraint) */
-  --status-ok: #1d9b49;
-  --status-ok-bg: rgba(29, 155, 73, 0.1);
-  --status-warn: #b87614;
-  --status-warn-bg: rgba(228, 172, 96, 0.16);
-  --status-err: #d9381e;
-  --status-err-bg: rgba(255, 76, 36, 0.11);
-  --status-na: #65655f;
-  --status-na-bg: rgba(101, 101, 95, 0.12);
+  --status-ok: #147a38;
+  --status-ok-bg: rgba(20, 122, 56, 0.11);
+  --status-warn: #9a5f08;
+  --status-warn-bg: rgba(217, 151, 56, 0.17);
+  --status-err: #c72812;
+  --status-err-bg: rgba(217, 56, 30, 0.12);
+  --status-na: #4a4a44;
+  --status-na-bg: rgba(74, 74, 68, 0.12);
   --accent-signal: #ff4c24;
 
   /* Typography */
@@ -37,10 +37,10 @@
 
   /* Geometry & Layout Rhythm */
   --radius: 0px;
-  --gutter: clamp(14px, 2.2vw, 32px);
+  --gutter: clamp(14px, 1.8vw, 28px);
   --header-h: 64px;
   --footer-h: 44px;
-  --max-w: 1520px;
+  --max-w: calc(100vw - 16px);
 
   /* Motion (Emil Kowalski crisp timing) */
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
@@ -52,18 +52,18 @@
   color-scheme: dark;
   /* Dark Theme — Pure Black Technical Console (high-contrast legible typography) */
   --theme-page: #09090b;
-  --theme-raised: #111114;
-  --theme-cell: #1a1a1f;
-  --theme-header: rgba(9, 9, 11, 0.96);
-  --theme-ink: #f4f4ef;
-  --theme-body: #d2d2ca;
-  --theme-muted: #a4a49c;
-  --theme-line: #3a3a40;
-  --theme-soft: #27272c;
-  --theme-grid: rgba(244, 244, 239, 0.055);
-  --theme-invert-bg: #f4f4ef;
+  --theme-raised: #111115;
+  --theme-cell: #1c1c22;
+  --theme-header: rgba(9, 9, 11, 0.97);
+  --theme-ink: #fafaf7;
+  --theme-body: #deded6;
+  --theme-muted: #b5b5ac;
+  --theme-line: #4c4c55;
+  --theme-soft: #303038;
+  --theme-grid: rgba(250, 250, 247, 0.055);
+  --theme-invert-bg: #fafaf7;
   --theme-invert-fg: #09090b;
-  --theme-scrollbar: #52525b;
+  --theme-scrollbar: #5c5c66;
 
   --status-ok: #34d399;
   --status-ok-bg: rgba(52, 211, 153, 0.16);

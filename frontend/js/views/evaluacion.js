@@ -46,7 +46,7 @@ export async function renderEvaluacion(container, handlers) {
           <span class="crosshair tr" aria-hidden="true">+</span>
           <span class="crosshair bl" aria-hidden="true">+</span>
           <span class="crosshair br" aria-hidden="true">+</span>
-          <p class="mono-kicker">M4 · ACCESO RESTRINGIDO POR ROL (RNF-03)</p>
+          <p class="mono-kicker">ACCESO RESTRINGIDO POR ROL</p>
           <h1 style="margin:4px 0 0; font-size:30px; letter-spacing:-0.03em; text-transform:uppercase;">
             INICIA SESIÓN PARA EVALUAR
           </h1>
@@ -79,12 +79,12 @@ export async function renderEvaluacion(container, handlers) {
             ACCESO AL TABLERO DE RESULTADOS
           </h1>
           <p class="preview-prose">
-            El módulo de edición de checklists (M4) es de uso interno para el equipo técnico (GP, LT, AN, DIS, PR, ET).
+            El módulo de edición de checklists es de uso interno para el equipo técnico (GP, LT, AN, DIS, PR, ET).
             Como Cliente (CL), puedes revisar los cortes publicados, gráficos, línea de tiempo, brechas y el checklist
-            en solo lectura desde tu Tablero M5.
+            en solo lectura desde tu Tablero de Resultados.
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" id="m4-go-m5-client">IR A MI TABLERO (M5) →</button>
+            <button type="button" class="btn-primary" id="m4-go-m5-client">IR A MI TABLERO →</button>
             <button type="button" class="btn-secondary" id="m4-back-bib-client">← VOLVER A BIBLIOTECA</button>
           </div>
         </div>
@@ -97,7 +97,7 @@ export async function renderEvaluacion(container, handlers) {
 
   container.innerHTML = `
     <div class="loading-frame">
-      <p class="mono-kicker">CARGANDO ESPACIO DE VERIFICACIÓN M4...</p>
+      <p class="mono-kicker">CARGANDO ESPACIO DE VERIFICACIÓN...</p>
     </div>
   `;
 
@@ -179,7 +179,7 @@ export async function renderEvaluacion(container, handlers) {
   } catch (err) {
     container.innerHTML = `
       <div class="loading-frame">
-        <p class="mono-kicker">NO SE PUDO CARGAR M4</p>
+        <p class="mono-kicker">NO SE PUDO CARGAR LA LISTA DE VERIFICACIÓN</p>
         <p class="preview-prose" style="margin:12px 0;">${escapeHtml(err.message)}</p>
         <button type="button" class="btn-secondary" id="m4-retry">REINTENTAR</button>
       </div>
@@ -241,7 +241,7 @@ function paintEvaluacionWorkspace(container, handlers) {
     <section class="workspace-bar" aria-label="Configuración de la evaluación">
       <div class="workspace-cell">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label class="mono-label" for="eval-org-select" style="margin:0;">ORGANIZACIÓN / PROYECTO (RF-05)</label>
+          <label class="mono-label" for="eval-org-select" style="margin:0;">ORGANIZACIÓN / PROYECTO</label>
           ${
             canConsolidate
               ? `<button type="button" id="btn-open-org-modal" class="btn-inline" style="min-height:26px;">+ NUEVA ORG</button>`
@@ -275,7 +275,7 @@ function paintEvaluacionWorkspace(container, handlers) {
       </div>
 
       <div class="workspace-cell">
-        <label class="mono-label" for="eval-hist-select" style="margin:0;">CORTE / HISTORIAL (RF-14)</label>
+        <label class="mono-label" for="eval-hist-select" style="margin:0;">CORTE / HISTORIAL</label>
         <div style="display:flex; gap:8px;">
           <select id="eval-hist-select" class="select-control">
             ${
@@ -369,7 +369,7 @@ function paintEvaluacionWorkspace(container, handlers) {
         </span>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-        <button type="button" class="btn-secondary" id="btn-go-tablero">VER TABLERO M5 →</button>
+        <button type="button" class="btn-secondary" id="btn-go-tablero">VER TABLERO →</button>
         ${
           canEdit
             ? `
@@ -392,16 +392,16 @@ function paintEvaluacionWorkspace(container, handlers) {
 function renderFormulaStripInner(metricas) {
   return `
     <div class="kpi-box">
-      <span class="mono-kicker">CUMPLIMIENTO (4.5)</span>
+      <span class="mono-kicker">CUMPLIMIENTO</span>
       <span class="kpi-value">${metricas.porcentaje.toFixed(1)}%</span>
       <span class="mono-meta">[(C + 0.5×P)/(T−NA)]×100</span>
     </div>
     <div class="kpi-box">
-      <span class="mono-kicker">ESTADO (TABLA 4)</span>
+      <span class="mono-kicker">ESTADO ACTUAL</span>
       <div style="margin-top:4px;">
         <span class="status-badge ${estadoBadgeClass(metricas.estado)}">${escapeHtml(metricas.estado)}</span>
       </div>
-      <span class="mono-meta">CONVENCIÓN ACADÉMICA</span>
+      <span class="mono-meta">AUTOEVALUACIÓN</span>
     </div>
     <div class="kpi-box">
       <span class="mono-kicker">AVANCE DE REVISIÓN</span>
@@ -604,7 +604,7 @@ function renderItemCard(item, canEdit, misRoles) {
                 resp.valor === 'P' || resp.valor === 'NC'
                   ? `
                     <div class="field field-full">
-                      <label class="mono-label" style="color:var(--status-err);">ACCIÓN DE MEJORA PARA CERRAR BRECHA (RF-12)</label>
+                      <label class="mono-label" style="color:var(--status-err);">ACCIÓN DE MEJORA PARA CERRAR BRECHA</label>
                       <input
                         type="text"
                         data-field="accionMejora"
@@ -619,7 +619,7 @@ function renderItemCard(item, canEdit, misRoles) {
               }
 
               <div class="field field-full">
-                <label class="mono-label">EVIDENCIAS ADJUNTAS (RF-08 · ENLACE O ARCHIVO)</label>
+                <label class="mono-label">EVIDENCIAS ADJUNTAS (ENLACE O ARCHIVO)</label>
                 <div class="evidencia-list">
                   ${
                     (resp.evidencias || []).length === 0
