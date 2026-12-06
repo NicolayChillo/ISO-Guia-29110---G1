@@ -1,0 +1,143 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.54cm, bottom=2.54cm, left=2.54cm, right=2.54cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{amsmath} 
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen,
+    citecolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{espegreen}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Large \textbf{Especificación de Requisitos de Software (SRS)}}\\[0.6cm]
+    {\large \textbf{Plataforma Web ISO-Guía 29110 (Perfil Básico)}}\\[1.5cm]
+    
+    \textbf{Autores:}\\
+    Nicolay Alberto Chillo Cuichan\\
+    Kenny Jesus Gavilanez Ocampo\\
+    Justin Joshua Villarroel Barreno\\
+    Ariel Esteban Morillo Mosquera\\[1.2cm]
+    
+    Departamento de Ciencias de la Computación, Universidad de las Fuerzas Armadas ``ESPE''\\
+    Aseguramiento de la Calidad de Software (NRC 36844)\\
+    Docente: Ing. Diego Leonardo Gamboa Safla, Mgtr.\\[1.5cm]
+    
+    10 de diciembre de 2026
+\end{titlepage}
+
+\section{Introducción}
+\subsection{Propósito y Alcance}
+El presente documento especifica los requisitos funcionales, no funcionales y reglas de negocio de la plataforma web \textbf{ISO-Guía 29110}, diseñada para asistir a Pequeñas Organizaciones (VSE) en la consulta normativa, autoevaluación colaborativa, cálculo de cumplimiento y generación de reportes bajo el Perfil Básico de la familia de normas ISO/IEC 29110.
+
+\subsection{Definiciones y Acrónimos}
+\begin{itemize}[label=-]
+    \item \textbf{VSE (\textit{Very Small Entity}):} Organización de hasta 25 personas que aplica el Perfil Básico.
+    \item \textbf{GP / IS:} Procesos de Gestión de Proyectos (\textit{Project Management}) e Implementación de Software (\textit{Software Implementation}).
+    \item \textbf{RBAC / RLS:} Control de Acceso Basado en Roles y Seguridad a Nivel de Fila (\textit{Row-Level Security}).
+\end{itemize}
+
+\section{Descripción General y Clases de Usuarios}
+El sistema gestiona dos niveles de autorización:
+\begin{itemize}[label=-]
+    \item \textbf{Roles de Plataforma:} \texttt{administrador} (gestión total de catálogo M7, usuarios y organizaciones), \texttt{evaluador} (creación y edición de evaluaciones, evidencias y reportes) y \texttt{consultor} (lectura de evaluaciones finalizadas y tableros).
+    \item \textbf{Roles VSE por Organización:} \texttt{GP} (Gestor de Proyecto), \texttt{AN} (Analista), \texttt{DIS} (Diseñador), \texttt{PR} (Programador), \texttt{ET} (Especialista de Pruebas), \texttt{LT} (Líder Técnico) y \texttt{CL} (Cliente).
+\end{itemize}
+
+\section{Requisitos Funcionales}
+El sistema implementa siete módulos principales (M1--M7):
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{1.6cm}|L{2.8cm}|Y|}
+\hline
+\textbf{ID} & \textbf{Módulo} & \textbf{Descripción del Requisito Funcional} \\ \hline
+\texttt{RF-01} & M1 -- Biblioteca & Consultar el catálogo público de familias y 14 normas ISO/IEC 29110 con filtros por familia, tipo y búsqueda textual. \\ \hline
+\texttt{RF-02} & M1 -- Mapa & Visualizar el mapa de relaciones entre las partes de la familia ISO/IEC 29110. \\ \hline
+\texttt{RF-03} & M2 -- Ficha & Mostrar propósito, audiencia, introducción, contenido principal, perfiles relacionados y fuentes consultadas. \\ \hline
+\texttt{RF-04} & M3 -- Acceso & Proveer enlaces oficiales verificados (\texttt{enlace\_oficial}) y clasificación de acceso (\texttt{tipo\_acceso}). \\ \hline
+\texttt{RF-05} & Organizaciones & Permitir a administradores y evaluadores registrar organizaciones (VSE) con su perfil objetivo. \\ \hline
+\texttt{RF-06} & M4 -- Evaluación & Registrar evaluaciones por norma y organización, asignando respuestas \texttt{C, P, NC, NA} y rol aportante VSE. \\ \hline
+\texttt{RF-07} & M4 -- Mejora & Registrar observaciones, acciones de mejora, responsables y validación por cliente (\texttt{CL}). \\ \hline
+\texttt{RF-08} & M4 -- Evidencias & Adjuntar evidencias en formato archivo (Base64/Storage) o enlace externo con control de versiones. \\ \hline
+\texttt{RF-09} & M5 -- Tablero & Calcular y graficar el cumplimiento global, por norma, por proceso (GP/IS), por rol VSE y brechas. \\ \hline
+\texttt{RF-10} & M6 -- Reportes & Exportar evaluaciones en formato \texttt{.xlsx} (multihoja) y \texttt{.csv} (UTF-8 con BOM, RFC 4180). \\ \hline
+\texttt{RF-11} & M7 -- Catálogo & Permitir al administrador crear, editar y eliminar familias, normas, apartados e ítems sin modificar código. \\ \hline
+\texttt{RF-12} & M7 -- Usuarios & Gestionar usuarios, roles de plataforma (\texttt{administrador}, \texttt{evaluador}, \texttt{consultor}) y roles VSE por organización. \\ \hline
+\texttt{RF-13} & Seguridad & Autenticar usuarios mediante JWT Bearer y restringir acceso de borradores al rol \texttt{consultor}. \\ \hline
+\texttt{RF-14} & Historial & Consultar el historial de evaluaciones filtrable por organización y norma. \\ \hline
+\end{tabularx}
+\caption{Requisitos funcionales del sistema.}
+\end{table}
+
+\section{Requisitos No Funcionales}
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{1.6cm}|L{3.0cm}|Y|}
+\hline
+\textbf{ID} & \textbf{Atributo} & \textbf{Criterio de Aceptación} \\ \hline
+\texttt{RNF-01} & Usabilidad & Interfaz responsiva con temas claro/oscuro, tipografía legible y soporte de movimiento reducido. \\ \hline
+\texttt{RNF-02} & Mantenibilidad & Arquitectura en capas con inversión de dependencias (puertos y adaptadores) y TypeScript estricto. \\ \hline
+\texttt{RNF-03} & Seguridad & Aislamiento multiorganización mediante \texttt{organizacion\_usuario}, políticas RLS en Supabase y validación JWT. \\ \hline
+\texttt{RNF-04} & Rendimiento & Consultas relacionales optimizadas mediante 11 índices sobre claves foráneas ($< 2\text{ s}$). \\ \hline
+\texttt{RNF-05} & Interoperabilidad & Reportes CSV conformes a RFC 4180 con BOM UTF-8 y API REST bajo formato JSON uniforme. \\ \hline
+\texttt{RNF-06} & Portabilidad & Modo autónomo sin conexión (\texttt{DATA\_SOURCE=local}) con \texttt{LocalSeedStore} e instaladores \texttt{.bat}/\texttt{.sh}. \\ \hline
+\end{tabularx}
+\caption{Requisitos no funcionales del sistema.}
+\end{table}
+
+\section{Reglas de Negocio}
+\begin{enumerate}
+    \item \textbf{Cálculo de Cumplimiento:} El porcentaje de cumplimiento se calcula como $\text{Cumplimiento} = \frac{C + 0.5\,P}{T - NA} \times 100$. Si $T - NA = 0$, el resultado debe retornar $0\%$ evitando divisiones por cero.
+    \item \textbf{Aislamiento de Borradores:} Las evaluaciones en estado \texttt{borrador} son visibles únicamente para administradores y evaluadores asignados; el rol \texttt{consultor} (y perfil \texttt{CL}) solo visualiza evaluaciones en estado \texttt{finalizada}.
+    \item \textbf{Integridad de Evidencias:} Todo archivo adjunto debe validarse por extensión permitida (rechazando ejecutables como \texttt{.exe}) antes de su almacenamiento.
+\end{enumerate}
+
+\vspace{1.2cm}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{Elaborado y Aprobado por (GP / AN):} & \textbf{Revisado por (LT / DIS):} \\[1.1cm]
+
+\text{Nicolay Alberto Chillo Cuichan} & \text{Justin Joshua Villarroel Barreno} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Nicolay Alberto Chillo Cuichan} & \textbf{Justin Joshua Villarroel Barreno} \\
+Gestor de Proyecto y Analista & Líder Técnico y Diseñador
+\end{tabularx}
+\end{table}
+
+\end{document}
