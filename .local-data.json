@@ -1,0 +1,1933 @@
+{
+  "organizaciones": [
+    {
+      "id": "e230b961-de43-45e0-937d-447841b33a54",
+      "nombre": "Finca JIRAH — Sistema Agrícola",
+      "numeroPersonas": 4,
+      "perfilObjetivo": "Perfil Básico (ISO/IEC 29110-5-1-2)",
+      "descripcion": "Organización VSE de ejemplo evaluada con el Perfil Básico de ingeniería de software."
+    },
+    {
+      "id": "bd6b69f3-2852-4cdc-b207-bc17ca86c09d",
+      "nombre": "TurnoSalud — Clínica Sangolquí",
+      "numeroPersonas": 6,
+      "perfilObjetivo": "Perfil Básico (ISO/IEC 29110-5-1-2)",
+      "descripcion": "VSE ecuatoriana de 6 integrantes para plataforma web de agendamiento clínico."
+    }
+  ],
+  "evaluaciones": [
+    {
+      "id": "009a3392-883e-46d3-8efb-7162440cc356",
+      "organizacionId": "e230b961-de43-45e0-937d-447841b33a54",
+      "normaId": "73b678de-0eb7-46c9-b347-c9a79002abab",
+      "normaCodigo": "ISO/IEC 29110-5-1-2",
+      "normaTitulo": "Guía de gestión e ingeniería: Perfil Básico",
+      "normaEdicion": "2025",
+      "evaluadorId": "aa73da63-e26b-40a1-bb70-1c2b4c024870",
+      "fecha": "2026-12-08T18:30:00.000Z",
+      "porcentaje": 89.74,
+      "estado": "Casi conforme",
+      "estadoCiclo": "cerrada",
+      "observacionGeneral": "Segunda evaluación (corte parcial publicado) tras integrar pruebas y evidencias GP/IS.",
+      "respuestas": [
+        {
+          "id": "a779b0b5-a39d-4b3d-a3a6-c4f602f356eb",
+          "itemId": "170a47fc-7744-48c7-aa39-f49106436469",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Enunciado del Trabajo revisado y firmado.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "756e9f02-be02-4f6e-aadf-c8c5090fe90b",
+              "respuestaId": "a779b0b5-a39d-4b3d-a3a6-c4f602f356eb",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.1",
+              "descripcion": "Enunciado del Trabajo revisado y firmado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "d38fcd12-c679-4ff8-94c6-ad2154fbf05b",
+          "itemId": "0165c024-ebda-402b-9090-9bcd5a217e8b",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Estimación de esfuerzo, costo y recursos.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "4376829f-74f3-444b-ba90-cad07a439043",
+              "respuestaId": "d38fcd12-c679-4ff8-94c6-ad2154fbf05b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.2",
+              "descripcion": "Estimación de esfuerzo, costo y recursos",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "9550ff0d-1dd0-4c85-b53c-c5ebf6953e36",
+          "itemId": "efbd5d3e-b2e0-49e8-a6d2-d620aa5b3afa",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan del Proyecto aprobado.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "aa263343-9408-42a3-afcc-72c6afbfb0fb",
+              "respuestaId": "9550ff0d-1dd0-4c85-b53c-c5ebf6953e36",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.3",
+              "descripcion": "Plan del Proyecto aprobado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "5a78b9dd-81f9-4133-8cca-f254de0da3f5",
+          "itemId": "ca984793-2ce1-4165-ac94-ac172f187a8a",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Entorno de trabajo y repositorio configurados.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "026eec16-7015-468d-bc89-d873117a8512",
+              "respuestaId": "5a78b9dd-81f9-4133-8cca-f254de0da3f5",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.4",
+              "descripcion": "Entorno de trabajo y repositorio configurados",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "00c8553d-ba2a-4f1a-a74f-4dfb466ae95c",
+          "itemId": "51ac94b9-9505-4c95-b165-d2f6f56ae40d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de avance y tareas ejecutadas.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "8b31dfdf-7ee9-4571-b1e9-fba0a0a9e900",
+              "respuestaId": "00c8553d-ba2a-4f1a-a74f-4dfb466ae95c",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.1",
+              "descripcion": "Registro de avance y tareas ejecutadas",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "60e90abb-18d4-48fd-81f1-28f68aa93e07",
+          "itemId": "22cca4a4-26d9-43f0-91b3-8e542eec93ac",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de cambios aprobados y evaluados.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "fac280cb-fa1e-4cfa-8c4c-e85b0715c24c",
+              "respuestaId": "60e90abb-18d4-48fd-81f1-28f68aa93e07",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.2",
+              "descripcion": "Registro de cambios aprobados y evaluados",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0c105dfa-cbb2-45a9-9dfa-a97d2e3114dc",
+          "itemId": "53743f28-1350-4c65-8656-92671d26dd42",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Actas de reunión y matriz de comunicación.",
+          "accionMejora": "Completar y validar Actas de reunión y matriz de comunicación con el rol GP, LT, CL.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "cb04dd30-1fb6-451d-a8eb-e92e1bbf8e55",
+          "itemId": "affa861b-d921-4750-aed3-4a26c1a5bac6",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Respaldo del repositorio y registro de riesgos e incidencias.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "3b77e1f2-cbbb-4cbf-ade3-a4aaf6d6a552",
+              "respuestaId": "cb04dd30-1fb6-451d-a8eb-e92e1bbf8e55",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.4",
+              "descripcion": "Respaldo del repositorio y registro de riesgos e incidencias",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "d1eb98ef-099f-4546-a714-cff50e5054cb",
+          "itemId": "6e0e0bdb-748e-4c68-bf7c-7855bf29926b",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Informe de avance y desviaciones.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "1c895ba6-d3dc-45b2-b0a9-f50e3ac3b985",
+              "respuestaId": "d1eb98ef-099f-4546-a714-cff50e5054cb",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.1",
+              "descripcion": "Informe de avance y desviaciones",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0848fb98-3caf-450b-8fc5-286cf35fb468",
+          "itemId": "fc4d4807-9983-4640-8d73-1bca9d26ad89",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registros de revisión y verificación de productos.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "ee38af0f-56d0-4f61-9a46-beac617a7423",
+              "respuestaId": "0848fb98-3caf-450b-8fc5-286cf35fb468",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.2",
+              "descripcion": "Registros de revisión y verificación de productos",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "45f33f11-14f4-4cb9-bd40-4cf7065af792",
+          "itemId": "44e66ec9-9536-406e-9e3b-dfda2f11a32d",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Línea base y registro de configuración creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Línea base y registro de configuración con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "972c75da-2402-4cfc-9585-4b3a4af9b08a",
+              "respuestaId": "45f33f11-14f4-4cb9-bd40-4cf7065af792",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.3",
+              "descripcion": "Línea base y registro de configuración",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "c57e4c9a-80d4-47f6-86ec-9373b5867d4b",
+          "itemId": "29375e31-8587-4b75-a4b9-d1fbb76a273d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Informe de indicadores y cumplimiento.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "3ded3aa5-00a0-4a5e-8a68-a3810229bad5",
+              "respuestaId": "c57e4c9a-80d4-47f6-86ec-9373b5867d4b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.4",
+              "descripcion": "Informe de indicadores y cumplimiento",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "12a87bca-593f-4ac3-aa40-44b2491be7b1",
+          "itemId": "cdf034bb-de6d-44bf-96a5-c0bfbe38b107",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de no conformidades cerradas.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "a425f3d2-0c4b-42b1-873a-383e202f58cd",
+              "respuestaId": "12a87bca-593f-4ac3-aa40-44b2491be7b1",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.5",
+              "descripcion": "Registro de no conformidades cerradas",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "d4e1007f-1a45-45f5-b8ad-6ead3af19fb6",
+          "itemId": "cf028ee0-d0b6-4f26-910c-89ef417e677c",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Acta de aceptación del cliente.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "b71fd897-21a8-4466-bcee-c198b370d74f",
+              "respuestaId": "d4e1007f-1a45-45f5-b8ad-6ead3af19fb6",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.4.1",
+              "descripcion": "Acta de aceptación del cliente",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "346148c3-f546-471b-8f94-0b305691127b",
+          "itemId": "910c2fc5-f114-45e8-8de4-7efe657e24c3",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Informe de cierre y lecciones aprendidas.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "672a1373-2fa6-4dd0-ade9-e514eec4c543",
+              "respuestaId": "346148c3-f546-471b-8f94-0b305691127b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.4.2",
+              "descripcion": "Informe de cierre y lecciones aprendidas",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "a4673b4b-9ff5-4c85-b658-afda154aef39",
+          "itemId": "6af1a06d-47f7-469f-a13b-87b73873f016",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Repositorio del proyecto archivado.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "932cf301-9963-4d06-aa44-69e1a1ac1bfe",
+              "respuestaId": "a4673b4b-9ff5-4c85-b658-afda154aef39",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.4.3",
+              "descripcion": "Repositorio del proyecto archivado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "5c813833-d306-46f2-8b48-84192ef26103",
+          "itemId": "acb30940-1c45-4fe7-b0c6-d446b5b63155",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Acta de reunión y requisitos iniciales revisados.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "4cbaeb00-09cf-4bab-8e4f-c5049dcb7369",
+              "respuestaId": "5c813833-d306-46f2-8b48-84192ef26103",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.1",
+              "descripcion": "Acta de reunión y requisitos iniciales revisados",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "d2f08486-0ebf-4cb0-8e1d-d51b34804df7",
+          "itemId": "a9260d33-eb9b-4fa4-8cd0-d65ff40dd246",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Documento de alcance técnico y arquitectura preliminar.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "02a0aa70-01f6-43bd-9e4b-0ab34a676614",
+              "respuestaId": "d2f08486-0ebf-4cb0-8e1d-d51b34804df7",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.2",
+              "descripcion": "Documento de alcance técnico y arquitectura preliminar",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "ce76db7a-27fe-440a-99bf-54dde3fc78cd",
+          "itemId": "8cfecfa5-f749-4684-b8dc-3e45c85f527a",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Registro de restricciones, estándares y dependencias creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Registro de restricciones, estándares y dependencias con el rol LT, DIS, PR.",
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "32cafae3-bced-49cd-8de7-e8d24a872d9f",
+              "respuestaId": "ce76db7a-27fe-440a-99bf-54dde3fc78cd",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.3",
+              "descripcion": "Registro de restricciones, estándares y dependencias",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "21e97743-487e-4f64-8c6f-eeb680f61460",
+          "itemId": "30b05c06-d065-4f8d-880b-266ab2b6e30e",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan de implementación y pruebas.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "8004569c-9570-41a5-b0c4-595b3bc53b81",
+              "respuestaId": "21e97743-487e-4f64-8c6f-eeb680f61460",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.4",
+              "descripcion": "Plan de implementación y pruebas",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "5b3a8cc8-33ce-4eb4-a477-a7f086081367",
+          "itemId": "922c39d7-c172-4ec4-8593-250d924288f7",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Especificación de Requisitos del Software (SRS).",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "b2a735fb-16df-4caa-acf8-3ef9b8460426",
+              "respuestaId": "5b3a8cc8-33ce-4eb4-a477-a7f086081367",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.1",
+              "descripcion": "Especificación de Requisitos del Software (SRS)",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "95efe31f-a0ba-4793-8074-bf5e744751c0",
+          "itemId": "0f9c8d38-ecbe-46e9-8c64-1dcc9be7185e",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a SRS validada y priorizada.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "349dd7b0-b8b7-4e51-b39d-03a341b5e3f7",
+              "respuestaId": "95efe31f-a0ba-4793-8074-bf5e744751c0",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.2",
+              "descripcion": "SRS validada y priorizada",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "09f04666-bfd6-4339-8f4d-e03ae8f3af8f",
+          "itemId": "50a14a7b-c180-4626-88b1-d3e65a50b974",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Matriz de trazabilidad de requisitos.",
+          "accionMejora": "Completar y validar Matriz de trazabilidad de requisitos con el rol AN, LT.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "093bcb0f-c6b9-4b91-9d18-d0210f9a54a2",
+          "itemId": "2e1daca6-4e17-4d65-8fcb-92e8c576d944",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a SRS actualizada y control de cambios.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "b37edf73-7e63-4a4a-b944-6d0cfc00f5d5",
+              "respuestaId": "093bcb0f-c6b9-4b91-9d18-d0210f9a54a2",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.4",
+              "descripcion": "SRS actualizada y control de cambios",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "9206ed39-4612-4eaa-9214-3a4372e6153b",
+          "itemId": "89039a61-7201-4172-99c6-ea76a075c16b",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Documento de arquitectura y componentes.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "ca254fc7-c4e1-4c00-ac18-65dbf1d01a08",
+              "respuestaId": "9206ed39-4612-4eaa-9214-3a4372e6153b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.1",
+              "descripcion": "Documento de arquitectura y componentes",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "4be1936d-7d73-4186-9bd4-d23dba81d0ce",
+          "itemId": "f222406d-1d1d-44e8-a4fc-b79bad587e28",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Especificación de diseño detallado.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "dfb2a073-35cb-479b-8f74-eec5e453c415",
+              "respuestaId": "4be1936d-7d73-4186-9bd4-d23dba81d0ce",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.2",
+              "descripcion": "Especificación de diseño detallado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "c48896e8-79cc-4b59-9724-016a26f72a49",
+          "itemId": "daa2b11b-2092-4a10-a38b-9b32b18b8169",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de verificación del diseño.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "834711be-56ae-4813-8a71-062f1ad022e1",
+              "respuestaId": "c48896e8-79cc-4b59-9724-016a26f72a49",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.3",
+              "descripcion": "Registro de verificación del diseño",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "cf8d5928-014e-4e36-b0f4-ac5be6d2ba7e",
+          "itemId": "75de159d-4a3e-4633-88e7-58a0ad82e5d1",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Diseño actualizado y versionado.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "665e4d10-c328-463a-aae4-596dea430ae6",
+              "respuestaId": "cf8d5928-014e-4e36-b0f4-ac5be6d2ba7e",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.4",
+              "descripcion": "Diseño actualizado y versionado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "f66cb1fa-345e-4906-9a69-1a32224a395c",
+          "itemId": "dd3f44db-2368-49ac-9793-c00852236d8e",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Código fuente versionado.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "81fc8c4b-b444-4657-b6b5-aac92457f086",
+              "respuestaId": "f66cb1fa-345e-4906-9a69-1a32224a395c",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.1",
+              "descripcion": "Código fuente versionado",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "358054af-fc9e-40ff-adb6-710c68f96974",
+          "itemId": "f2131f00-cc7c-4290-b8e4-9a32f6337237",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Casos y resultados de pruebas unitarias.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "6243896b-1025-4728-b274-c94beba9f36b",
+              "respuestaId": "358054af-fc9e-40ff-adb6-710c68f96974",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.2",
+              "descripcion": "Casos y resultados de pruebas unitarias",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "b4000ddc-ae74-4ca2-95e0-6433b84b92c9",
+          "itemId": "507ece9a-6f78-4ce3-978e-cd86b962da7d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de revisión de código y defectos corregidos.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "6488615b-ca5c-438c-b52e-ca622b4b49b4",
+              "respuestaId": "b4000ddc-ae74-4ca2-95e0-6433b84b92c9",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.3",
+              "descripcion": "Registro de revisión de código y defectos corregidos",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "94118d86-150f-40e8-9498-27a7f00187cc",
+          "itemId": "57e69fa1-8f64-45f1-8ae0-11d22ac651e8",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Documentación técnica actualizada creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Documentación técnica actualizada con el rol PR, DIS, LT.",
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "2b03d020-76e7-4fd8-8ed9-65c373c3044f",
+              "respuestaId": "94118d86-150f-40e8-9498-27a7f00187cc",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.4",
+              "descripcion": "Documentación técnica actualizada",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "61b64fa7-d3bc-477d-9312-3f96f377af18",
+          "itemId": "b31f0c65-68a7-44f5-b7c4-d7fe1325bf49",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Build integrado y registro de integración.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "e88ed4c9-d638-4e3a-a8d6-64220ad5d67e",
+              "respuestaId": "61b64fa7-d3bc-477d-9312-3f96f377af18",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.1",
+              "descripcion": "Build integrado y registro de integración",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "9afe8876-b5ea-4d29-8ee1-8b8993b20533",
+          "itemId": "cde0d0c1-1759-4b19-8c01-7f699a400fb9",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan y resultados de pruebas.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "c54ca7bb-f36c-41ae-ab03-67c68d0c39b2",
+              "respuestaId": "9afe8876-b5ea-4d29-8ee1-8b8993b20533",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.2",
+              "descripcion": "Plan y resultados de pruebas",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "7b9a6f7f-6f89-427b-aec1-2c12b43ece1d",
+          "itemId": "2cd0b615-2380-4d30-ba6f-13433c15724c",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de defectos y estado de corrección.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "07ba11e8-1ae3-45a3-a343-bcea30150271",
+              "respuestaId": "7b9a6f7f-6f89-427b-aec1-2c12b43ece1d",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.3",
+              "descripcion": "Registro de defectos y estado de corrección",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "f856d302-7e97-4ce3-a319-cea54fc0ebb2",
+          "itemId": "82e8dc21-2481-46b0-affa-d0c81a1961c8",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Informe de verificación y validación.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "e75c7b3a-adf4-49c7-a7c9-7655eaf2a58f",
+              "respuestaId": "f856d302-7e97-4ce3-a319-cea54fc0ebb2",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.4",
+              "descripcion": "Informe de verificación y validación",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0aeae3cc-1241-4ae3-8eaf-7ed12f8a3130",
+          "itemId": "f5a67485-2884-402c-80f8-e16fc4a58da3",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Configuración de software, guía de usuario y documento de mantenimiento.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "ce209d13-cf15-4a97-8047-b7fe9f7e0965",
+              "respuestaId": "0aeae3cc-1241-4ae3-8eaf-7ed12f8a3130",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.1",
+              "descripcion": "Configuración de software, guía de usuario y documento de mantenimiento",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "70f7d255-9aee-49fb-a376-1b3b802aac4b",
+          "itemId": "5d241b23-c052-4e58-94a8-fb5ae1073861",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Acta de validación y aceptación del cliente creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Acta de validación y aceptación del cliente con el rol CL, LT, ET.",
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "CL",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "5faae773-11e7-45e2-b8e6-7e846b9fe9db",
+              "respuestaId": "70f7d255-9aee-49fb-a376-1b3b802aac4b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.2",
+              "descripcion": "Acta de validación y aceptación del cliente",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "CL",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "46402dd5-3369-4638-b825-f9d47bfbeea9",
+          "itemId": "059346f1-3a5e-4a42-8839-77894204ec0f",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de capacitación y manual de usuario.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": [
+            {
+              "id": "214cef0e-6173-4033-908f-8564301193dd",
+              "respuestaId": "46402dd5-3369-4638-b825-f9d47bfbeea9",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.3",
+              "descripcion": "Registro de capacitación y manual de usuario",
+              "version": "v1.1",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-12-08T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "13d3c687-81fe-4630-a979-56f88407f78d",
+          "itemId": "28804bc6-2b70-4832-bec6-b0126a1ed5b9",
+          "valor": "NA",
+          "estadoTrabajo": "aprobado",
+          "observacion": "No aplica en el alcance actual del proyecto.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": false,
+          "fecha": "2026-12-08T18:30:00.000Z",
+          "evidencias": []
+        }
+      ]
+    },
+    {
+      "id": "39b048f0-bf64-444c-b2bb-1a88c229f579",
+      "organizacionId": "e230b961-de43-45e0-937d-447841b33a54",
+      "normaId": "73b678de-0eb7-46c9-b347-c9a79002abab",
+      "normaCodigo": "ISO/IEC 29110-5-1-2",
+      "normaTitulo": "Guía de gestión e ingeniería: Perfil Básico",
+      "normaEdicion": "2025",
+      "evaluadorId": "aa73da63-e26b-40a1-bb70-1c2b4c024870",
+      "fecha": "2026-11-30T15:00:00.000Z",
+      "porcentaje": 74.36,
+      "estado": "En progreso",
+      "estadoCiclo": "cerrada",
+      "observacionGeneral": "Evaluación diagnóstica inicial del Perfil Básico.",
+      "respuestas": [
+        {
+          "id": "7d42e557-8635-41af-982e-be21d3e353c5",
+          "itemId": "170a47fc-7744-48c7-aa39-f49106436469",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Enunciado del Trabajo revisado y firmado.",
+          "accionMejora": "Completar y validar Enunciado del Trabajo revisado y firmado con el rol GP, LT, CL.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "4d4167cd-ea40-4918-9fad-96378dcdb501",
+          "itemId": "0165c024-ebda-402b-9090-9bcd5a217e8b",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Estimación de esfuerzo, costo y recursos.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "e09987b7-f0c8-4d89-b908-74fada54b6db",
+              "respuestaId": "4d4167cd-ea40-4918-9fad-96378dcdb501",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.2",
+              "descripcion": "Estimación de esfuerzo, costo y recursos",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "6b1e58b6-7512-46f9-91be-e6397b49d56e",
+          "itemId": "efbd5d3e-b2e0-49e8-a6d2-d620aa5b3afa",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan del Proyecto aprobado.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "29bee108-aa83-4e9a-b746-932cfe30ab3e",
+              "respuestaId": "6b1e58b6-7512-46f9-91be-e6397b49d56e",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.3",
+              "descripcion": "Plan del Proyecto aprobado",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "834487ff-5f23-4f16-955f-30fc9eb24c5f",
+          "itemId": "ca984793-2ce1-4165-ac94-ac172f187a8a",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Entorno de trabajo y repositorio configurados.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "fe418223-d4b5-42e1-a295-8fc6984079f1",
+              "respuestaId": "834487ff-5f23-4f16-955f-30fc9eb24c5f",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.1.4",
+              "descripcion": "Entorno de trabajo y repositorio configurados",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "dc023911-f060-4133-9687-18c5e1caaa06",
+          "itemId": "51ac94b9-9505-4c95-b165-d2f6f56ae40d",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Registro de avance y tareas ejecutadas creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Registro de avance y tareas ejecutadas con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "67b03c57-43e7-42cf-8c4d-be9426d36552",
+              "respuestaId": "dc023911-f060-4133-9687-18c5e1caaa06",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.1",
+              "descripcion": "Registro de avance y tareas ejecutadas",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "8a710463-4640-48b6-956c-3a8629949b61",
+          "itemId": "22cca4a4-26d9-43f0-91b3-8e542eec93ac",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de cambios aprobados y evaluados.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "1f3d2119-0f21-4e8f-8611-17899fe49599",
+              "respuestaId": "8a710463-4640-48b6-956c-3a8629949b61",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.2",
+              "descripcion": "Registro de cambios aprobados y evaluados",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "74698dc8-6acb-4f53-9c36-44834e30553d",
+          "itemId": "53743f28-1350-4c65-8656-92671d26dd42",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Actas de reunión y matriz de comunicación.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "1817bbf6-5549-4c1e-ad05-0f9ed50c275f",
+              "respuestaId": "74698dc8-6acb-4f53-9c36-44834e30553d",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.2.3",
+              "descripcion": "Actas de reunión y matriz de comunicación",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0cafd094-578f-42b8-9647-01fcfe92c27a",
+          "itemId": "affa861b-d921-4750-aed3-4a26c1a5bac6",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Respaldo del repositorio y registro de riesgos e incidencias.",
+          "accionMejora": "Completar y validar Respaldo del repositorio y registro de riesgos e incidencias con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "2bfa2cfd-75f5-4010-8b49-45ba33d78b04",
+          "itemId": "6e0e0bdb-748e-4c68-bf7c-7855bf29926b",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Informe de avance y desviaciones creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Informe de avance y desviaciones con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "1edbc712-ef39-41e6-9c11-b7d1c387fd3c",
+              "respuestaId": "2bfa2cfd-75f5-4010-8b49-45ba33d78b04",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.1",
+              "descripcion": "Informe de avance y desviaciones",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "19374f35-018f-4306-be5c-bc1ab7877876",
+          "itemId": "fc4d4807-9983-4640-8d73-1bca9d26ad89",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registros de revisión y verificación de productos.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "e929eafb-65db-44c9-aa70-b1e0ae85ff32",
+              "respuestaId": "19374f35-018f-4306-be5c-bc1ab7877876",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.2",
+              "descripcion": "Registros de revisión y verificación de productos",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "ee6436b9-1f81-4a2c-81ba-d9f8ea2b2281",
+          "itemId": "44e66ec9-9536-406e-9e3b-dfda2f11a32d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Línea base y registro de configuración.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "f89cc2be-3252-43e5-b6c2-ec731b3ff341",
+              "respuestaId": "ee6436b9-1f81-4a2c-81ba-d9f8ea2b2281",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.3",
+              "descripcion": "Línea base y registro de configuración",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "3774c444-07f8-454b-a6ce-73a3b8407713",
+          "itemId": "29375e31-8587-4b75-a4b9-d1fbb76a273d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Informe de indicadores y cumplimiento.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "f6ff0f0e-d081-4d91-9d8d-d5552fc5adfd",
+              "respuestaId": "3774c444-07f8-454b-a6ce-73a3b8407713",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.4",
+              "descripcion": "Informe de indicadores y cumplimiento",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "12051740-243a-4648-ab3e-462674789044",
+          "itemId": "cdf034bb-de6d-44bf-96a5-c0bfbe38b107",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Registro de no conformidades cerradas creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Registro de no conformidades cerradas con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "65b24563-7efd-452c-ad14-b85e7ff91204",
+              "respuestaId": "12051740-243a-4648-ab3e-462674789044",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.3.5",
+              "descripcion": "Registro de no conformidades cerradas",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "02ee3e29-4825-4d73-88cf-7db1a1d3abee",
+          "itemId": "cf028ee0-d0b6-4f26-910c-89ef417e677c",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Acta de aceptación del cliente.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "684c26e8-cdae-4822-8117-1e8e516fe513",
+              "respuestaId": "02ee3e29-4825-4d73-88cf-7db1a1d3abee",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.4.1",
+              "descripcion": "Acta de aceptación del cliente",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "c225aeb8-5878-4304-be56-5c5acaa5e758",
+          "itemId": "910c2fc5-f114-45e8-8de4-7efe657e24c3",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Informe de cierre y lecciones aprendidas.",
+          "accionMejora": "Completar y validar Informe de cierre y lecciones aprendidas con el rol GP, LT, ET.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "7cc707e5-4526-4341-9854-11a5271dc51c",
+          "itemId": "6af1a06d-47f7-469f-a13b-87b73873f016",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Repositorio del proyecto archivado.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "GP",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "4818dfcd-ba30-486b-a5df-8248a8912507",
+              "respuestaId": "7cc707e5-4526-4341-9854-11a5271dc51c",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-gp.4.3",
+              "descripcion": "Repositorio del proyecto archivado",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "GP",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0c85e8bd-a62b-44a4-ae8e-99221d78923e",
+          "itemId": "acb30940-1c45-4fe7-b0c6-d446b5b63155",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Acta de reunión y requisitos iniciales revisados creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Acta de reunión y requisitos iniciales revisados con el rol LT, ET, AN, CL.",
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "c5fb4265-1d9f-4c7c-b9d1-adfedf49d263",
+              "respuestaId": "0c85e8bd-a62b-44a4-ae8e-99221d78923e",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.1",
+              "descripcion": "Acta de reunión y requisitos iniciales revisados",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "82996b8a-ccfa-44c2-9e56-11118d0df4e8",
+          "itemId": "a9260d33-eb9b-4fa4-8cd0-d65ff40dd246",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Documento de alcance técnico y arquitectura preliminar.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "417ac97a-5c14-4a77-95dd-dd7d40b2b995",
+              "respuestaId": "82996b8a-ccfa-44c2-9e56-11118d0df4e8",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.2",
+              "descripcion": "Documento de alcance técnico y arquitectura preliminar",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "5e7155e9-6eb7-45d8-9455-0fd186fb568c",
+          "itemId": "8cfecfa5-f749-4684-b8dc-3e45c85f527a",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de restricciones, estándares y dependencias.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "07c9dac4-ebb0-45ab-a0bf-6f6fa7f1730e",
+              "respuestaId": "5e7155e9-6eb7-45d8-9455-0fd186fb568c",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.3",
+              "descripcion": "Registro de restricciones, estándares y dependencias",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "00959090-9140-4726-9d2b-8d3bdaf082e6",
+          "itemId": "30b05c06-d065-4f8d-880b-266ab2b6e30e",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan de implementación y pruebas.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "5b090768-102b-43c1-9758-d38de1abaaba",
+              "respuestaId": "00959090-9140-4726-9d2b-8d3bdaf082e6",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.1.4",
+              "descripcion": "Plan de implementación y pruebas",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "087db477-45ba-4a66-b0f3-19d30d81b34f",
+          "itemId": "922c39d7-c172-4ec4-8593-250d924288f7",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Especificación de Requisitos del Software (SRS) creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Especificación de Requisitos del Software (SRS) con el rol AN, LT, CL.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "7fc967d3-f92a-47a8-9329-5b251461033a",
+              "respuestaId": "087db477-45ba-4a66-b0f3-19d30d81b34f",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.1",
+              "descripcion": "Especificación de Requisitos del Software (SRS)",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "f93fec99-1722-4f53-85a9-5319568ce393",
+          "itemId": "0f9c8d38-ecbe-46e9-8c64-1dcc9be7185e",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de SRS validada y priorizada.",
+          "accionMejora": "Completar y validar SRS validada y priorizada con el rol AN, CL, LT.",
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "2a27fcc9-02c4-4901-8b74-0ab368278d42",
+          "itemId": "50a14a7b-c180-4626-88b1-d3e65a50b974",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Matriz de trazabilidad de requisitos.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "5f2ca16b-e2ce-47dd-848d-c4a2cd99402f",
+              "respuestaId": "2a27fcc9-02c4-4901-8b74-0ab368278d42",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.3",
+              "descripcion": "Matriz de trazabilidad de requisitos",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "f466ef1f-14e2-433a-b1e4-648f80b837eb",
+          "itemId": "2e1daca6-4e17-4d65-8fcb-92e8c576d944",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a SRS actualizada y control de cambios.",
+          "accionMejora": null,
+          "responsable": "Nicolay Chillo",
+          "rolAportante": "AN",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "0e9f9037-0156-4334-949a-077e32bdfc2a",
+              "respuestaId": "f466ef1f-14e2-433a-b1e4-648f80b837eb",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.2.4",
+              "descripcion": "SRS actualizada y control de cambios",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "AN",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "e366d22d-aa0b-41a4-b3a3-2bd1b314f2da",
+          "itemId": "89039a61-7201-4172-99c6-ea76a075c16b",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Documento de arquitectura y componentes creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Documento de arquitectura y componentes con el rol DIS, LT.",
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "d1ddcb50-5077-43fd-b8d1-9765d05bb6af",
+              "respuestaId": "e366d22d-aa0b-41a4-b3a3-2bd1b314f2da",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.1",
+              "descripcion": "Documento de arquitectura y componentes",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "f68371b6-c2b0-4bd5-99fc-7753cc902cda",
+          "itemId": "f222406d-1d1d-44e8-a4fc-b79bad587e28",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Especificación de diseño detallado.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "949a8b46-16ed-491c-8846-13423114c2ad",
+              "respuestaId": "f68371b6-c2b0-4bd5-99fc-7753cc902cda",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.2",
+              "descripcion": "Especificación de diseño detallado",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "781fd343-194a-4020-9a27-ab468900093c",
+          "itemId": "daa2b11b-2092-4a10-a38b-9b32b18b8169",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de verificación del diseño.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "f3710728-3152-4ac6-b2a0-de861dd25d6c",
+              "respuestaId": "781fd343-194a-4020-9a27-ab468900093c",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.3",
+              "descripcion": "Registro de verificación del diseño",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "7f855de2-0d4a-4e4b-88d8-bd86a1f8f283",
+          "itemId": "75de159d-4a3e-4633-88e7-58a0ad82e5d1",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Diseño actualizado y versionado.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "DIS",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "87be3f7a-7255-474a-9f29-f155ade96eda",
+              "respuestaId": "7f855de2-0d4a-4e4b-88d8-bd86a1f8f283",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.3.4",
+              "descripcion": "Diseño actualizado y versionado",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "DIS",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "9bf5d11c-096a-4063-b8b9-ab02f7444ce0",
+          "itemId": "dd3f44db-2368-49ac-9793-c00852236d8e",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Código fuente versionado.",
+          "accionMejora": "Completar y validar Código fuente versionado con el rol PR, DIS.",
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "49e9ad81-b8d7-47cc-9639-54eff149068f",
+          "itemId": "f2131f00-cc7c-4290-b8e4-9a32f6337237",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Casos y resultados de pruebas unitarias.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "6bc91176-fd2c-499b-90e5-048e2a1dcb8a",
+              "respuestaId": "49e9ad81-b8d7-47cc-9639-54eff149068f",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.2",
+              "descripcion": "Casos y resultados de pruebas unitarias",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "15a19cc5-c308-407d-8fb9-c5e91f4dc922",
+          "itemId": "507ece9a-6f78-4ce3-978e-cd86b962da7d",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de revisión de código y defectos corregidos.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "e3e2fc05-c7b3-43b9-bf4f-6e4f030318d1",
+              "respuestaId": "15a19cc5-c308-407d-8fb9-c5e91f4dc922",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.3",
+              "descripcion": "Registro de revisión de código y defectos corregidos",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "40af5f98-3f7c-42c8-8c09-c7ef0c65005b",
+          "itemId": "57e69fa1-8f64-45f1-8ae0-11d22ac651e8",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Documentación técnica actualizada.",
+          "accionMejora": null,
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "8fdc5f3d-296a-47e4-ad9a-197b98492e30",
+              "respuestaId": "40af5f98-3f7c-42c8-8c09-c7ef0c65005b",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.4.4",
+              "descripcion": "Documentación técnica actualizada",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "0f9de838-cff0-46e8-90a8-cc59c223e300",
+          "itemId": "b31f0c65-68a7-44f5-b7c4-d7fe1325bf49",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Build integrado y registro de integración creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Build integrado y registro de integración con el rol PR, ET, LT.",
+          "responsable": "Ariel Morillo",
+          "rolAportante": "PR",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "cd282ee2-f871-459d-8ae9-d6e9d1ff83e5",
+              "respuestaId": "0f9de838-cff0-46e8-90a8-cc59c223e300",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.1",
+              "descripcion": "Build integrado y registro de integración",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "PR",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "af73384f-13cc-4e12-b93d-4035928b1167",
+          "itemId": "cde0d0c1-1759-4b19-8c01-7f699a400fb9",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Plan y resultados de pruebas.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "30669648-f489-476b-9430-6ea4aacd71a6",
+              "respuestaId": "af73384f-13cc-4e12-b93d-4035928b1167",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.2",
+              "descripcion": "Plan y resultados de pruebas",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "8680eec4-8c63-4a68-b026-3ed20e370bdc",
+          "itemId": "2cd0b615-2380-4d30-ba6f-13433c15724c",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de defectos y estado de corrección.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "35283cb9-53e1-4556-9d2e-21781c7ee0a9",
+              "respuestaId": "8680eec4-8c63-4a68-b026-3ed20e370bdc",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.5.3",
+              "descripcion": "Registro de defectos y estado de corrección",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "322155b7-3a4c-488c-8ee5-87d9da1bd1d5",
+          "itemId": "82e8dc21-2481-46b0-affa-d0c81a1961c8",
+          "valor": "NC",
+          "estadoTrabajo": "observado",
+          "observacion": "Brecha detectada: aún no existe evidencia formal de Informe de verificación y validación.",
+          "accionMejora": "Completar y validar Informe de verificación y validación con el rol ET, AN, CL, LT.",
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        },
+        {
+          "id": "52966ef7-408a-494b-acad-9b7e1d263401",
+          "itemId": "f5a67485-2884-402c-80f8-e16fc4a58da3",
+          "valor": "P",
+          "estadoTrabajo": "validacion_pendiente",
+          "observacion": "Producto Configuración de software, guía de usuario y documento de mantenimiento creado, falta firma formal o actualización final.",
+          "accionMejora": "Completar y validar Configuración de software, guía de usuario y documento de mantenimiento con el rol LT, ET, PR.",
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "b33e2a55-cd09-4a7d-99c2-fb59240cd11a",
+              "respuestaId": "52966ef7-408a-494b-acad-9b7e1d263401",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.1",
+              "descripcion": "Configuración de software, guía de usuario y documento de mantenimiento",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "LT",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "e5e07b2a-a7f2-4b74-97cb-1801fdd5f286",
+          "itemId": "5d241b23-c052-4e58-94a8-fb5ae1073861",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Acta de validación y aceptación del cliente.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "CL",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "cf356091-95e2-4f66-bbdc-b746232438aa",
+              "respuestaId": "e5e07b2a-a7f2-4b74-97cb-1801fdd5f286",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.2",
+              "descripcion": "Acta de validación y aceptación del cliente",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "CL",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "80e4f9a5-0cd5-4bb2-abfa-ed6d26c5a16f",
+          "itemId": "059346f1-3a5e-4a42-8839-77894204ec0f",
+          "valor": "C",
+          "estadoTrabajo": "aprobado",
+          "observacion": "Evidencia verificada conforme a Registro de capacitación y manual de usuario.",
+          "accionMejora": null,
+          "responsable": "Kenny Gavilanez",
+          "rolAportante": "ET",
+          "validadoPorCliente": true,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": [
+            {
+              "id": "070be7d4-6bb0-42da-ba0c-c42dc87c9bee",
+              "respuestaId": "80e4f9a5-0cd5-4bb2-abfa-ed6d26c5a16f",
+              "tipo": "enlace",
+              "ruta": "https://github.com/NicolayChillo/ISO-Guia-29110---G1#evidencia-is.6.3",
+              "descripcion": "Registro de capacitación y manual de usuario",
+              "version": "v1.0",
+              "nombreArchivo": null,
+              "rolAutor": "ET",
+              "createdAt": "2026-11-30T14:45:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "70ae43f5-c0de-4c85-9ac6-39738328d8c5",
+          "itemId": "28804bc6-2b70-4832-bec6-b0126a1ed5b9",
+          "valor": "NA",
+          "estadoTrabajo": "aprobado",
+          "observacion": "No aplica en el alcance actual del proyecto.",
+          "accionMejora": null,
+          "responsable": "Justin Villarroel",
+          "rolAportante": "LT",
+          "validadoPorCliente": false,
+          "fecha": "2026-11-30T15:00:00.000Z",
+          "evidencias": []
+        }
+      ]
+    }
+  ],
+  "asignacionesExtra": {}
+}
