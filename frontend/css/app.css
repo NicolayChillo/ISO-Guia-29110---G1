@@ -1346,6 +1346,44 @@ code {
   background: var(--theme-ink);
 }
 
+/* ENUNCIADO DEL TRABAJO (SOW) DEL CLIENTE (CL) -> EQUIPO (GP/LT/...) */
+.sow-section {
+  background: var(--theme-raised);
+}
+
+.sow-card {
+  margin-top: 12px;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-page);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sow-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--theme-soft);
+}
+
+.sow-form-wrap {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-page);
+}
+
+.sow-team-banner {
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--status-ok-bg);
+}
+
 .chart-panel {
   padding: 20px var(--gutter);
   display: flex;

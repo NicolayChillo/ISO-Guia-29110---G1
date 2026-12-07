@@ -1,5 +1,6 @@
 import { ExternalServiceError } from '../../domain/errors/DomainError';
 import {
+  EnunciadoTrabajoCliente,
   EstadoAplicacion,
   EstadoCicloEvaluacion,
   EstadoTrabajo,
@@ -106,6 +107,41 @@ const SELECT_EVALUACION_COMPLETA = `
   )
 `;
 
+const SOW_TAG_START = '\n<!--ISO_SOW_JSON-->';
+const SOW_TAG_END = '<!--/ISO_SOW_JSON-->';
+
+function deserializarDescripcionYEnunciado(raw: string | null): {
+  descripcion: string | null;
+  enunciadoTrabajo: EnunciadoTrabajoCliente | null;
+} {
+  if (!raw) return { descripcion: null, enunciadoTrabajo: null };
+  const idx = raw.indexOf(SOW_TAG_START);
+  if (idx < 0) return { descripcion: raw, enunciadoTrabajo: null };
+
+  const baseDesc = raw.slice(0, idx).trim();
+  const afterStart = raw.slice(idx + SOW_TAG_START.length);
+  const endIdx = afterStart.indexOf(SOW_TAG_END);
+  const jsonPart = (endIdx >= 0 ? afterStart.slice(0, endIdx) : afterStart).trim();
+
+  try {
+    const parsed = JSON.parse(jsonPart) as EnunciadoTrabajoCliente;
+    return {
+      descripcion: baseDesc || null,
+      enunciadoTrabajo: parsed,
+    };
+  } catch {
+    return { descripcion: baseDesc || null, enunciadoTrabajo: null };
+  }
+}
+
+function serializarDescripcionConEnunciado(
+  descripcionBase: string | null | undefined,
+  enunciado: EnunciadoTrabajoCliente,
+): string {
+  const limpia = (descripcionBase ?? '').trim();
+  return `${limpia}${SOW_TAG_START}${JSON.stringify(enunciado)}${SOW_TAG_END}`;
+}
+
 export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
   constructor(private readonly config: AppEnvConfig) {}
 
@@ -131,13 +167,19 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
       );
     }
 
-    return (data ?? []).map((o) => ({
-      id: o.id,
-      nombre: o.nombre,
-      numeroPersonas: o.numero_personas,
-      perfilObjetivo: o.perfil_objetivo,
-      descripcion: o.descripcion,
-    }));
+    return (data ?? []).map((o) => {
+      const { descripcion, enunciadoTrabajo } = deserializarDescripcionYEnunciado(
+        o.descripcion,
+      );
+      return {
+        id: o.id,
+        nombre: o.nombre,
+        numeroPersonas: o.numero_personas,
+        perfilObjetivo: o.perfil_objetivo,
+        descripcion,
+        enunciadoTrabajo,
+      };
+    });
   }
 
   public async crearOrganizacion(
@@ -174,12 +216,17 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
       { onConflict: 'organizacion_id,usuario_id' },
     );
 
+    const { descripcion, enunciadoTrabajo } = deserializarDescripcionYEnunciado(
+      data.descripcion,
+    );
+
     return {
       id: data.id,
       nombre: data.nombre,
       numeroPersonas: data.numero_personas,
       perfilObjetivo: data.perfil_objetivo,
-      descripcion: data.descripcion,
+      descripcion,
+      enunciadoTrabajo,
     };
   }
 
@@ -202,12 +249,58 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
 
     if (!data) return null;
 
+    const { descripcion, enunciadoTrabajo } = deserializarDescripcionYEnunciado(
+      data.descripcion,
+    );
+
     return {
       id: data.id,
       nombre: data.nombre,
       numeroPersonas: data.numero_personas,
       perfilObjetivo: data.perfil_objetivo,
-      descripcion: data.descripcion,
+      descripcion,
+      enunciadoTrabajo,
+    };
+  }
+
+  public async guardarEnunciadoTrabajo(
+    organizacionId: string,
+    enunciado: EnunciadoTrabajoCliente,
+  ): Promise<OrganizacionResumen> {
+    const actual = await this.obtenerOrganizacionPorId(organizacionId);
+    if (!actual) {
+      throw new ExternalServiceError(
+        `No existe la organización con id "${organizacionId}".`,
+      );
+    }
+
+    const db = createSupabaseDataClient(this.config);
+    const nuevaDescripcion = serializarDescripcionConEnunciado(
+      actual.descripcion,
+      enunciado,
+    );
+
+    const { data, error } = await db
+      .from('organizacion')
+      .update({ descripcion: nuevaDescripcion })
+      .eq('id', organizacionId)
+      .select('id, nombre, numero_personas, perfil_objetivo, descripcion')
+      .single<FilaOrganizacionDb>();
+
+    if (error || !data) {
+      throw new ExternalServiceError(
+        `No se pudo guardar el Enunciado del Trabajo en Supabase: ${error?.message ?? 'sin respuesta'}`,
+      );
+    }
+
+    const parsed = deserializarDescripcionYEnunciado(data.descripcion);
+    return {
+      id: data.id,
+      nombre: data.nombre,
+      numeroPersonas: data.numero_personas,
+      perfilObjetivo: data.perfil_objetivo,
+      descripcion: parsed.descripcion,
+      enunciadoTrabajo: parsed.enunciadoTrabajo,
     };
   }
 

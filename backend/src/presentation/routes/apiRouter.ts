@@ -165,6 +165,55 @@ export function createApiRouter(deps: RouterDependencies): Router {
     },
   );
 
+  // 2d. POST /organizaciones/:id/enunciado - Entrega del Enunciado del Trabajo (SOW) por el Cliente (CL) o equipo
+  router.post(
+    '/organizaciones/:id/enunciado',
+    requireAuth,
+    requireRoles('administrador', 'evaluador', 'consultor'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) throw new UnauthorizedError();
+        const body = { ...((req.body ?? {}) as Record<string, unknown>) };
+
+        const archivoBase64 = body.archivo_base64 ?? body.archivoBase64;
+        const archivoNombre = body.archivo_nombre ?? body.archivoNombre;
+        if (
+          typeof archivoBase64 === 'string' &&
+          archivoBase64.trim() &&
+          typeof archivoNombre === 'string' &&
+          archivoNombre.trim() &&
+          deps.evidenciaStorageService
+        ) {
+          const guardado = await deps.evidenciaStorageService.guardarArchivo({
+            nombreArchivo: archivoNombre.trim(),
+            mimeType:
+              typeof (body.archivo_mime ?? body.archivoMime) === 'string'
+                ? String(body.archivo_mime ?? body.archivoMime)
+                : undefined,
+            contenidoBase64: archivoBase64,
+            organizacionId: req.params.id,
+          });
+          body.archivo_ruta = guardado.ruta;
+          body.archivo_nombre = guardado.nombreArchivo;
+        }
+
+        const organizacion =
+          await deps.gestionarOrganizacionesUseCase.guardarEnunciadoTrabajo(
+            req.params.id,
+            req.usuario,
+            body,
+          );
+        res.status(200).json({ organizacion });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
   // 2. POST /login - Autenticación contra Supabase Auth + perfil de roles (RNF-03)
   router.post(
     '/login',

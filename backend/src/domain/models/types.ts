@@ -180,12 +180,24 @@ export interface ActualizarUsuarioAdminInput {
   organizaciones?: AsignacionOrganizacionRol[];
 }
 
+export interface EnunciadoTrabajoCliente {
+  titulo: string;
+  descripcion: string;
+  criteriosAceptacion: string | null;
+  archivoRuta: string | null;
+  archivoNombre: string | null;
+  enviadoPor: string;
+  enviadoPorCorreo: string;
+  fechaEnvio: string;
+}
+
 export interface OrganizacionResumen {
   id: string;
   nombre: string;
   numeroPersonas: number;
   perfilObjetivo: string;
   descripcion?: string | null;
+  enunciadoTrabajo?: EnunciadoTrabajoCliente | null;
 }
 
 export interface EvidenciaDetalle {

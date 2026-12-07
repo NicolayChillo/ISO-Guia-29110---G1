@@ -232,4 +232,58 @@ describe('Flujo colaborativo por roles ISO/IEC 29110, aislamiento de borradores 
     expect(textos).toContain('el equipo revisó el plan del proyecto al iniciar la implementación');
     expect(textos).toContain('guía de usuario y el documento de mantenimiento');
   });
+
+  it('permite al Cliente (CL) entregar el Enunciado del Trabajo (SOW) con PDF adjunto y lo hace visible para GP', async () => {
+    const loginCl = await request(app).post('/api/login').send({
+      correo: 'cliente@fincajirah.ec',
+      password: 'Espe2026!',
+    });
+    const loginGp = await request(app).post('/api/login').send({
+      correo: 'gp@espe.edu.ec',
+      password: 'Espe2026!',
+    });
+
+    const clToken = loginCl.body.accessToken as string;
+    const gpToken = loginGp.body.accessToken as string;
+
+    const orgsCl = await request(app)
+      .get('/api/organizaciones')
+      .set('Authorization', `Bearer ${clToken}`);
+    const fincaId = orgsCl.body.organizaciones[0].id as string;
+
+    const sowPdf = Buffer.from('%PDF-1.4\n%Enunciado del Trabajo Finca JIRAH\n');
+    const sowRes = await request(app)
+      .post(`/api/organizaciones/${fincaId}/enunciado`)
+      .set('Authorization', `Bearer ${clToken}`)
+      .send({
+        titulo: 'Enunciado del Trabajo — Módulo Cosecha Finca JIRAH',
+        descripcion:
+          'Se requiere una aplicación web para registrar cosechas, trazabilidad y reportes semanales.',
+        criterios_aceptacion: 'Pruebas unitarias e integración documentadas y manual de usuario.',
+        archivo_nombre: 'SOW_Finca_JIRAH.pdf',
+        archivo_mime: 'application/pdf',
+        archivo_base64: `data:application/pdf;base64,${sowPdf.toString('base64')}`,
+      });
+
+    expect(sowRes.status).toBe(200);
+    expect(sowRes.body.organizacion.enunciadoTrabajo.titulo).toContain('Finca JIRAH');
+    expect(sowRes.body.organizacion.enunciadoTrabajo.archivoRuta).toMatch(
+      /^\/api\/evidencias\/archivos\//,
+    );
+
+    // GP ve inmediatamente el SOW al consultar sus organizaciones
+    const orgsGp = await request(app)
+      .get('/api/organizaciones')
+      .set('Authorization', `Bearer ${gpToken}`);
+    const fincaGp = orgsGp.body.organizaciones.find(
+      (o: { id: string }) => o.id === fincaId,
+    );
+    expect(fincaGp.enunciadoTrabajo.titulo).toContain('Finca JIRAH');
+    expect(fincaGp.enunciadoTrabajo.archivoNombre).toBe('SOW_Finca_JIRAH.pdf');
+
+    // El PDF adjunto por el cliente es descargable
+    const dl = await request(app).get(fincaGp.enunciadoTrabajo.archivoRuta);
+    expect(dl.status).toBe(200);
+    expect(dl.headers['content-type']).toContain('application/pdf');
+  });
 });
