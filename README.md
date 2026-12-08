@@ -22,7 +22,7 @@ Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del So
 El sistema sigue una **arquitectura de tres capas** desacoplada con inversión de dependencias (principios **SOLID**):
 
 * **Frontend (Presentación):** HTML5, CSS3 (diseño editorial Swiss-Grid con modo claro y modo oscuro accesible `RNF-07`), JavaScript ES Modules y Chart.js, servido de forma unificada por el servidor Express o por cualquier host estático.
-* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de 69 pruebas automatizadas con Vitest + Supertest).
+* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, entrega de Enunciado del Trabajo / SOW del Cliente al equipo, carga de evidencias por URL y archivo físico hasta 5 MB, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de **70 pruebas automatizadas** con Vitest + Supertest).
 * **Base de Datos y Almacenamiento (Datos):** [Supabase](https://supabase.com/) (PostgreSQL con Row Level Security, Supabase Auth con contraseñas cifradas bcrypt y Supabase Storage bucket `evidencias`), más motor portable `LocalSeedStore` (`DATA_SOURCE=local`) para instalaciones autónomas sin conexión (`RNF-06`).
 
 ---
@@ -30,8 +30,8 @@ El sistema sigue una **arquitectura de tres capas** desacoplada con inversión d
 ## Estructura del Repositorio
 
 ```text
-├── docs/                      # Informe Técnico (APA 7), Manuales y carpeta PerfilBasico/ (GP/IS)
-├── frontend/                  # Interfaz web (M1 Biblioteca, M2 Ficha, Mapa, M4 Checklist, M5 Tablero, M7 Admin)
+├── docs/                      # Informe Técnico (APA 7), Manual de Usuario, Manual de Instalación, Presentación y PerfilBasico/ (GP/IS)
+├── frontend/                  # Interfaz web (Biblioteca, Mapa de Familia, Ficha, Checklist por roles, Tablero Ejecutivo y Admin)
 ├── backend/                   # API REST en TypeScript (domain, application, infrastructure, presentation, tests)
 ├── supabase/                  # Scripts SQL numerados (01..09) y catálogo JSON verificado de las 14 normas
 ├── instalar-y-ejecutar.bat    # Instalador y lanzador local de 1 clic para Windows (RNF-06)
@@ -87,7 +87,7 @@ SUPABASE_STORAGE_BUCKET=evidencias
 ```bash
 npm --prefix backend install
 npm --prefix backend run seed:demo   # Crea/actualiza las cuentas en Supabase Auth + evaluación Finca JIRAH
-npm --prefix backend test            # Ejecuta las 69 pruebas automatizadas (Vitest + Supertest)
+npm --prefix backend test            # Ejecuta las 70 pruebas automatizadas (Vitest + Supertest)
 npm --prefix backend run dev         # Inicia Frontend + API REST en http://localhost:4000
 ```
 
@@ -106,16 +106,31 @@ El backend sirve estáticamente la carpeta `frontend/` bajo el mismo dominio, po
 
 ---
 
+## Documentación y Entregables (`docs/`)
+
+* **Informe Técnico (APA 7):** [`docs/Informe_Tecnico_ISO29110.pdf`](docs/Informe_Tecnico_ISO29110.pdf)
+* **Manual de Usuario (APA 7 con capturas reales):** [`docs/Manual_de_Usuario_ISO29110.pdf`](docs/Manual_de_Usuario_ISO29110.pdf)
+* **Manual Técnico de Instalación:** [`docs/Manual_Instalación.pdf`](docs/Manual_Instalación.pdf)
+* **Presentación del Proyecto:** [`docs/iso-guía-29110-presentación.pptx`](docs/iso-guía-29110-presentación.pptx)
+* **Evidencias del Perfil Básico (GP / IS):** [`docs/PerfilBasico/`](docs/PerfilBasico/) (Plan GP, Cronograma Jira, SRS, Diseño y Trazabilidad, Informe de Pruebas y Actas de Reunión / Cierre)
+* **Reporte de Ejemplo generado por el sistema:** [`backend/docs/evidencia-reportes/`](backend/docs/evidencia-reportes/) (`.xlsx` y `.csv`)
+
+---
+
 ## Credenciales de Prueba Oficiales (Incluye Usuario para el Docente)
 
-Las siguientes cuentas funcionan **tanto conectadas a Supabase como en el instalador local** (también disponibles con botón de autocompletado rápido en el panel *Iniciar Sesión*):
+Las siguientes cuentas funcionan **tanto conectadas a Supabase como en el instalador local**. Por seguridad y realismo en la demostración, el formulario de inicio de sesión solicita ingresar el correo y la contraseña manualmente:
 
-| Perfil / Propósito | Correo Electrónico | Contraseña | Rol Plataforma | Roles VSE Asignados | Qué puede evaluar en la demostración |
+| Perfil / Propósito | Correo Electrónico | Contraseña | Rol Plataforma | Roles VSE Asignados | Alcance en la plataforma |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Usuario Docente (Ing. Diego Gamboa Mgtr.)** | `docente@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET, CL` | Consultar biblioteca/fichas (M1–M3), crear organizaciones, realizar checklists en todos los roles VSE y adjuntar evidencias (M4), consultar tablero (M5) y exportar reportes Excel/CSV (M6). |
-| **Administrador de Plataforma** | `admin@espe.edu.ec` | `Espe2026!` | `administrador` | `GP, LT, AN, DIS, PR, ET, CL` | Acceso total M1–M6 + consola **`05 ADMIN M7`** (crear nuevas familias como ISO/IEC 25010 sin tocar código, gestionar normas, apartados, ítems y usuarios). |
-| **Evaluador del Equipo VSE** | `evaluador@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET` | Evaluar listas de verificación, registrar observaciones, brechas, acciones de mejora y evidencias en sus organizaciones. |
-| **Cliente / Consultor (`Finca JIRAH`)** | `cliente@fincajirah.ec` | `Espe2026!` | `consultor` | `CL` | Acceso de **solo lectura** (`RNF-03`): visualización del tablero ejecutivo M5, brechas pendientes, historial y descarga de reportes M6. |
+| **Usuario Docente (Ing. Diego Gamboa Mgtr.)** | `docente@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET, CL` | Acceso integral de evaluación: biblioteca/fichas (M1–M3), creación de organizaciones, checklist en todos los roles VSE con evidencias URL/archivo (M4), tablero (M5) y exportación Excel/CSV (M6). |
+| **Administrador de Plataforma** | `admin@espe.edu.ec` | `Espe2026!` | `administrador` | `GP, LT, AN, DIS, PR, ET, CL` | Acceso total M1–M6 + consola **`05 ADMIN`** (crear nuevas familias como ISO/IEC 25010 sin tocar código, gestionar normas, apartados, ítems y usuarios). |
+| **Cliente / Consultor (`Finca JIRAH`)** | `cliente@fincajirah.ec` | `Espe2026!` | `consultor` | `CL` | Envía el **Enunciado del Trabajo (SOW)** con documento adjunto; audita en **solo lectura** (`RNF-03`) únicamente cortes publicados (`cerrada`) en su tablero M5 (5 gráficos, línea de tiempo y aportes por rol) y exporta reportes M6. Sin acceso a borradores ni al checklist editable. |
+| **Gestor de Proyecto / Analista** | `gp@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, AN` | Recibe el SOW del Cliente, evalúa ítems de `GP`/`AN`, accede a la vista consolidada `TODOS` y **cierra/publica cortes** hacia el Cliente. |
+| **Líder Técnico / Diseñador** | `lt@espe.edu.ec` | `Espe2026!` | `evaluador` | `LT, DIS` | Recibe el SOW del Cliente, evalúa ítems de `LT`/`DIS`, accede a `TODOS` y puede **cerrar/publicar cortes** al Cliente. |
+| **Programador** | `pr@espe.edu.ec` | `Espe2026!` | `evaluador` | `PR, ET` | Acceso enfocado únicamente a sus ítems `PR`/`ET` en modo borrador colaborativo (sin acceso a `TODOS` ni a publicación). |
+| **Equipo de Trabajo** | `et@espe.edu.ec` | `Espe2026!` | `evaluador` | `ET, PR` | Acceso enfocado a ítems de pruebas/actas (`ET`/`PR`) en modo borrador colaborativo (sin acceso a publicación). |
+| **Evaluador Integral VSE** | `evaluador@espe.edu.ec` | `Espe2026!` | `evaluador` | `GP, LT, AN, DIS, PR, ET` | Perfil consolidado para evaluar cualquier rol interno del equipo VSE y publicar cortes. |
 
 ---
 
