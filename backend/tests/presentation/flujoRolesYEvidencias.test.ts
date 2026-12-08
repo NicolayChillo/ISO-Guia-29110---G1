@@ -286,4 +286,86 @@ describe('Flujo colaborativo por roles ISO/IEC 29110, aislamiento de borradores 
     expect(dl.status).toBe(200);
     expect(dl.headers['content-type']).toContain('application/pdf');
   });
+
+  it('permite colaboración secuencial multi-rol en el mismo borrador (GP/AN → PR → GP cierra) sin perder ni rechazar aportes previos', async () => {
+    const loginGp = await request(app).post('/api/login').send({
+      correo: 'gp@espe.edu.ec',
+      password: 'Espe2026!',
+    });
+    const loginPr = await request(app).post('/api/login').send({
+      correo: 'pr@espe.edu.ec',
+      password: 'Espe2026!',
+    });
+    const gpToken = loginGp.body.accessToken as string;
+    const prToken = loginPr.body.accessToken as string;
+
+    const orgsGp = await request(app)
+      .get('/api/organizaciones')
+      .set('Authorization', `Bearer ${gpToken}`);
+    const fincaId = orgsGp.body.organizaciones[0].id as string;
+
+    const normasRes = await request(app).get('/api/normas?q=29110-5-4');
+    const normaAgil = normasRes.body.normas[0];
+    const itemsRes = await request(app).get(`/api/normas/${normaAgil.id}/items`);
+    const items = itemsRes.body.items as Array<{ id: string; rolesVse: string[] }>;
+
+    const itemAn = items.find((i) => i.rolesVse.includes('AN'))!;
+    const itemPr = items.find((i) => i.rolesVse.includes('PR') && i.id !== itemAn.id)!;
+
+    // 1) GP/AN crea borrador con un aporte de rol AN
+    const crearRes = await request(app)
+      .post('/api/evaluaciones')
+      .set('Authorization', `Bearer ${gpToken}`)
+      .send({
+        organizacion_id: fincaId,
+        norma_id: normaAgil.id,
+        estado_ciclo: 'borrador',
+        respuestas: [
+          {
+            item_id: itemAn.id,
+            valor: 'C',
+            rol_aportante: 'AN',
+            observacion: 'Backlog revisado por AN',
+          },
+        ],
+      });
+    expect(crearRes.status).toBe(201);
+    const evalId = crearRes.body.evaluacion.id as string;
+
+    // 2) PR actualiza el mismo borrador (incluso si reenvía el ítem AN sin cambios junto a su ítem PR)
+    const prRes = await request(app)
+      .put(`/api/evaluaciones/${evalId}`)
+      .set('Authorization', `Bearer ${prToken}`)
+      .send({
+        estado_ciclo: 'borrador',
+        respuestas: [
+          {
+            item_id: itemAn.id,
+            valor: 'C',
+            rol_aportante: 'AN',
+            observacion: 'Backlog revisado por AN',
+          },
+          {
+            item_id: itemPr.id,
+            valor: 'C',
+            rol_aportante: 'PR',
+            observacion: 'Incremento validado por PR',
+          },
+        ],
+      });
+    expect(prRes.status).toBe(200);
+    expect(prRes.body.evaluacion.respuestas.length).toBe(2);
+
+    // 3) GP consolida y publica el corte sin modificar las respuestas de PR
+    const cierreRes = await request(app)
+      .put(`/api/evaluaciones/${evalId}`)
+      .set('Authorization', `Bearer ${gpToken}`)
+      .send({
+        estado_ciclo: 'cerrada',
+        respuestas: [],
+      });
+    expect(cierreRes.status).toBe(200);
+    expect(cierreRes.body.evaluacion.estadoCiclo).toBe('cerrada');
+    expect(cierreRes.body.evaluacion.respuestas.length).toBe(2);
+  });
 });

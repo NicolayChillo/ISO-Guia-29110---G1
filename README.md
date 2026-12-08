@@ -22,7 +22,7 @@ Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del So
 El sistema sigue una **arquitectura de tres capas** desacoplada con inversión de dependencias (principios **SOLID**):
 
 * **Frontend (Presentación):** HTML5, CSS3 (diseño editorial Swiss-Grid con modo claro y modo oscuro accesible `RNF-07`), JavaScript ES Modules y Chart.js, servido de forma unificada por el servidor Express o por cualquier host estático.
-* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, entrega de Enunciado del Trabajo / SOW del Cliente al equipo, carga de evidencias por URL y archivo físico hasta 5 MB, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de **70 pruebas automatizadas** con Vitest + Supertest).
+* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, entrega de Enunciado del Trabajo / SOW del Cliente al equipo, carga de evidencias por URL y archivo físico hasta 5 MB, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de **71 pruebas automatizadas** con Vitest + Supertest).
 * **Base de Datos y Almacenamiento (Datos):** [Supabase](https://supabase.com/) (PostgreSQL con Row Level Security, Supabase Auth con contraseñas cifradas bcrypt y Supabase Storage bucket `evidencias`), más motor portable `LocalSeedStore` (`DATA_SOURCE=local`) para instalaciones autónomas sin conexión (`RNF-06`).
 
 ---
@@ -87,7 +87,7 @@ SUPABASE_STORAGE_BUCKET=evidencias
 ```bash
 npm --prefix backend install
 npm --prefix backend run seed:demo   # Crea/actualiza las cuentas en Supabase Auth + evaluación Finca JIRAH
-npm --prefix backend test            # Ejecuta las 70 pruebas automatizadas (Vitest + Supertest)
+npm --prefix backend test            # Ejecuta las 71 pruebas automatizadas (Vitest + Supertest)
 npm --prefix backend run dev         # Inicia Frontend + API REST en http://localhost:4000
 ```
 

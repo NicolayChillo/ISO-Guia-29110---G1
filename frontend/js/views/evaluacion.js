@@ -173,6 +173,7 @@ export async function renderEvaluacion(container, handlers) {
       observacionGeneral: evalActiva?.observacionGeneral || '',
       respuestasMap: respMap,
       expandedItems: new Set(),
+      dirtyItems: new Set(),
     };
 
     paintEvaluacionWorkspace(container, handlers);
@@ -520,11 +521,19 @@ function renderItemCard(item, canEdit, misRoles) {
     resp.valor === 'P' ||
     resp.valor === 'NC';
 
+  const esAdmin = getUsuario()?.rol === 'administrador';
+  const rolesSelectables =
+    itemEditable && !esAdmin && rolesElegiblesUsuario.length > 0
+      ? rolesElegiblesUsuario
+      : rolesPermitidosItem;
+
   const rolSugerido =
-    resp.rolAportante ||
-    (state.activeRoleFilter !== 'TODOS' && rolesElegiblesUsuario.includes(state.activeRoleFilter)
+    (resp.rolAportante && rolesSelectables.includes(resp.rolAportante)
+      ? resp.rolAportante
+      : null) ||
+    (state.activeRoleFilter !== 'TODOS' && rolesSelectables.includes(state.activeRoleFilter)
       ? state.activeRoleFilter
-      : rolesElegiblesUsuario[0] || rolesPermitidosItem[0] || '');
+      : rolesSelectables[0] || resp.rolAportante || rolesPermitidosItem[0] || '');
 
   return `
     <div class="item-card" data-item-card="${escapeHtml(item.id)}">
@@ -583,7 +592,7 @@ function renderItemCard(item, canEdit, misRoles) {
               <div class="field">
                 <label class="mono-label">ROL VSE APORTANTE</label>
                 <select data-field="rolAportante" data-item-id="${escapeHtml(item.id)}" ${itemEditable ? '' : 'disabled'}>
-                  ${rolesPermitidosItem
+                  ${rolesSelectables
                     .map(
                       (r) =>
                         `<option value="${r}" ${rolSugerido === r ? 'selected' : ''}>${r}</option>`,
@@ -776,9 +785,16 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
         evidencias: [],
       };
 
+      const esAdmin = getUsuario()?.rol === 'administrador';
       const elegibles = (item.rolesVse || []).filter((r) => misRoles.includes(r));
+      const rolActualValido =
+        current.rolAportante &&
+        (esAdmin || misRoles.includes(current.rolAportante)) &&
+        (item.rolesVse || []).includes(current.rolAportante)
+          ? current.rolAportante
+          : '';
       const rolAuto =
-        current.rolAportante ||
+        rolActualValido ||
         (state.activeRoleFilter !== 'TODOS' && elegibles.includes(state.activeRoleFilter)
           ? state.activeRoleFilter
           : elegibles[0] || (item.rolesVse || [])[0] || '');
@@ -787,6 +803,7 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
       current.rolAportante = rolAuto;
       current.estadoTrabajo = val === 'C' || val === 'NA' ? 'aprobado' : 'observado';
       draftState.respuestasMap.set(itemId, current);
+      draftState.dirtyItems.add(itemId);
 
       if (val === 'P' || val === 'NC') {
         draftState.expandedItems.add(itemId);
@@ -821,8 +838,22 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
         rolAportante: '',
         evidencias: [],
       };
+      const esAdmin = getUsuario()?.rol === 'administrador';
+      const item = draftState.items.find((i) => i.id === itemId);
+      const elegibles = (item?.rolesVse || []).filter((r) => misRoles.includes(r));
       cur[field] = el.value;
+      if (
+        field !== 'rolAportante' &&
+        !esAdmin &&
+        (!cur.rolAportante || !misRoles.includes(cur.rolAportante))
+      ) {
+        cur.rolAportante =
+          (state.activeRoleFilter !== 'TODOS' && elegibles.includes(state.activeRoleFilter)
+            ? state.activeRoleFilter
+            : elegibles[0]) || cur.rolAportante;
+      }
       draftState.respuestasMap.set(itemId, cur);
+      draftState.dirtyItems.add(itemId);
     });
   });
 
@@ -885,7 +916,13 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
       }
 
       cur.evidencias = [...(cur.evidencias || []), nuevaEv];
+      const itemRef = draftState.items.find((i) => i.id === itemId);
+      const elegEv = (itemRef?.rolesVse || []).filter((r) => misRoles.includes(r));
+      if (getUsuario()?.rol !== 'administrador' && (!cur.rolAportante || !misRoles.includes(cur.rolAportante))) {
+        cur.rolAportante = elegEv[0] || cur.rolAportante;
+      }
       draftState.respuestasMap.set(itemId, cur);
+      draftState.dirtyItems.add(itemId);
       showToast('Evidencia agregada al borrador (recuerda Guardar).');
       paintEvaluacionWorkspace(container, handlers);
     });
@@ -972,6 +1009,7 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
             },
           ];
           draftState.respuestasMap.set(itemId, cur);
+          draftState.dirtyItems.add(itemId);
           showToast(`Archivo "${archivo.nombreArchivo}" cargado (recuerda Guardar borrador).`);
         }
 
@@ -991,20 +1029,23 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
       return;
     }
 
-    const respuestasPayload = Array.from(draftState.respuestasMap.values())
-      .filter((r) => r.valor)
-      .map((r) => ({
-        item_id: r.itemId,
-        valor: r.valor,
-        estado_trabajo: r.estadoTrabajo || (r.valor === 'C' ? 'aprobado' : 'en_revision'),
-        observacion: r.observacion || undefined,
-        accion_mejora: r.accionMejora || undefined,
-        responsable: r.responsable || getUsuario()?.nombre || undefined,
-        rol_aportante: r.rolAportante || undefined,
-        evidencias: (r.evidencias || []).filter((e) => !e.id),
-      }));
+    const todasRespuestas = Array.from(draftState.respuestasMap.values()).filter((r) => r.valor);
+    const respuestasAEnviar = draftState.evaluacionActualId
+      ? todasRespuestas.filter((r) => draftState.dirtyItems.has(r.itemId))
+      : todasRespuestas;
 
-    if (respuestasPayload.length === 0) {
+    const respuestasPayload = respuestasAEnviar.map((r) => ({
+      item_id: r.itemId,
+      valor: r.valor,
+      estado_trabajo: r.estadoTrabajo || (r.valor === 'C' ? 'aprobado' : 'en_revision'),
+      observacion: r.observacion || undefined,
+      accion_mejora: r.accionMejora || undefined,
+      responsable: r.responsable || getUsuario()?.nombre || undefined,
+      rol_aportante: r.rolAportante || undefined,
+      evidencias: (r.evidencias || []).filter((e) => !e.id),
+    }));
+
+    if (todasRespuestas.length === 0) {
       showToast('Marca al menos un ítem (C, P, NC o NA) antes de guardar.', true);
       return;
     }
