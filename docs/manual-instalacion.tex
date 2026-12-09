@@ -1,0 +1,493 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{titlesec}
+
+\definecolor{azul}{HTML}{17365D}
+\definecolor{grisfondo}{HTML}{F3F5F7}
+\definecolor{gristexto}{HTML}{485460}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azul,
+  urlcolor=azul,
+  pdftitle={Manual de instalación - ISO-Guía 29110},
+  pdfauthor={Universidad de las Fuerzas Armadas ESPE}
+}
+
+\lstdefinestyle{terminal}{
+  backgroundcolor=\color{grisfondo},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{black!15},
+  showstringspaces=false,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+\lstset{style=terminal}
+
+\setlist[itemize]{topsep=3pt,itemsep=2pt}
+\setlist[enumerate]{topsep=3pt,itemsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection}{0.7em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small ISO-Guía 29110}
+\rhead{\small Manual de instalación}
+\cfoot{\thepage}
+
+\hypersetup{pageanchor=false}
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2.1cm}
+  {\Large\bfseries UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE\par}
+  \vspace{0.6cm}
+  {\large Departamento de Ciencias de la Computación\par}
+  {\large Carrera de Ingeniería de Software\par}
+  \vspace{2.0cm}
+  {\color{azul}\rule{\textwidth}{1.2pt}\par}
+  \vspace{0.5cm}
+  {\Huge\bfseries Manual de instalación\par}
+  \vspace{0.35cm}
+  {\LARGE Sistema web ISO-Guía 29110\par}
+  \vspace{0.5cm}
+  {\color{azul}\rule{\textwidth}{1.2pt}\par}
+  \vspace{1.5cm}
+  {\large Guía para instalación local, configuración conectada a Supabase y despliegue\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Asignatura:} & Aseguramiento de la Calidad del Software \\
+    \textbf{Curso:} & NRC 36844/5 -- Grupo 1 \\
+    \textbf{Versión del backend:} & 1.0.0 \\
+    \textbf{Fecha:} & \today
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\newpage
+
+\section{Propósito y alcance}
+
+Este manual describe cómo obtener, configurar, instalar, ejecutar y comprobar
+el sistema ISO-Guía 29110. Está dirigido a estudiantes, evaluadores y personal
+técnico que requiera ejecutar el aplicativo en un equipo local o publicarlo en
+un servicio de alojamiento.
+
+El sistema permite consultar las partes de la familia ISO/IEC 29110, gestionar
+organizaciones y evaluaciones por roles VSE, visualizar el estado de
+cumplimiento y exportar reportes en formatos Excel y CSV. Incluye una interfaz
+web estática y una API REST servidas por el mismo backend Express en el puerto
+4000 por defecto.
+
+Se describen dos modalidades de datos:
+\begin{itemize}
+  \item \textbf{Local:} utiliza datos semilla y guarda los cambios en un archivo
+        JSON local. Es apropiada para una demostración o una instalación
+        autónoma.
+  \item \textbf{Supabase:} utiliza PostgreSQL, Supabase Auth y Supabase Storage.
+        Es la modalidad recomendada cuando los datos deben compartirse entre
+        usuarios o persistir en un entorno alojado.
+\end{itemize}
+
+\section{Arquitectura y componentes}
+
+La solución está organizada en tres capas:
+\begin{enumerate}
+  \item \textbf{Presentación:} frontend HTML, CSS y JavaScript servido por
+        Express, y API REST desarrollada con Express y TypeScript.
+  \item \textbf{Lógica de negocio:} casos de uso para autenticación, consulta
+        del catálogo, evaluaciones, tableros, administración y exportación.
+  \item \textbf{Datos:} adaptadores para Supabase o para el almacenamiento
+        local \texttt{LocalSeedStore}.
+\end{enumerate}
+
+El repositorio contiene el código del frontend en \path{frontend/}, el backend
+en \path{backend/}, los scripts SQL y datos de catálogo en \path{supabase/}, y
+los instaladores de Windows y Linux/macOS en la raíz.
+
+\section{Requisitos previos}
+
+\begin{itemize}
+  \item Sistema operativo Windows, Linux o macOS para ejecución local.
+  \item Node.js LTS versión 20 o superior, con npm. El instalador comprueba que
+        Node.js esté disponible en el \texttt{PATH}.
+  \item Navegador web actualizado.
+  \item Acceso a Internet durante la instalación de dependencias y para la
+        modalidad Supabase.
+\end{itemize}
+
+Para despliegue en contenedor se requiere Docker instalado y activo. La
+configuración Docker del proyecto utiliza Node.js 22.
+
+\section{Obtener el proyecto}
+
+El proyecto puede clonarse con Git o descargarse como archivo comprimido desde
+el repositorio oficial:
+\url{https://github.com/NicolayChillo/ISO-Guia-29110---G1}.
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/NicolayChillo/ISO-Guia-29110---G1.git
+cd ISO-Guia-29110---G1
+\end{lstlisting}
+
+Si se descargó un archivo comprimido, descomprímalo y abra una terminal en la
+carpeta raíz, donde se encuentran \path{instalar-y-ejecutar.bat} y
+\path{instalar-y-ejecutar.sh}.
+
+\section{Instalación rápida local}
+
+Esta alternativa configura automáticamente \texttt{DATA\_SOURCE=local} cuando
+no existe el archivo \path{backend/.env}. Instala dependencias, compila
+TypeScript e inicia el servidor. No requiere crear un proyecto Supabase.
+
+\subsection{Windows}
+
+Desde el Explorador de archivos, haga doble clic en
+\path{instalar-y-ejecutar.bat}; o abra PowerShell en la carpeta raíz y ejecute:
+
+\begin{lstlisting}[language=bash]
+.\instalar-y-ejecutar.bat
+\end{lstlisting}
+
+Si Windows muestra una advertencia de seguridad, confirme que el archivo
+proviene del repositorio del proyecto antes de permitir su ejecución. El script
+usa \texttt{npm --prefix backend install}, compila con \texttt{npm run build} e
+inicia el backend en modo producción. Para detenerlo, pulse
+\texttt{Ctrl+C} en la ventana de terminal.
+
+\subsection{Linux y macOS}
+
+Desde la carpeta raíz, otorgue permiso de ejecución e inicie el script:
+
+\begin{lstlisting}[language=bash]
+chmod +x instalar-y-ejecutar.sh
+./instalar-y-ejecutar.sh
+\end{lstlisting}
+
+El script realiza las mismas operaciones que el instalador de Windows. Para
+detener el servicio, pulse \texttt{Ctrl+C}.
+
+\subsection{Instalación manual}
+
+La instalación también puede realizarse desde la raíz del proyecto:
+
+\begin{lstlisting}[language=bash]
+npm --prefix backend install
+npm --prefix backend run build
+npm --prefix backend start
+\end{lstlisting}
+
+Antes de ejecutar estos comandos, cree \path{backend/.env} con el siguiente
+contenido para seleccionar la modalidad local:
+
+\begin{lstlisting}
+PORT=4000
+CORS_ORIGIN=*
+DATA_SOURCE=local
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_STORAGE_BUCKET=evidencias
+\end{lstlisting}
+
+El archivo de datos local se crea en \path{backend/.local-data.json} cuando se
+registran cambios. Consérvelo si necesita mantener los datos de esa instalación.
+Para una nueva instalación, realice una copia de respaldo antes de modificar o
+eliminar ese archivo.
+
+\section{Instalación conectada a Supabase}
+
+Esta modalidad requiere un proyecto de Supabase con acceso a PostgreSQL,
+Authentication y Storage. El proceso de configuración se realiza una vez por
+proyecto Supabase.
+
+\subsection{Preparar Supabase}
+
+\begin{enumerate}
+  \item Cree un proyecto en \url{https://supabase.com/} y espere a que la base
+        de datos esté disponible.
+  \item En el panel del proyecto, abra \textbf{SQL Editor} y ejecute los
+        siguientes archivos de \path{supabase/sql/}, respetando el orden:
+        \begin{enumerate}[label=\arabic*.]
+          \item \path{01_tablas_modelo_datos.sql}
+          \item \path{02_auth_y_rls.sql}
+          \item \path{03_storage_bucket.sql}
+          \item \path{04_seed_familia_normas.sql}
+          \item \path{05_seed_perfil_basico_5_1_2.sql}
+          \item \path{06_seed_items_otras_partes.sql}
+          \item \path{09_activar_permisos_y_demo_docente.sql}
+        \end{enumerate}
+        Pegue y ejecute cada archivo como una consulta. Los scripts iniciales
+        crean las tablas, las políticas RLS, el bucket privado
+        \texttt{evidencias} y el catálogo. El script 09 aplica permisos y
+        prepara las organizaciones de demostración.
+  \item Compruebe la carga del catálogo en SQL Editor:
+\begin{lstlisting}[language=SQL]
+SELECT COUNT(*) FROM public.familia WHERE codigo = 'ISO/IEC 29110';
+SELECT COUNT(*) FROM public.norma;
+SELECT COUNT(*) FROM public.apartado;
+SELECT COUNT(*) FROM public.item;
+\end{lstlisting}
+        Los resultados esperados, en ese orden, son 1, 14, 23 y 105.
+  \item En \textbf{Authentication > Providers > Email}, mantenga habilitado el
+        proveedor Email. Para una demostración de desarrollo sin SMTP, se puede
+        deshabilitar temporalmente la confirmación de correo; no se recomienda
+        hacerlo sin evaluar las implicaciones de seguridad en un entorno
+        público.
+\end{enumerate}
+
+\subsection{Configurar las variables de entorno}
+
+Copie \path{backend/.env.example} a \path{backend/.env} y sustituya los valores
+de ejemplo por los datos del proyecto Supabase. Las claves se obtienen desde la
+configuración API del proyecto:
+
+\begin{lstlisting}
+PORT=4000
+CORS_ORIGIN=*
+DATA_SOURCE=supabase
+
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_ANON_KEY=tu-clave-publicable-o-anon
+SUPABASE_SERVICE_ROLE_KEY=tu-clave-secreta-de-servicio
+SUPABASE_STORAGE_BUCKET=evidencias
+\end{lstlisting}
+
+\begin{description}[style=nextline,leftmargin=2.7cm]
+  \item[\texttt{PORT}] Puerto HTTP del servidor; por defecto, 4000.
+  \item[\texttt{CORS\_ORIGIN}] Orígenes frontend permitidos. El valor \texttt{*}
+        facilita la ejecución local; en producción, configúrelo con los
+        dominios necesarios.
+  \item[\texttt{DATA\_SOURCE}] Debe ser \texttt{supabase} para esta modalidad.
+  \item[\texttt{SUPABASE\_URL}] URL del proyecto Supabase.
+  \item[\texttt{SUPABASE\_ANON\_KEY}] Clave pública utilizada por el cliente de
+        autenticación.
+  \item[\texttt{SUPABASE\_SERVICE\_ROLE\_KEY}] Clave privilegiada usada por el
+        backend para tareas administrativas y de aprovisionamiento.
+  \item[\texttt{SUPABASE\_STORAGE\_BUCKET}] Nombre del bucket de evidencias;
+        debe coincidir con \texttt{evidencias}.
+\end{description}
+
+\textbf{Protección de credenciales:} no publique, envíe ni incorpore
+\path{backend/.env} al control de versiones. La clave
+\texttt{SUPABASE\_SERVICE\_ROLE\_KEY} es secreta y no debe colocarse en el
+frontend. Si se expone, rótela inmediatamente desde Supabase.
+
+\subsection{Instalar dependencias, crear cuentas y ejecutar}
+
+Abra una terminal en la raíz del repositorio. Con el archivo \path{backend/.env}
+configurado, ejecute:
+
+\begin{lstlisting}[language=bash]
+npm --prefix backend install
+npm --prefix backend run seed:demo
+npm --prefix backend test
+npm --prefix backend run dev
+\end{lstlisting}
+
+\texttt{seed:demo} aprovisiona o actualiza las cuatro cuentas de demostración,
+sus roles y organizaciones en Supabase. El comando usa por defecto la
+contraseña \texttt{Espe2026!}; también puede establecerse
+\texttt{DEMO\_USERS\_PASSWORD} en el archivo de entorno. Este proceso cambia la
+contraseña de las cuentas demo si ya existen, por lo que debe ejecutarse
+únicamente en el proyecto de demostración correspondiente. Si el script informa
+un error de permisos \texttt{42501}, confirme que se ejecutó el script SQL 09 y
+vuelva a ejecutar \texttt{seed:demo}.
+
+El comando \texttt{npm run dev} inicia el servidor con recarga de desarrollo.
+Para compilar e iniciar la versión de producción, en otra ejecución utilice:
+
+\begin{lstlisting}[language=bash]
+npm --prefix backend run build
+npm --prefix backend start
+\end{lstlisting}
+
+\section{Acceso y comprobación}
+
+Con el servidor activo, abra \url{http://localhost:4000} en el navegador. La
+interfaz web y la API son servidas por el mismo proceso.
+
+Compruebe el estado del servicio abriendo
+\url{http://localhost:4000/api/health}. Una instalación activa debe responder
+con estado HTTP 200 y un objeto JSON similar a:
+
+\begin{lstlisting}
+{
+  "status": "ok",
+  "service": "iso-guia-29110-backend",
+  "dataSource": "local"
+}
+\end{lstlisting}
+
+En modalidad Supabase, el valor de \texttt{dataSource} debe ser
+\texttt{supabase}. La respuesta también incluye una marca de tiempo.
+
+\subsection{Cuentas oficiales de demostración}
+
+Estas cuentas están destinadas exclusivamente a demostración y pruebas. En el
+modo local están disponibles con los datos semilla; en Supabase se crean con
+\texttt{seed:demo}.
+
+\begin{longtable}{p{3.1cm}p{4.0cm}p{2.6cm}p{4.0cm}}
+\toprule
+\textbf{Perfil} & \textbf{Correo} & \textbf{Contraseña demo} &
+\textbf{Alcance principal} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Perfil} & \textbf{Correo} & \textbf{Contraseña demo} &
+\textbf{Alcance principal} \\
+\midrule
+\endhead
+Docente/evaluador & \path{docente@espe.edu.ec} & \texttt{Espe2026!} &
+Biblioteca, organizaciones, evaluaciones, tablero y reportes. \\
+Administrador & \path{admin@espe.edu.ec} & \texttt{Espe2026!} &
+Funciones de administración de catálogo y usuarios, además de módulos generales. \\
+Evaluador VSE & \path{evaluador@espe.edu.ec} & \texttt{Espe2026!} &
+Evaluación y registro de brechas en organizaciones asignadas. \\
+Cliente/consultor & \path{cliente@fincajirah.ec} & \texttt{Espe2026!} &
+Consulta del tablero e informes según permisos de consultor. \\
+\bottomrule
+\end{longtable}
+
+Cambie o deshabilite las credenciales de demostración antes de utilizar el
+sistema con datos reales o hacerlo accesible desde Internet.
+
+\section{Pruebas automatizadas}
+
+Desde la raíz del repositorio, ejecute:
+
+\begin{lstlisting}[language=bash]
+npm --prefix backend test
+\end{lstlisting}
+
+El comando ejecuta Vitest y Supertest sobre pruebas de dominio, casos de uso y
+endpoints HTTP. La suite contiene 28 pruebas según la documentación del
+proyecto. Un resultado exitoso confirma que las pruebas terminan sin fallos;
+no reemplaza la comprobación de conexión a Supabase ni la verificación visual
+en el navegador.
+
+\section{Despliegue}
+
+\subsection{Render}
+
+El repositorio incluye \path{render.yaml}. En Render, cree una nueva instancia
+Blueprint conectando el repositorio y configure como variables secretas:
+\texttt{SUPABASE\_URL}, \texttt{SUPABASE\_ANON\_KEY} y
+\texttt{SUPABASE\_SERVICE\_ROLE\_KEY}. El Blueprint establece la fuente
+\texttt{supabase}, el puerto 4000 y la comprobación de salud
+\path{/api/health}. Asegúrese de ejecutar previamente los scripts SQL en el
+proyecto Supabase asociado.
+
+\subsection{Docker}
+
+Desde la raíz del repositorio, construya y ejecute el contenedor. Antes de
+iniciarlo, configure \path{backend/.env} con las credenciales Supabase válidas:
+
+\begin{lstlisting}[language=bash]
+docker build -t iso-guia-29110 .
+docker run --rm -p 4000:4000 --env-file backend/.env iso-guia-29110
+\end{lstlisting}
+
+Abra \url{http://localhost:4000}. Para detener el contenedor, pulse
+\texttt{Ctrl+C}. No comparta ni registre el archivo de entorno en imágenes
+públicas. En un servicio como Railway, utilice el Dockerfile del repositorio y
+configure las mismas variables como secretos del servicio.
+
+\section{Solución de problemas}
+
+\begin{longtable}{p{4.2cm}p{9.5cm}}
+\toprule
+\textbf{Síntoma} & \textbf{Acción recomendada} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Síntoma} & \textbf{Acción recomendada} \\
+\midrule
+\endhead
+El instalador indica que no encuentra Node.js. &
+Instale Node.js LTS 20 o superior, cierre y vuelva a abrir la terminal y
+compruebe con \texttt{node -v} y \texttt{npm -v}. \\
+Falla la instalación de paquetes. &
+Compruebe la conexión a Internet, la disponibilidad de npm y vuelva a ejecutar
+\texttt{npm --prefix backend install} desde la raíz del proyecto. \\
+La compilación TypeScript falla. &
+Revise el primer error de la salida; confirme que las dependencias se instalaron
+y ejecute nuevamente \texttt{npm --prefix backend run build}. \\
+El puerto 4000 ya está ocupado. &
+Cierre el proceso que lo utiliza o cambie \texttt{PORT} en
+\path{backend/.env}; después acceda al puerto configurado. \\
+La API indica que faltan variables Supabase o no puede conectarse. &
+Confirme \texttt{DATA\_SOURCE=supabase}, revise URL y claves en
+\path{backend/.env} y verifique que el proyecto Supabase esté disponible. No
+incluya las claves en reportes públicos. \\
+El seed devuelve error de permisos \texttt{42501}. &
+Ejecute \path{supabase/sql/09_activar_permisos_y_demo_docente.sql} en el SQL
+Editor, revise que los scripts 01--06 se hayan ejecutado y vuelva a correr
+\texttt{npm --prefix backend run seed:demo}. \\
+La página no carga, pero la API responde. &
+Confirme que abrió la URL raíz \url{http://localhost:4000} y que está ejecutando
+el backend desde la distribución completa del repositorio, que incluye
+\path{frontend/}. \\
+\bottomrule
+\end{longtable}
+
+\section{Lista final de verificación}
+
+\begin{itemize}[label=$\square$]
+  \item Node.js 20 o superior y npm están disponibles.
+  \item Se ejecutó el instalador o se instalaron las dependencias y compiló el
+        backend sin errores.
+  \item La modalidad seleccionada (\texttt{local} o \texttt{supabase}) coincide
+        con la configuración de \path{backend/.env}.
+  \item En Supabase se ejecutaron los scripts necesarios y se cargaron los
+        conteos esperados del catálogo.
+  \item La página \url{http://localhost:4000} abre y
+        \url{http://localhost:4000/api/health} responde HTTP 200.
+  \item Se ejecutaron las pruebas automatizadas cuando corresponde.
+  \item Las claves privadas y las contraseñas demo no se exponen en el
+        repositorio ni en un entorno público.
+\end{itemize}
+
+\section{Referencias del proyecto}
+
+\begin{itemize}
+  \item README del repositorio: instalación rápida, configuración de Supabase,
+        despliegue y cuentas de demostración.
+  \item \path{backend/.env.example}: variables de entorno.
+  \item \path{backend/package.json}: comandos de desarrollo, compilación,
+        pruebas y aprovisionamiento demo.
+  \item \path{supabase/README.md} y \path{supabase/sql/}: estructura, orden y
+        validación de scripts de base de datos.
+  \item \path{Dockerfile} y \path{render.yaml}: configuración de despliegue.
+\end{itemize}
+
+\end{document}
