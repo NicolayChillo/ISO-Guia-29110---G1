@@ -93,10 +93,14 @@ npm --prefix backend run dev         # Inicia Frontend + API REST en http://loca
 
 ---
 
-## Despliegue en la Nube (Render / Railway / Docker)
+## Despliegue en la Nube (Vercel / Render / Railway / Docker)
 
-El backend sirve estáticamente la carpeta `frontend/` bajo el mismo dominio, por lo que **un solo servicio web** publica todo el sistema sin problemas de CORS:
+El sistema unifica la interfaz estática (`frontend/`) y la API REST (`/api`) bajo el mismo dominio, evitando problemas de CORS:
 
+* **Vercel (Frontend estático + Serverless API):** Configurado mediante [`vercel.json`](vercel.json) y [`api/index.js`](api/index.js):
+  1. Importa el repositorio en Vercel dejando el **Root Directory** en `./` y **Framework Preset** en `Other`.
+  2. Configura en **Environment Variables**: `DATA_SOURCE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=evidencias` y `CORS_ORIGIN=*`.
+  3. Despliega y valida `https://<tu-dominio>.vercel.app/api/health`. *(Nota: las funciones serverless de Vercel admiten un máximo de 4.5 MB por petición, por lo que en archivos adjuntos Base64 el límite efectivo es ~3.2 MB).*
 * **Render (Blueprint automático):** Conecta el repositorio en Render → *New Blueprint Instance* (`render.yaml`) y define en el panel las 3 variables secretas (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
 * **Docker / Railway:** Usa el `Dockerfile` de la raíz:
   ```bash
