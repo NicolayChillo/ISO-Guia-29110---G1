@@ -28,13 +28,13 @@ function destroyCharts() {
 function getChartPalette() {
   const dark = state.theme === 'dark';
   return {
-    ink: dark ? '#ededed' : '#0a0a0a',
-    muted: dark ? '#9a9a9a' : '#65655f',
-    grid: dark ? '#262626' : '#cecec6',
-    ok: dark ? '#46c873' : '#1d9b49',
-    warn: dark ? '#e4ac60' : '#b87614',
-    err: dark ? '#ff6242' : '#d9381e',
-    na: dark ? '#666666' : '#99998f',
+    ink: dark ? '#f4f4ef' : '#0a0a0a',
+    muted: dark ? '#a4a49c' : '#65655f',
+    grid: dark ? '#27272c' : '#cecec6',
+    ok: dark ? '#34d399' : '#1d9b49',
+    warn: dark ? '#fbbf24' : '#b87614',
+    err: dark ? '#fb7185' : '#d9381e',
+    na: dark ? '#71717a' : '#99998f',
   };
 }
 
