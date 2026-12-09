@@ -83,6 +83,7 @@ export interface ItemNormaCatalogo {
   enunciado: string;
   productoEsperado: string | null;
   rolResponsable: string;
+  rolesVse: RolVse[];
   apartadoCodigo: string;
   apartadoNombre: string;
   proceso: string;
