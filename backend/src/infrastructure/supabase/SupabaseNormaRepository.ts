@@ -3,6 +3,7 @@ import {
   FiltroNormas,
   ItemNormaCatalogo,
   NormaCatalogo,
+  RolVse,
   TipoAccesoNorma,
   TipoDocumentoNorma,
 } from '../../domain/models/types';
@@ -38,6 +39,7 @@ interface FilaApartadoConItemsDb {
     enunciado: string;
     producto_esperado: string | null;
     rol_responsable: string;
+    roles_vse: RolVse[] | null;
     orden: number;
   }> | null;
 }
@@ -109,7 +111,7 @@ export class SupabaseNormaRepository implements INormaRepository {
     const { data, error } = await db
       .from('apartado')
       .select(
-        'id, codigo, proceso, nombre, orden, item ( id, codigo, enunciado, producto_esperado, rol_responsable, orden )',
+        'id, codigo, proceso, nombre, orden, item ( id, codigo, enunciado, producto_esperado, rol_responsable, roles_vse, orden )',
       )
       .eq('norma_id', normaId)
       .order('orden', { ascending: true })
@@ -135,6 +137,7 @@ export class SupabaseNormaRepository implements INormaRepository {
           enunciado: item.enunciado,
           productoEsperado: item.producto_esperado,
           rolResponsable: item.rol_responsable,
+          rolesVse: item.roles_vse ?? [],
           apartadoCodigo: apartado.codigo,
           apartadoNombre: apartado.nombre,
           proceso,

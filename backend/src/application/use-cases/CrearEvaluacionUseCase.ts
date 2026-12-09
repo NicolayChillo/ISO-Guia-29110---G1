@@ -7,6 +7,7 @@ import {
   EstadoCicloEvaluacion,
   EstadoTrabajo,
   EvaluacionConDetalles,
+  ItemNormaCatalogo,
   RespuestaRegistroEntrada,
   ResultadoCumplimiento,
   RolVse,
@@ -17,6 +18,11 @@ import {
   IEvaluacionRepository,
   INormaRepository,
 } from '../../domain/ports/repositories';
+import {
+  esAdministradorPlataforma,
+  usuarioPerteneceOrganizacion,
+  usuarioTieneRolVseEnOrganizacion,
+} from '../../domain/services/AccesoOrganizacion';
 import { CalculadoraCumplimiento } from '../../domain/services/CalculadoraCumplimiento';
 import { IdentificadorUuid } from '../../domain/value-objects/IdentificadorUuid';
 
@@ -73,6 +79,8 @@ export class CrearEvaluacionUseCase {
       throw new NotFoundError(`No existe la organización con id "${organizacionId}".`);
     }
 
+    this.asegurarAccesoOrganizacion(input.usuarioActual, organizacionId);
+
     const norma = await this.normaRepository.obtenerNormaPorId(normaId);
     if (!norma) {
       throw new NotFoundError(`No existe la norma con id "${normaId}".`);
@@ -80,10 +88,18 @@ export class CrearEvaluacionUseCase {
 
     const itemsNorma = await this.normaRepository.listarItemsPorNorma(normaId);
     const idsItemsValidos = new Set(itemsNorma.map((item) => item.id));
+    const itemsPorId = new Map(itemsNorma.map((item) => [item.id, item]));
 
     const respuestasNormalizadas = this.normalizarRespuestas(
       input.body.respuestas,
       idsItemsValidos,
+    );
+
+    this.validarRolesAportantes(
+      respuestasNormalizadas,
+      itemsPorId,
+      organizacionId,
+      input.usuarioActual,
     );
 
     const totalItemsCalculo =
@@ -122,6 +138,56 @@ export class CrearEvaluacionUseCase {
       throw new ForbiddenError(
         'Solo los usuarios con rol administrador o evaluador pueden registrar evaluaciones.',
       );
+    }
+  }
+
+  private asegurarAccesoOrganizacion(
+    usuario: UsuarioPerfil,
+    organizacionId: string,
+  ): void {
+    if (esAdministradorPlataforma(usuario)) {
+      return;
+    }
+
+    if (!usuarioPerteneceOrganizacion(usuario, organizacionId)) {
+      throw new ForbiddenError(
+        'No tiene acceso a la organización solicitada para registrar la evaluación.',
+      );
+    }
+  }
+
+  private validarRolesAportantes(
+    respuestas: RespuestaRegistroEntrada[],
+    itemsPorId: ReadonlyMap<string, ItemNormaCatalogo>,
+    organizacionId: string,
+    usuario: UsuarioPerfil,
+  ): void {
+    const esAdministrador = esAdministradorPlataforma(usuario);
+
+    for (const respuesta of respuestas) {
+      if (!respuesta.rolAportante) {
+        continue;
+      }
+
+      const item = itemsPorId.get(respuesta.itemId);
+      if (item && !item.rolesVse.includes(respuesta.rolAportante)) {
+        throw new ForbiddenError(
+          `El ítem "${item.codigo}" no permite el rol VSE "${respuesta.rolAportante}".`,
+        );
+      }
+
+      if (
+        !esAdministrador &&
+        !usuarioTieneRolVseEnOrganizacion(
+          usuario,
+          organizacionId,
+          respuesta.rolAportante,
+        )
+      ) {
+        throw new ForbiddenError(
+          `El usuario no tiene asignado el rol VSE "${respuesta.rolAportante}" en la organización indicada.`,
+        );
+      }
     }
   }
 
