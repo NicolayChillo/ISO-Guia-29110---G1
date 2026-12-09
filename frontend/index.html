@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISO-Guía 29110 — Biblioteca Digital, Verificación y Tablero VSE</title>
+  <meta
+    name="description"
+    content="Biblioteca digital, listas de verificación por rol ISO/IEC 29110 y tablero de estado de cumplimiento para entidades muy pequeñas (VSE)."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-stage">Saltar al contenido principal</a>
+
+  <div class="shell">
+    <!-- TOP BAR (64px) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-brand">
+        <a href="#biblioteca" class="brand-link" data-nav="biblioteca" aria-label="Inicio ISO-Guía 29110">
+          <span class="brand-title">ISO-GUÍA 29110</span>
+          <span class="brand-sub">ESPE · SQA · VSE</span>
+        </a>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-btn is-active" data-nav="biblioteca" aria-current="page">
+          <span class="nav-idx">01</span> BIBLIOTECA
+        </button>
+        <button type="button" class="nav-btn" data-nav="mapa">
+          <span class="nav-idx">02</span> MAPA FAMILIA
+        </button>
+        <button type="button" class="nav-btn" data-nav="evaluar">
+          <span class="nav-idx">03</span> CHECKLIST M4
+        </button>
+        <button type="button" class="nav-btn" data-nav="tablero">
+          <span class="nav-idx">04</span> TABLERO M5
+        </button>
+      </nav>
+
+      <div class="topbar-controls">
+        <button
+          type="button"
+          id="btn-motion-toggle"
+          class="icon-btn"
+          title="Alternar movimiento reducido"
+          aria-label="Alternar movimiento reducido"
+          aria-pressed="false"
+        >
+          MOTION
+        </button>
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          class="icon-btn"
+          title="Cambiar tema claro/oscuro"
+          aria-label="Cambiar entre tema claro y oscuro"
+          aria-pressed="false"
+        >
+          <span id="theme-label">DARK</span>
+        </button>
+        <button type="button" id="btn-auth-open" class="auth-trigger">
+          <span class="auth-dot" id="auth-status-dot" aria-hidden="true"></span>
+          <span id="auth-trigger-label">INICIAR SESIÓN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main id="main-stage" class="main-stage" tabindex="-1" aria-live="polite">
+      <div class="loading-frame">
+        <p class="mono-kicker">CARGANDO CATÁLOGO ISO/IEC 29110...</p>
+      </div>
+    </main>
+
+    <!-- STATUS FOOTER (44px) -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="status-left">
+        <span class="live-square" id="api-live-square" aria-hidden="true"></span>
+        <span class="mono-meta" id="api-status-text">CONECTANDO API...</span>
+        <span class="mono-sep" aria-hidden="true">·</span>
+        <span class="mono-meta" id="catalog-count-text">14 PARTES · 105 ÍTEMS</span>
+      </div>
+      <div class="status-right">
+        <span class="mono-meta" id="session-footer-text">ACCESO PÚBLICO (SOLO BIBLIOTECA)</span>
+        <span class="mono-sep" aria-hidden="true">·</span>
+        <span class="mono-meta">ESPE · NRC 36844/5 · GRUPO 1</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- LOGIN / SESSION SLIDE-OVER DRAWER (KAN-9) -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside
+    id="auth-drawer"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-drawer-title"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <p class="mono-kicker">AUTENTICACIÓN Y ROLES · RNF-03</p>
+        <h2 id="auth-drawer-title" class="drawer-title">ACCESO AL SISTEMA</h2>
+      </div>
+      <button type="button" id="btn-auth-close" class="icon-btn" aria-label="Cerrar panel de sesión">
+        ESC ×
+      </button>
+    </div>
+
+    <div class="drawer-body" id="auth-drawer-body">
+      <!-- Renderizado dinámico: formulario login o perfil autenticado -->
+    </div>
+  </aside>
+
+  <!-- MODAL: REGISTRAR ORGANIZACIÓN (RF-05) -->
+  <div id="org-modal-backdrop" class="modal-backdrop" hidden></div>
+  <section
+    id="org-modal"
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="org-modal-title"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <p class="mono-kicker">RF-05 · ENTIDAD MUY PEQUEÑA (VSE)</p>
+        <h2 id="org-modal-title" class="drawer-title">REGISTRAR ORGANIZACIÓN</h2>
+      </div>
+      <button type="button" id="btn-org-close" class="icon-btn" aria-label="Cerrar modal">
+        ESC ×
+      </button>
+    </div>
+    <form id="org-create-form" class="modal-form">
+      <div class="field">
+        <label class="mono-label" for="org-nombre">NOMBRE DE LA ORGANIZACIÓN O PROYECTO *</label>
+        <input id="org-nombre" name="nombre" type="text" required minlength="2" placeholder="Ej. Finca JIRAH — Módulo Cosecha" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="mono-label" for="org-personas">TAMAÑO DEL EQUIPO (PERSONAS) *</label>
+          <input id="org-personas" name="numero_personas" type="number" required min="1" max="500" value="4" />
+        </div>
+        <div class="field">
+          <label class="mono-label" for="org-perfil">PERFIL OBJETIVO *</label>
+          <select id="org-perfil" name="perfil_objetivo" required>
+            <option value="Perfil de Entrada (ISO/IEC 29110-5-1-1)">Perfil de Entrada (5-1-1)</option>
+            <option value="Perfil Básico (ISO/IEC 29110-5-1-2)" selected>Perfil Básico (5-1-2)</option>
+            <option value="Perfil Intermedio (ISO/IEC 29110-5-1-3)">Perfil Intermedio (5-1-3)</option>
+            <option value="Perfil Avanzado (ISO/IEC 29110-5-1-4)">Perfil Avanzado (5-1-4)</option>
+            <option value="Desarrollo Ágil (ISO/IEC 29110-5-4)">Desarrollo Ágil (5-4)</option>
+            <option value="Prestación de Servicios (ISO/IEC 29110-5-3)">Prestación de Servicios (5-3)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="mono-label" for="org-descripcion">DESCRIPCIÓN / CONTEXTO VSE</label>
+        <textarea id="org-descripcion" name="descripcion" rows="3" placeholder="Alcance del proyecto, dominio y contexto de evaluación..."></textarea>
+      </div>
+      <div class="form-error" id="org-form-error" role="alert" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-org-cancel">CANCELAR</button>
+        <button type="submit" class="btn-primary">GUARDAR ORGANIZACIÓN →</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- TOAST REGION -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

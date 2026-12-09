@@ -6,6 +6,7 @@ dotenv.config();
 export interface AppEnvConfig {
   port: number;
   corsOrigin: string;
+  dataSource: 'supabase' | 'local';
   supabaseUrl: string;
   supabaseAnonKey: string;
   supabaseServiceRoleKey: string;
@@ -13,9 +14,11 @@ export interface AppEnvConfig {
 }
 
 export function loadEnvConfig(): AppEnvConfig {
+  const rawSource = (process.env.DATA_SOURCE ?? 'supabase').trim().toLowerCase();
   return {
     port: Number(process.env.PORT ?? 4000),
     corsOrigin: process.env.CORS_ORIGIN ?? '*',
+    dataSource: rawSource === 'local' ? 'local' : 'supabase',
     supabaseUrl: process.env.SUPABASE_URL ?? '',
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? '',
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',

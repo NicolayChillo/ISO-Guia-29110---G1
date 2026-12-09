@@ -55,6 +55,13 @@ export interface SesionAutenticada {
   usuario: UsuarioPerfil;
 }
 
+export interface FamiliaCatalogo {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+}
+
 export interface NormaCatalogo {
   id: string;
   familiaId: string;
@@ -66,8 +73,14 @@ export interface NormaCatalogo {
   proposito: string | null;
   audiencia: string;
   introduccion: string;
+  contenidoPrincipal?: string | null;
+  perfilesRelacionados?: string | null;
+  normasVinculadas?: string | null;
+  fuentesConsultadas?: string | null;
   enlaceOficial: string;
+  enlaceEnmienda?: string | null;
   tipoAcceso: TipoAccesoNorma;
+  accesoDetalle?: string | null;
   orden: number;
 }
 
@@ -94,6 +107,28 @@ export interface OrganizacionResumen {
   nombre: string;
   numeroPersonas: number;
   perfilObjetivo: string;
+  descripcion?: string | null;
+}
+
+export interface EvidenciaDetalle {
+  id: string;
+  respuestaId: string;
+  tipo: 'archivo' | 'enlace';
+  ruta: string;
+  descripcion: string | null;
+  version: string;
+  nombreArchivo: string | null;
+  rolAutor: RolVse | null;
+  createdAt: string;
+}
+
+export interface EvidenciaRegistroEntrada {
+  tipo: 'archivo' | 'enlace';
+  ruta: string;
+  descripcion?: string;
+  version?: string;
+  nombreArchivo?: string;
+  rolAutor?: RolVse;
 }
 
 export interface RespuestaRegistroEntrada {
@@ -104,6 +139,7 @@ export interface RespuestaRegistroEntrada {
   accionMejora?: string;
   responsable?: string;
   rolAportante?: RolVse;
+  evidencias?: EvidenciaRegistroEntrada[];
 }
 
 export interface RespuestaDetalle {
@@ -117,6 +153,7 @@ export interface RespuestaDetalle {
   rolAportante: RolVse | null;
   validadoPorCliente: boolean;
   fecha: string;
+  evidencias?: EvidenciaDetalle[];
 }
 
 export interface EvaluacionConDetalles {

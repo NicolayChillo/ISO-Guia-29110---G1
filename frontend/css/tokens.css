@@ -1,0 +1,143 @@
+/* ============================================================================
+   ISO-GUÍA 29110 — DESIGN SYSTEM TOKENS
+   Inspirado en arquitectura editorial Swiss-Grid / Technical Archival
+   ============================================================================ */
+
+:root {
+  /* Light Theme — Warm Archival Paper */
+  --theme-page: #f5f5f0;
+  --theme-raised: #eeeee7;
+  --theme-cell: #e8e8e2;
+  --theme-header: rgba(245, 245, 240, 0.96);
+  --theme-ink: #0a0a0a;
+  --theme-body: #454540;
+  --theme-muted: #65655f;
+  --theme-line: #0a0a0a;
+  --theme-soft: #cecec6;
+  --theme-grid: rgba(10, 10, 10, 0.055);
+  --theme-invert-bg: #0a0a0a;
+  --theme-invert-fg: #f5f5f0;
+  --theme-scrollbar: #99998f;
+
+  /* Semantic Status Accents (used with restraint) */
+  --status-ok: #1d9b49;
+  --status-ok-bg: rgba(29, 155, 73, 0.1);
+  --status-warn: #b87614;
+  --status-warn-bg: rgba(228, 172, 96, 0.16);
+  --status-err: #d9381e;
+  --status-err-bg: rgba(255, 76, 36, 0.11);
+  --status-na: #65655f;
+  --status-na-bg: rgba(101, 101, 95, 0.12);
+  --accent-signal: #ff4c24;
+
+  /* Typography */
+  --font-sans: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Geometry & Layout Rhythm */
+  --radius: 0px;
+  --gutter: clamp(14px, 2.2vw, 32px);
+  --header-h: 64px;
+  --footer-h: 44px;
+  --max-w: 1520px;
+
+  /* Motion (Emil Kowalski crisp timing) */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --t-fast: 140ms;
+  --t-base: 220ms;
+}
+
+:root[data-theme="dark"] {
+  /* Dark Theme — Pure Black Technical Console */
+  --theme-page: #000000;
+  --theme-raised: #0a0a0a;
+  --theme-cell: #171717;
+  --theme-header: rgba(0, 0, 0, 0.96);
+  --theme-ink: #ededed;
+  --theme-body: #b8b8b8;
+  --theme-muted: #9a9a9a;
+  --theme-line: #333333;
+  --theme-soft: #262626;
+  --theme-grid: rgba(255, 255, 255, 0.045);
+  --theme-invert-bg: #ededed;
+  --theme-invert-fg: #000000;
+  --theme-scrollbar: #555555;
+
+  --status-ok: #46c873;
+  --status-ok-bg: rgba(70, 200, 115, 0.14);
+  --status-warn: #e4ac60;
+  --status-warn-bg: rgba(228, 172, 96, 0.16);
+  --status-err: #ff6242;
+  --status-err-bg: rgba(255, 98, 66, 0.16);
+  --status-na: #9a9a9a;
+  --status-na-bg: rgba(154, 154, 154, 0.14);
+}
+
+/* Reduced Motion Accessibility */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: var(--radius);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--theme-page);
+  color: var(--theme-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* High-contrast keyboard focus (RNF-07) */
+:focus-visible {
+  outline: 2px solid var(--theme-ink);
+  outline-offset: 2px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-scrollbar);
+}
