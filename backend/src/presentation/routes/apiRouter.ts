@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { CalcularCumplimientoUseCase } from '../../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../../application/use-cases/CrearEvaluacionUseCase';
 import { ListarNormasUseCase } from '../../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../../application/use-cases/LoginUseCase';
@@ -8,6 +9,7 @@ import { IAuthGateway } from '../../domain/ports/repositories';
 import {
   AuthenticatedRequest,
   createRequireAuth,
+  requireOrganizacionAccess,
   requireRoles,
 } from '../middlewares/authMiddleware';
 
@@ -17,6 +19,7 @@ export interface RouterDependencies {
   listarNormasUseCase: ListarNormasUseCase;
   crearEvaluacionUseCase: CrearEvaluacionUseCase;
   obtenerTableroUseCase: ObtenerTableroUseCase;
+  calcularCumplimientoUseCase: CalcularCumplimientoUseCase;
 }
 
 export function createApiRouter(deps: RouterDependencies): Router {
@@ -73,6 +76,7 @@ export function createApiRouter(deps: RouterDependencies): Router {
     '/evaluaciones',
     requireAuth,
     requireRoles('administrador', 'evaluador'),
+    requireOrganizacionAccess('organizacion_id'),
     async (
       req: AuthenticatedRequest,
       res: Response,
@@ -105,8 +109,42 @@ export function createApiRouter(deps: RouterDependencies): Router {
       next: NextFunction,
     ): Promise<void> => {
       try {
-        const tablero = await deps.obtenerTableroUseCase.execute(req.params.id);
+        if (!req.usuario) {
+          throw new UnauthorizedError();
+        }
+
+        const tablero = await deps.obtenerTableroUseCase.execute(
+          req.params.id,
+          req.usuario,
+        );
         res.status(200).json(tablero);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // 5. GET /evaluaciones/:id/cumplimiento - Métricas oficiales de una evaluación (M5)
+  router.get(
+    '/evaluaciones/:id/cumplimiento',
+    requireAuth,
+    requireRoles('administrador', 'evaluador', 'consultor'),
+    async (
+      req: AuthenticatedRequest,
+      res: Response,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        if (!req.usuario) {
+          throw new UnauthorizedError();
+        }
+
+        const resultado = await deps.calcularCumplimientoUseCase.execute({
+          evaluacionId: req.params.id,
+          usuarioActual: req.usuario,
+        });
+
+        res.status(200).json(resultado);
       } catch (error) {
         next(error);
       }
