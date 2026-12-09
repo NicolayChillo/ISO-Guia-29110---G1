@@ -327,6 +327,28 @@ export class LocalSeedStore
     this.cuentas = [
       {
         perfil: {
+          id: deterministicUuid('user:docente'),
+          nombre: 'Ing. Diego Gamboa Mgtr. (Docente · Evaluador VSE)',
+          correo: 'docente@espe.edu.ec',
+          rol: 'evaluador',
+          rolVsePredeterminado: 'GP',
+          organizaciones: [
+            {
+              organizacionId: orgFincaId,
+              rolesVse: ['GP', 'LT', 'AN', 'DIS', 'PR', 'ET', 'CL'],
+            },
+            {
+              organizacionId: orgTurnoId,
+              rolesVse: ['GP', 'LT', 'AN', 'DIS', 'PR', 'ET', 'CL'],
+            },
+          ],
+        },
+        passwordHash: hashPassword('Espe2026!'),
+        activo: true,
+        createdAt: '2026-11-28T11:55:00.000Z',
+      },
+      {
+        perfil: {
           id: deterministicUuid('user:admin'),
           nombre: 'Nicolay Chillo (Admin · GP/AN)',
           correo: 'admin@espe.edu.ec',
