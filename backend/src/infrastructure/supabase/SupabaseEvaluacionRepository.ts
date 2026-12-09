@@ -45,6 +45,7 @@ interface FilaEvaluacionDb {
     accion_mejora: string | null;
     responsable: string | null;
     rol_aportante: RolVse | null;
+    validado_por_cliente: boolean;
     fecha: string;
   }> | null;
 }
@@ -69,6 +70,7 @@ const SELECT_EVALUACION_COMPLETA = `
     accion_mejora,
     responsable,
     rol_aportante,
+    validado_por_cliente,
     fecha
   )
 `;
@@ -225,6 +227,7 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
         accionMejora: r.accion_mejora,
         responsable: r.responsable,
         rolAportante: r.rol_aportante,
+        validadoPorCliente: r.validado_por_cliente,
         fecha: r.fecha,
       })),
     };
