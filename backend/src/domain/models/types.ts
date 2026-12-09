@@ -115,6 +115,7 @@ export interface RespuestaDetalle {
   accionMejora: string | null;
   responsable: string | null;
   rolAportante: RolVse | null;
+  validadoPorCliente: boolean;
   fecha: string;
 }
 
