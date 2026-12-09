@@ -1,4 +1,7 @@
 import {
+  ActualizarUsuarioAdminInput,
+  ApartadoCatalogo,
+  CrearUsuarioAdminInput,
   EstadoAplicacion,
   EstadoCicloEvaluacion,
   EvaluacionConDetalles,
@@ -6,14 +9,58 @@ import {
   EvidenciaRegistroEntrada,
   FamiliaCatalogo,
   FiltroNormas,
+  GuardarApartadoInput,
+  GuardarFamiliaInput,
+  GuardarItemInput,
+  GuardarNormaInput,
   ItemNormaCatalogo,
   NormaCatalogo,
   OrganizacionResumen,
   RespuestaRegistroEntrada,
   RolVse,
   SesionAutenticada,
+  UsuarioAdminDetalle,
   UsuarioPerfil,
 } from '../models/types';
+
+export interface IAdminRepository {
+  crearFamilia(datos: GuardarFamiliaInput): Promise<FamiliaCatalogo>;
+  actualizarFamilia(
+    id: string,
+    datos: Partial<GuardarFamiliaInput>,
+  ): Promise<FamiliaCatalogo>;
+  eliminarFamilia(id: string): Promise<void>;
+
+  crearNorma(datos: GuardarNormaInput): Promise<NormaCatalogo>;
+  actualizarNorma(
+    id: string,
+    datos: Partial<GuardarNormaInput>,
+  ): Promise<NormaCatalogo>;
+  eliminarNorma(id: string): Promise<void>;
+
+  listarApartadosPorNorma(normaId: string): Promise<ApartadoCatalogo[]>;
+  crearApartado(datos: GuardarApartadoInput): Promise<ApartadoCatalogo>;
+  actualizarApartado(
+    id: string,
+    datos: Partial<GuardarApartadoInput>,
+  ): Promise<ApartadoCatalogo>;
+  eliminarApartado(id: string): Promise<void>;
+
+  crearItem(datos: GuardarItemInput): Promise<ItemNormaCatalogo>;
+  actualizarItem(
+    id: string,
+    datos: Partial<GuardarItemInput>,
+  ): Promise<ItemNormaCatalogo>;
+  eliminarItem(id: string): Promise<void>;
+
+  listarUsuarios(): Promise<UsuarioAdminDetalle[]>;
+  crearUsuario(datos: CrearUsuarioAdminInput): Promise<UsuarioAdminDetalle>;
+  actualizarUsuario(
+    id: string,
+    datos: ActualizarUsuarioAdminInput,
+  ): Promise<UsuarioAdminDetalle>;
+  eliminarUsuario(id: string): Promise<void>;
+}
 
 export interface IAuthGateway {
   loginConPassword(correo: string, password: string): Promise<SesionAutenticada>;
