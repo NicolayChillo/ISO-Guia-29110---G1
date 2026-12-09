@@ -169,6 +169,7 @@ export class SupabaseNormaRepository implements INormaRepository {
       for (const item of itemsOrdenados) {
         resultado.push({
           id: item.id,
+          apartadoId: apartado.id,
           codigo: item.codigo,
           enunciado: item.enunciado,
           productoEsperado: item.producto_esperado,
@@ -177,6 +178,7 @@ export class SupabaseNormaRepository implements INormaRepository {
           apartadoCodigo: apartado.codigo,
           apartadoNombre: apartado.nombre,
           proceso,
+          orden: item.orden,
         });
       }
     }

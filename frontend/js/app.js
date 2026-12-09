@@ -17,6 +17,7 @@ import { renderEvaluacion } from './views/evaluacion.js';
 import { renderFicha } from './views/ficha.js';
 import { renderMapa } from './views/mapa.js';
 import { renderTablero } from './views/tablero.js';
+import { renderAdmin } from './views/admin.js';
 
 const mainStage = document.getElementById('main-stage');
 const authDrawer = document.getElementById('auth-drawer');
@@ -67,6 +68,20 @@ const handlers = {
     orgModalBackdrop.hidden = false;
     document.getElementById('org-nombre')?.focus();
   },
+
+  async refreshCatalogo() {
+    const [famRes, normRes] = await Promise.all([
+      api.getFamilias(),
+      api.getNormas(),
+    ]);
+    state.familias = famRes.familias || [];
+    state.normas = normRes.normas || [];
+    const countText = document.getElementById('catalog-count-text');
+    if (countText) {
+      const famWord = state.familias.length === 1 ? 'FAMILIA' : 'FAMILIAS';
+      countText.textContent = `${state.familias.length} ${famWord} · ${state.normas.length} PARTES VERIFICADAS`;
+    }
+  },
 };
 
 function closeAuthDrawer() {
@@ -94,6 +109,11 @@ function updateAuthUI() {
   const dot = document.getElementById('auth-status-dot');
   const label = document.getElementById('auth-trigger-label');
   const footerSession = document.getElementById('session-footer-text');
+  const navAdminBtn = document.getElementById('nav-btn-admin');
+
+  if (navAdminBtn) {
+    navAdminBtn.hidden = !(user && user.rol === 'administrador');
+  }
 
   if (user) {
     dot?.classList.add('is-online');
@@ -105,6 +125,10 @@ function updateAuthUI() {
     dot?.classList.remove('is-online');
     if (label) label.textContent = 'INICIAR SESIÓN';
     if (footerSession) footerSession.textContent = 'ACCESO PÚBLICO (SOLO BIBLIOTECA)';
+    if (state.view === 'admin') {
+      state.view = 'biblioteca';
+      updateNavActive();
+    }
   }
 }
 
@@ -274,6 +298,8 @@ function renderCurrentView() {
     renderEvaluacion(mainStage, handlers);
   } else if (state.view === 'tablero') {
     renderTablero(mainStage, handlers);
+  } else if (state.view === 'admin') {
+    renderAdmin(mainStage, handlers);
   } else {
     renderBiblioteca(mainStage, handlers);
   }
