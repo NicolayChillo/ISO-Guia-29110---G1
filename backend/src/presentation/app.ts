@@ -1,8 +1,13 @@
 import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import { CalcularCumplimientoUseCase } from '../application/use-cases/CalcularCumplimientoUseCase';
 import { CrearEvaluacionUseCase } from '../application/use-cases/CrearEvaluacionUseCase';
 import { ExportarReporteUseCase } from '../application/use-cases/ExportarReporteUseCase';
+import { GestionarCatalogoUseCase } from '../application/use-cases/GestionarCatalogoUseCase';
+import { GestionarEvaluacionesUseCase } from '../application/use-cases/GestionarEvaluacionesUseCase';
+import { GestionarOrganizacionesUseCase } from '../application/use-cases/GestionarOrganizacionesUseCase';
 import { ListarNormasUseCase } from '../application/use-cases/ListarNormasUseCase';
 import { LoginUseCase } from '../application/use-cases/LoginUseCase';
 import { ObtenerTableroUseCase } from '../application/use-cases/ObtenerTableroUseCase';
@@ -12,6 +17,7 @@ import {
   INormaRepository,
 } from '../domain/ports/repositories';
 import { CalculadoraCumplimiento } from '../domain/services/CalculadoraCumplimiento';
+import { LocalSeedStore } from '../infrastructure/local/LocalSeedStore';
 import { CsvReportGenerator } from '../infrastructure/reportes/CsvReportGenerator';
 import { ExcelReportGenerator } from '../infrastructure/reportes/ExcelReportGenerator';
 import { loadEnvConfig } from '../infrastructure/supabase/env';
@@ -30,16 +36,34 @@ export interface AppDependencies {
 export function createApp(overrides: Partial<AppDependencies> = {}): Express {
   const envConfig = loadEnvConfig();
 
-  const authGateway = overrides.authGateway ?? new SupabaseAuthGateway(envConfig);
+  const localStore =
+    envConfig.dataSource === 'local' &&
+    (!overrides.authGateway || !overrides.normaRepository || !overrides.evaluacionRepository)
+      ? new LocalSeedStore()
+      : null;
+
+  const authGateway =
+    overrides.authGateway ?? localStore ?? new SupabaseAuthGateway(envConfig);
   const normaRepository =
-    overrides.normaRepository ?? new SupabaseNormaRepository(envConfig);
+    overrides.normaRepository ?? localStore ?? new SupabaseNormaRepository(envConfig);
   const evaluacionRepository =
-    overrides.evaluacionRepository ?? new SupabaseEvaluacionRepository(envConfig);
+    overrides.evaluacionRepository ??
+    localStore ??
+    new SupabaseEvaluacionRepository(envConfig);
 
   const calculadora = new CalculadoraCumplimiento();
 
   const loginUseCase = new LoginUseCase(authGateway);
   const listarNormasUseCase = new ListarNormasUseCase(normaRepository);
+  const gestionarCatalogoUseCase = new GestionarCatalogoUseCase(normaRepository);
+  const gestionarOrganizacionesUseCase = new GestionarOrganizacionesUseCase(
+    evaluacionRepository,
+  );
+  const gestionarEvaluacionesUseCase = new GestionarEvaluacionesUseCase(
+    evaluacionRepository,
+    normaRepository,
+    calculadora,
+  );
   const crearEvaluacionUseCase = new CrearEvaluacionUseCase(
     evaluacionRepository,
     normaRepository,
@@ -68,7 +92,22 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
   const app = express();
   app.use(
     cors({
-      origin: envConfig.corsOrigin,
+      origin: (origin, cb) => {
+        if (!origin || envConfig.corsOrigin === '*') {
+          cb(null, true);
+          return;
+        }
+        const allowed = envConfig.corsOrigin
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean);
+        const esLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+        if (allowed.includes(origin) || esLocal) {
+          cb(null, true);
+          return;
+        }
+        cb(null, false);
+      },
       credentials: true,
     }),
   );
@@ -78,17 +117,26 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     authGateway,
     loginUseCase,
     listarNormasUseCase,
+    gestionarCatalogoUseCase,
+    gestionarOrganizacionesUseCase,
+    gestionarEvaluacionesUseCase,
     crearEvaluacionUseCase,
     obtenerTableroUseCase,
     calcularCumplimientoUseCase,
     exportarReporteUseCase,
+    dataSourceMode: envConfig.dataSource,
   });
 
-  // Montaje en raíz (GET /normas, POST /login, POST /evaluaciones, GET /tablero/:id,
-  // GET /reportes/:evaluacionId/exportar) y bajo /api para integración flexible
-  // con el frontend.
-  app.use('/', router);
+  // Montaje bajo /api y en raíz para compatibilidad total con pruebas y clientes
   app.use('/api', router);
+
+  // Servir frontend estático si existe en ../frontend (permite abrir la app directo en http://localhost:4000)
+  const frontendDir = path.resolve(__dirname, '../../../frontend');
+  if (fs.existsSync(frontendDir)) {
+    app.use(express.static(frontendDir));
+  }
+
+  app.use('/', router);
 
   app.use((req: Request, res: Response) => {
     res.status(404).json({
