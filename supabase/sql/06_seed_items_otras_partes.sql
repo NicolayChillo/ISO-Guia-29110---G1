@@ -7,6 +7,10 @@
 --   de verificación para cada una de las 13 partes de ISO/IEC 29110 distintas
 --   del Perfil Básico 29110-5-1-2 (65 ítems en total).
 --
+--   El cruce con public.norma se hace por código porque las partes 5-3 y 5-4
+--   usan su edición real (2018 y 2025) tomada de seed/normas_29110.json,
+--   mientras el resto conserva 'Edición vigente'.
+--
 --   Ejecutar después de 05_seed_perfil_basico_5_1_2.sql.
 -- =============================================================================
 
@@ -37,8 +41,8 @@ JOIN (VALUES
   ('ISO/IEC 29110-2-1', 'VER', 'Marco y taxonomía', 'Verificación de la selección y aplicación del marco y la taxonomía de perfiles.'),
   ('ISO/IEC 29110-3-1', 'VER', 'Guía de evaluación y certificación', 'Verificación de las prácticas de evaluación y certificación.'),
   ('ISO/IEC 29110-3-2', 'VER', 'Requisitos de conformidad para organismos de certificación', 'Verificación de los requisitos de competencia, imparcialidad y gestión del organismo certificador.'),
-  ('ISO/IEC 29110-3-3', 'VER', 'Requisitos de evaluación para procesos VSE', 'Verificación de la evaluación de los procesos de una VSE.'),
-  ('ISO/IEC 29110-3-4', 'VER', 'Esquema de certificación', 'Verificación de las reglas y el mantenimiento del esquema de certificación.'),
+  ('ISO/IEC 29110-5-3', 'VER', 'Guía de prestación de servicios', 'Verificación de la prestación, operación y soporte de servicios de TI.'),
+  ('ISO/IEC 29110-5-4', 'VER', 'Guía de desarrollo ágil de software', 'Verificación de la aplicación de prácticas ágiles alineadas al Perfil Básico.'),
   ('ISO/IEC 29110-4-1', 'VER', 'Especificaciones de perfil: Grupo de perfiles genéricos', 'Verificación de la selección y aplicación del perfil genérico.'),
   ('ISO/IEC 29110-5-1-1', 'VER', 'Guía de gestión e ingeniería: Perfil de Entrada', 'Verificación de las prácticas del Perfil de Entrada de software.'),
   ('ISO/IEC 29110-5-1-3', 'VER', 'Guía de gestión e ingeniería: Perfil Intermedio', 'Verificación de las prácticas del Perfil Intermedio de software.'),
@@ -47,7 +51,6 @@ JOIN (VALUES
   ('ISO/IEC 29110-5-6-2', 'VER', 'Guía de ingeniería de sistemas: Perfil Básico', 'Verificación de las prácticas del Perfil Básico de ingeniería de sistemas.')
 ) AS v (norma_codigo, apartado_codigo, nombre, descripcion)
   ON v.norma_codigo = n.codigo
-WHERE n.edicion = 'Edición vigente'
 ON CONFLICT (norma_id, codigo) DO UPDATE
 SET proceso = EXCLUDED.proceso,
     nombre = EXCLUDED.nombre,
@@ -113,19 +116,19 @@ JOIN (VALUES
   ('ISO/IEC 29110-3-2', '29110-3-2-04', 'Se mantienen registros de competencia de auditores y de las auditorías realizadas.', 'Expediente de competencia y registros de auditoría', 'LT, ET', ARRAY['LT','ET']::TEXT[], 4),
   ('ISO/IEC 29110-3-2', '29110-3-2-05', 'Se gestionan las quejas y apelaciones relacionadas con el proceso de certificación.', 'Registro de quejas y apelaciones atendidas', 'GP, CL', ARRAY['GP','CL']::TEXT[], 5),
 
-  -- ISO/IEC 29110-3-3 Requisitos de evaluación para procesos VSE
-  ('ISO/IEC 29110-3-3', '29110-3-3-01', 'Se evalúan los procesos de gestión del proyecto del perfil aplicable y sus productos de trabajo.', 'Informe de evaluación de procesos GP', 'GP, LT', ARRAY['GP','LT']::TEXT[], 1),
-  ('ISO/IEC 29110-3-3', '29110-3-3-02', 'Se evalúan los procesos de implementación del perfil aplicable y sus productos de trabajo.', 'Informe de evaluación de procesos IS', 'LT, AN, PR', ARRAY['LT','AN','PR']::TEXT[], 2),
-  ('ISO/IEC 29110-3-3', '29110-3-3-03', 'Se recopilan evidencias objetivas suficientes para sustentar cada hallazgo.', 'Expediente de evidencias objetivas', 'LT, ET', ARRAY['LT','ET']::TEXT[], 3),
-  ('ISO/IEC 29110-3-3', '29110-3-3-04', 'Se determina la conformidad o no conformidad de cada proceso evaluado.', 'Matriz de conformidad por proceso', 'GP, LT', ARRAY['GP','LT']::TEXT[], 4),
-  ('ISO/IEC 29110-3-3', '29110-3-3-05', 'Se comunican los resultados y recomendaciones a la organización evaluada.', 'Informe de resultados y recomendaciones', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 5),
+  -- ISO/IEC 29110-5-3 Guía de prestación de servicios
+  ('ISO/IEC 29110-5-3', '29110-5-3-01', 'Se define el catálogo de servicios de TI y el alcance de cada servicio ofrecido.', 'Catálogo de servicios documentado', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 1),
+  ('ISO/IEC 29110-5-3', '29110-5-3-02', 'Se establecen y revisan acuerdos de nivel de servicio (SLA) con los clientes.', 'Acuerdos de nivel de servicio aprobados', 'GP, CL, LT', ARRAY['GP','CL','LT']::TEXT[], 2),
+  ('ISO/IEC 29110-5-3', '29110-5-3-03', 'Se gestionan incidentes y solicitudes de servicio mediante una mesa de ayuda.', 'Registro de incidentes y solicitudes atendidas', 'LT, ET, CL', ARRAY['LT','ET','CL']::TEXT[], 3),
+  ('ISO/IEC 29110-5-3', '29110-5-3-04', 'Se planifica la continuidad y disponibilidad de los servicios críticos.', 'Plan de continuidad del servicio', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 4),
+  ('ISO/IEC 29110-5-3', '29110-5-3-05', 'Se miden los niveles de servicio y se aplican acciones de mejora.', 'Informe de niveles de servicio y mejora', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 5),
 
-  -- ISO/IEC 29110-3-4 Esquema de certificación
-  ('ISO/IEC 29110-3-4', '29110-3-4-01', 'Se define el alcance del esquema de certificación y los perfiles que cubre.', 'Documento de alcance del esquema', 'GP, LT', ARRAY['GP','LT']::TEXT[], 1),
-  ('ISO/IEC 29110-3-4', '29110-3-4-02', 'Se documentan las reglas, criterios y requisitos de otorgamiento de la certificación.', 'Reglamento del esquema de certificación', 'GP, LT, CL', ARRAY['GP','LT','CL']::TEXT[], 2),
-  ('ISO/IEC 29110-3-4', '29110-3-4-03', 'Se establecen la vigencia, el mantenimiento y las condiciones de suspensión o retiro.', 'Procedimiento de vigencia y mantenimiento', 'GP, LT', ARRAY['GP','LT']::TEXT[], 3),
-  ('ISO/IEC 29110-3-4', '29110-3-4-04', 'Se controlan los certificados emitidos y el uso autorizado de la marca.', 'Registro de certificados y uso de marca', 'GP, CL', ARRAY['GP','CL']::TEXT[], 4),
-  ('ISO/IEC 29110-3-4', '29110-3-4-05', 'Se revisa periódicamente la eficacia y actualización del esquema de certificación.', 'Informe de revisión del esquema', 'GP, LT', ARRAY['GP','LT']::TEXT[], 5),
+  -- ISO/IEC 29110-5-4 Guía de desarrollo ágil de software
+  ('ISO/IEC 29110-5-4', '29110-5-4-01', 'Se gestiona un backlog priorizado y acordado con el cliente.', 'Product backlog priorizado', 'AN, CL, LT', ARRAY['AN','CL','LT']::TEXT[], 1),
+  ('ISO/IEC 29110-5-4', '29110-5-4-02', 'Se planifican y ejecutan iteraciones o sprints con objetivos verificables.', 'Plan de iteración y registro de avances', 'GP, LT, AN', ARRAY['GP','LT','AN']::TEXT[], 2),
+  ('ISO/IEC 29110-5-4', '29110-5-4-03', 'Se realizan revisiones y retrospectivas al cierre de cada iteración.', 'Actas de revisión y retrospectiva', 'GP, LT, ET', ARRAY['GP','LT','ET']::TEXT[], 3),
+  ('ISO/IEC 29110-5-4', '29110-5-4-04', 'Se mantiene la trazabilidad de requisitos y las evidencias exigidas por el Perfil Básico durante el ciclo ágil.', 'Matriz de trazabilidad y evidencias del Perfil Básico', 'AN, LT, CL', ARRAY['AN','LT','CL']::TEXT[], 4),
+  ('ISO/IEC 29110-5-4', '29110-5-4-05', 'Se entrega al cliente un incremento de software validado al final de la iteración.', 'Incremento validado y acta de aceptación', 'PR, CL, ET', ARRAY['PR','CL','ET']::TEXT[], 5),
 
   -- ISO/IEC 29110-4-1 Especificaciones de perfil: Grupo de perfiles genéricos
   ('ISO/IEC 29110-4-1', '29110-4-1-01', 'Se selecciona el grupo de perfiles genéricos que corresponde al tipo de organización y proyecto.', 'Perfil genérico seleccionado', 'GP, LT, AN', ARRAY['GP','LT','AN']::TEXT[], 1),
@@ -178,8 +181,7 @@ JOIN (VALUES
   orden
 )
   ON v.norma_codigo = n.codigo
-WHERE n.edicion = 'Edición vigente'
-  AND a.codigo = 'VER'
+WHERE a.codigo = 'VER'
 ON CONFLICT (apartado_id, codigo) DO UPDATE
 SET enunciado = EXCLUDED.enunciado,
     producto_esperado = EXCLUDED.producto_esperado,
