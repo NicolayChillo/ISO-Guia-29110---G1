@@ -114,24 +114,31 @@ export class EvidenciaStorageService {
           : 'general';
         const objectPath = `${prefijo}/${id}`;
 
+        const bucket = this.envConfig.storageBucket || 'evidencias';
         const { error: uploadError } = await db.storage
-          .from('evidencias')
+          .from(bucket)
           .upload(objectPath, buffer, {
             contentType: mimeType,
             upsert: false,
           });
 
         if (!uploadError) {
-          const { data: pub } = db.storage
-            .from('evidencias')
-            .getPublicUrl(objectPath);
-          if (pub?.publicUrl) {
+          // El bucket 'evidencias' es privado (03_storage_bucket.sql): emitimos URL firmada válida por 30 días
+          const { data: signed, error: signError } = await db.storage
+            .from(bucket)
+            .createSignedUrl(objectPath, 60 * 60 * 24 * 30);
+          const urlFinal =
+            !signError && signed?.signedUrl
+              ? signed.signedUrl
+              : db.storage.from(bucket).getPublicUrl(objectPath).data?.publicUrl;
+
+          if (urlFinal) {
             return {
               id,
               nombreArchivo: nombreOriginal,
               mimeType,
               tamanoBytes: buffer.length,
-              ruta: pub.publicUrl,
+              ruta: urlFinal,
               almacenamiento: 'supabase',
             };
           }

@@ -422,14 +422,45 @@ export class SupabaseEvaluacionRepository implements IEvaluacionRepository {
         rol_aportante: r.rolAportante ?? null,
       }));
 
-      const { error: respError } = await db
+      const { data: respuestasUpsertadas, error: respError } = await db
         .from('respuesta')
-        .upsert(filasRespuestas, { onConflict: 'evaluacion_id,item_id' });
+        .upsert(filasRespuestas, { onConflict: 'evaluacion_id,item_id' })
+        .select('id, item_id')
+        .returns<Array<{ id: string; item_id: string }>>();
 
       if (respError) {
         throw new ExternalServiceError(
           `Error al actualizar las respuestas: ${respError.message}`,
         );
+      }
+
+      const idPorItem = new Map(
+        (respuestasUpsertadas ?? []).map((row) => [row.item_id, row.id]),
+      );
+      const filasEvidencias: Array<Record<string, unknown>> = [];
+      for (const r of datos.respuestas) {
+        if (!r.evidencias?.length) continue;
+        const respuestaId = idPorItem.get(r.itemId);
+        if (!respuestaId) continue;
+        for (const ev of r.evidencias) {
+          filasEvidencias.push({
+            respuesta_id: respuestaId,
+            tipo: ev.tipo,
+            ruta: ev.ruta,
+            descripcion: ev.descripcion ?? null,
+            version: ev.version ?? 'v1.0',
+            nombre_archivo: ev.nombreArchivo ?? null,
+            rol_autor: ev.rolAutor ?? r.rolAportante ?? null,
+          });
+        }
+      }
+      if (filasEvidencias.length > 0) {
+        const { error: evErr } = await db.from('evidencia').insert(filasEvidencias);
+        if (evErr) {
+          throw new ExternalServiceError(
+            `Error al guardar evidencias en Supabase: ${evErr.message}`,
+          );
+        }
       }
     }
 
