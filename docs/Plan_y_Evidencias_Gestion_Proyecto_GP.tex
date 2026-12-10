@@ -1,0 +1,228 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, top=2.2cm, bottom=2.2cm, left=2cm, right=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{spanish}
+\babelfont{rm}{Noto Sans}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\sloppy
+
+% PORTADA DE PROYECTO
+\begin{titlepage}
+    \centering
+    {\Large \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ``ESPE''}}\\[0.3cm]
+    {\large Departamento de Ciencias de la Computación}\\[0.2cm]
+    {\large Carrera de Ingeniería de Software -- Aseguramiento de la Calidad del Software (NRC 36844/1)}\\[2.0cm]
+
+    {\LARGE \textbf{\color{espegreen} DOCUMENTO DE GESTIÓN DE PROYECTOS (GP)}}\\[0.4cm]
+    {\Large \textbf{Proyecto: ISO-Guía 29110}}\\[0.3cm]
+    {\normalsize Sistema Web de Consulta, Autoevaluación y Seguimiento de la Familia de Normas ISO/IEC 29110}\\[1.8cm]
+
+    \begin{flushleft}
+    \textbf{Equipo de Desarrollo (4 Integrantes -- Perfil Básico):}
+    \begin{itemize}[label=-]
+        \item \textbf{Nicolay Chillo} -- Gestor de Proyecto (GP) / Analista (AN)
+        \item \textbf{Justin Villarroel} -- Líder Técnico (LT) / Diseñador (DIS)
+        \item \textbf{Ariel Morillo} -- Programador (PR) / Equipo de Trabajo (ET) (Frontend)
+        \item \textbf{Kenny Gavilanez} -- Programador (PR) / Equipo de Trabajo (ET) (Backend / QA)
+    \end{itemize}
+    \vspace{0.5cm}
+    \textbf{Cliente (CL) / Docente:} Ing. Diego Leonardo Gamboa Safla, Mgtr.\\[0.4cm]
+    \textbf{Fecha de Entrega:} 10 de diciembre de 2026\\[0.4cm]
+    \end{flushleft}
+
+    \vfill
+    {\large Sangolquí, 9 de diciembre de 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Elección del Perfil (ISO/IEC 29110)}
+
+\subsection{Análisis del Contexto}
+El proyecto \textbf{ISO-Guía 29110} es una plataforma web orientada a la consulta de las 14 partes de la familia ISO/IEC 29110, autoevaluación mediante listas de verificación diferenciadas por rol y seguimiento del nivel de cumplimiento. Su arquitectura de tres capas comprende:
+\begin{itemize}[label=-]
+    \item \textbf{Frontend (Presentación):} HTML5, CSS3, JavaScript y TypeScript.
+    \item \textbf{Backend (Lógica de Negocio):} API REST independiente para cálculo de cumplimiento, validación de roles y exportación de reportes.
+    \item \textbf{Base de Datos y Almacenamiento (Datos):} Supabase (PostgreSQL, Auth y Storage).
+\end{itemize}
+
+El equipo está conformado por 4 estudiantes, cumpliendo con la definición de Entidad Muy Pequeña (VSE, hasta 25 personas). Al tratarse de un proyecto académico de desarrollo de software único sin criticidad para la vida humana, corresponde aplicar el \textbf{Perfil Básico} de la norma ISO/IEC 29110.
+
+\subsection{Cálculo del Esfuerzo y Presupuesto Referencial}
+Para el ciclo de desarrollo de 2 semanas efectivas (del 26 de noviembre al 9 de diciembre de 2026):
+\begin{itemize}[label=-]
+    \item \textbf{Esfuerzo planificado:} $4 \text{ personas} \times 2 \text{ semanas} = 8 \text{ personas-semana}$ ($320 \text{ horas}$ referenciales).
+    \item \textbf{Costo unitario referencial:} US\$ 250 por persona-semana.
+    \item \textbf{Presupuesto referencial total:} US\$ 2\,000 (100\% cubierto en modalidad académica con infraestructura gratuita en Supabase, GitHub y Jira).
+\end{itemize}
+
+\section{Revisión del Enunciado del Trabajo (GP.1.1)}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.2cm}|Y|}
+\hline
+\textbf{Aspecto Revisado} & \textbf{Resultado de la Revisión (Enunciado [revisado])} \\ \hline
+\textbf{Alcance} & Implementación de 7 módulos: M1 (Biblioteca/Guía), M2 (Fichas de las 14 normas), M3 (Acceso oficial), M4 (Checklists por rol), M5 (Tablero de resultados), M6 (Exportación Excel/CSV) y M7 (Administración). \\ \hline
+\textbf{Entregables} & Repositorio Git ordenado, scripts SQL/JSON en \texttt{supabase/}, Backend API REST, Frontend funcional, Informe Técnico (APA 7), Manuales y Carpeta de evidencias GP (\texttt{docs/}). \\ \hline
+\textbf{Plazos} & Ejecución comprimida del 26 de noviembre al 9 de diciembre de 2026. Entrega final el 10 de diciembre de 2026. \\ \hline
+\textbf{Presupuesto} & US\$ 2\,000 referenciales: Esfuerzo del equipo (80\% = US\$ 1\,600), Infraestructura cloud gratuita / contingencia (20\% = US\$ 400). \\ \hline
+\textbf{Herramientas} & Git / GitHub, Jira (tablero Scrum/Kanban), Supabase, HTML/CSS/JS/TS y API REST. \\ \hline
+\textbf{Riesgos} & Adelanto de la fecha de entrega (R1), desincronización de códigos entre el catálogo de normas y los checklists (R2), e integración entre capas (R3). \\ \hline
+\end{tabularx}
+\caption{Revisión del Enunciado del Trabajo (GP.1.1).}
+\end{table}
+
+\section{Plan de Proyecto y Cronograma (GP.1, GP.1.2, IS.1)}
+
+\subsection{Roles y Responsabilidades}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.4cm}|L{3.6cm}|Y|}
+\hline
+\textbf{Integrante} & \textbf{Rol ISO/IEC 29110} & \textbf{Responsabilidades} \\ \hline
+Nicolay Chillo & Gestor de Proyecto (GP) / Analista (AN) & Gestión en Jira y Git, documentación GP/IS, verificación de las 14 fichas de normas (ISO-03) e Informe Técnico. \\ \hline
+Justin Villarroel & Líder Técnico (LT) / Diseñador (DIS) & Arquitectura de 3 capas, scripts SQL en Supabase, Auth/Storage, API de administración (M7) y despliegue. \\ \hline
+Ariel Morillo & Programador (PR) / Equipo de Trabajo (ET) & Maquetación base, consumo de API en Frontend, módulos M1--M5 y vistas por rol. \\ \hline
+Kenny Gavilanez & Programador (PR) / Equipo de Trabajo (ET) & Backend API REST, checklists iniciales (ISO-04), lógica de cálculo, exportación (M6) y pruebas automatizadas. \\ \hline
+Ing. Diego Gamboa & Cliente (CL) / Docente & Definición de requisitos, validación de avances y aceptación final del proyecto. \\ \hline
+\end{tabularx}
+\caption{Asignación de roles del equipo.}
+\end{table}
+
+\subsection{Cronograma de Tareas en Jira (26 Nov -- 09 Dic 2026)}
+
+La planificación operativa, asignación de responsables y seguimiento de fechas se gestionaron íntegramente en \textbf{Jira}. Como respaldo auditable, el tablero y cronograma completo fueron exportados a formato \textbf{Excel (\texttt{.xlsx})} y alojados en la carpeta \texttt{docs/} del repositorio en GitHub:
+
+\begin{itemize}[label=-]
+    \item \textbf{Enlace al tablero en Jira:} \texttt{Tablero gestionado en Jira (acceso privado del equipo; evidencia exportada en Excel y capturas adjuntas}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|L{1.4cm}|Y|L{2.5cm}|L{2.0cm}|L{2.0cm}|}
+\hline
+\textbf{ID Jira} & \textbf{Tarea} & \textbf{Responsable} & \textbf{Inicio} & \textbf{Fin} \\ \hline
+ISO-01 & Crear repo Git, ramas y cargar tareas en Jira & Nicolay Chillo & 26/11/2026 & 27/11/2026 \\ \hline
+ISO-02 & Script SQL de tablas en Supabase + Auth + Bucket & Justin Villarroel & 27/11/2026 & 29/11/2026 \\ \hline
+ISO-03 & Redactar y verificar las 14 fichas (Tabla 6) en JSON & Nicolay Chillo & 27/11/2026 & 01/12/2026 \\ \hline
+ISO-04 & Checklists iniciales en JSON/SQL (Tabla 7 y 13 partes) & Kenny Gavilanez & 28/11/2026 & 02/12/2026 \\ \hline
+ISO-05 & Esqueleto del Backend separado (API REST + Auth) & Kenny Gavilanez & 30/11/2026 & 03/12/2026 \\ \hline
+ISO-06 & Maquetación base HTML/CSS/JS + Login por roles & Ariel Morillo & 30/11/2026 & 03/12/2026 \\ \hline
+ISO-07 & Módulos M1, M2 y M3 en Frontend & Ariel Morillo & 03/12/2026 & 05/12/2026 \\ \hline
+ISO-08 & Módulo M4: Paneles y Checklists por rol (Frontend) & Ariel Morillo & 04/12/2026 & 06/12/2026 \\ \hline
+ISO-09 & Lógica de cálculo y Módulo M6 (Exportar Excel/CSV) & Kenny Gavilanez & 04/12/2026 & 07/12/2026 \\ \hline
+ISO-10 & Módulo M5: Dashboard del Cliente (CL) & Ariel Morillo & 05/12/2026 & 07/12/2026 \\ \hline
+ISO-11 & Módulo M7: Administración básica (Backend/Front) & Justin Villarroel & 05/12/2026 & 07/12/2026 \\ \hline
+ISO-12 & Pruebas automatizadas de cálculo y permisos & Kenny Gavilanez & 07/12/2026 & 08/12/2026 \\ \hline
+ISO-13 & Despliegue y credenciales de prueba & Justin Villarroel & 08/12/2026 & 09/12/2026 \\ \hline
+ISO-14 & Carpeta de evidencias del Perfil Básico (GP/IS) & Nicolay Chillo & 07/12/2026 & 09/12/2026 \\ \hline
+ISO-15 & Consolidar Informe Técnico (APA 7) y Manuales & Nicolay Chillo & 08/12/2026 & 09/12/2026 \\ \hline
+ISO-16 & Reporte de ejemplo y guion de Demo (10 min) & Nicolay Chillo & 08/12/2026 & 09/12/2026 \\ \hline
+\end{tabularx}
+\caption{Cronograma operativo ejecutado en Jira.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/cronograma.png}
+    \caption{Captura de cronograma en Jira.}
+    \label{fig:jira_cronograma}
+\end{figure}
+
+\section{Control de Cambios y Actas de Seguimiento (GP.2 -- GP.3)}
+
+\subsection{Registro de Solicitud de Cambio (SC-001)}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|}
+\hline
+\textbf{Campo} & \textbf{Detalle} \\ \hline
+\textbf{ID y Tipo} & \textbf{SC-001} -- Ajuste de cronograma por adelanto de fecha de entrega. \\ \hline
+\textbf{Descripción} & La fecha límite de entrega se fijó para el 10 de diciembre de 2026, reduciendo el margen de holgura inicial. \\ \hline
+\textbf{Impacto y Acción} & Se comprimieron las 16 tareas en Jira entre el 26/11 y el 09/12, priorizando trabajo paralelo entre Frontend, Backend y Base de Datos sin recortar los 7 módulos requeridos. \\ \hline
+\textbf{Estado} & Aprobada por GP y LT; ejecutada al 100\%. \\ \hline
+\end{tabularx}
+\caption{Control de cambios SC-001.}
+\end{table}
+
+\subsection{Resumen de Actas de Reunión}
+\begin{itemize}[label=-]
+    \item \textbf{Acta 01 (26/11/2026 -- Inicio):} Definición de la arquitectura de 3 capas, creación del repositorio en GitHub y asignación individual de las 16 tareas en Jira.
+    \item \textbf{Acta 02 (03/12/2026 -- Seguimiento):} Verificación de los 14 enlaces oficiales en \texttt{normas\_29110.json} y alineación de códigos con \texttt{manifest.json} para el seed de Supabase.
+    \item \textbf{Acta 03 (09/12/2026 -- Pre-entrega):} Revisión de integración final, pruebas de cálculo, credenciales de acceso y preparación del guion de demostración.
+\end{itemize}
+
+\section{Acta de Aceptación y Cierre del Proyecto (GP.4)}
+
+\begin{center}
+\fbox{\begin{minipage}{0.95\textwidth}
+\vspace{0.2cm}
+\centering \textbf{ACTA DE ACEPTACIÓN FORMAL -- PROYECTO ISO-GUÍA 29110}\\[0.3cm]
+\raggedright
+
+En Sangolquí, a los 9 días del mes de diciembre de 2026, se deja constancia de la finalización de los entregables del proyecto \textbf{ISO-Guía 29110} (repositorio Git con arquitectura de 3 capas, base de datos en Supabase con las 14 normas verificadas y checklists por rol, módulos M1 a M7 operativos, Informe Técnico y evidencias del Perfil Básico), formalizando el cierre del proyecto para su presentación el 10 de diciembre de 2026.\\[0.6cm]
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+
+\textbf{Recibido por Cliente / Docente (CL):} &
+\textbf{Entregado por Gestor de Proyecto (GP):} \\[0.8cm]
+
+\text{Ing. Diego Leonardo Gamboa Safla, Mgtr.} &
+\text{Nicolay Chillo} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} &
+\rule{5.5cm}{0.4pt} \\[0.2cm]
+
+\textbf{Ing. Diego Leonardo Gamboa Safla, Mgtr.} &
+\textbf{Nicolay Chillo} \\
+
+\end{tabularx}
+\end{center}
+\vspace{0.2cm}
+\end{minipage}}
+\end{center}
+
+\section{Anexos}
+
+\begin{itemize}[label=-]
+    \item \textbf{Repositorio Principal (GitHub):} \url{https://github.com/NicolayChillo/ISO-Guia-29110---G1}
+    \item \textbf{Carpeta de Documentación (\texttt{docs/}):} \url{https://github.com/NicolayChillo/ISO-Guia-29110---G1/blob/main/docs/Cronograma_Jira_ISO29110.xlsx}
+\end{itemize}
+
+\end{document}
