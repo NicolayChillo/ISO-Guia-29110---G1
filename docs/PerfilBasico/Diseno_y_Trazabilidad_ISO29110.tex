@@ -1,0 +1,120 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.54cm, bottom=2.54cm, left=2.54cm, right=2.54cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+\definecolor{espegreen}{RGB}{0, 102, 51}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=espegreen,
+    urlcolor=espegreen,
+    citecolor=espegreen
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{espegreen}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Large \textbf{Diseño Arquitectónico y Matriz de Trazabilidad}}\\[0.6cm]
+    {\large \textbf{Plataforma Web ISO-Guía 29110 (Perfil Básico)}}\\[1.5cm]
+    
+    \textbf{Autores:}\\
+    Nicolay Alberto Chillo Cuichan\\
+    Kenny Jesus Gavilanez Ocampo\\
+    Justin Joshua Villarroel Barreno\\
+    Ariel Esteban Morillo Mosquera\\[1.2cm]
+    
+    Departamento de Ciencias de la Computación, Universidad de las Fuerzas Armadas ``ESPE''\\
+    Aseguramiento de la Calidad de Software (NRC 36844)\\
+    Docente: Ing. Diego Leonardo Gamboa Safla, Mgtr.\\[1.5cm]
+    
+    10 de diciembre de 2026
+\end{titlepage}
+
+\section{Arquitectura del Sistema}
+El sistema adopta una arquitectura cliente-servidor donde Express (\path{presentation/app.ts}) sirve el frontend estático (\path{frontend/}) y expone la API REST en \path{/api}. El backend implementa \textbf{Arquitectura Limpia (Puertos y Adaptadores)} en cuatro capas:
+\begin{itemize}[label=-]
+    \item \textbf{Dominio (\path{domain/}):} Contiene la lógica pura de negocio (\texttt{CalculadoraCumplimiento}, \texttt{AccesoOrganizacion}), puertos (\texttt{INormaRepository}, \texttt{IEvaluacionRepository}, \texttt{IAdminRepository}, \texttt{IAuthGateway}) y \textit{Value Objects}.
+    \item \textbf{Aplicación (\path{application/}):} Implementa los 10 casos de uso desacoplados de la infraestructura y de Express.
+    \item \textbf{Infraestructura (\path{infrastructure/}):} Adaptadores concretos para Supabase (PostgreSQL, Auth, Storage), modo autónomo (\texttt{LocalSeedStore}), \texttt{ExcelReportGenerator} y \texttt{CsvReportGenerator}.
+    \item \textbf{Presentación (\path{presentation/}):} Enrutador REST (\path{apiRouter.ts}), middleware de autenticación (\path{authMiddleware.ts}) y manejador global de errores (\path{errorHandler.ts}).
+\end{itemize}
+
+    \section{Diseño de Datos (Modelo Relacional)}
+    El esquema en PostgreSQL consta de \textbf{10 tablas principales}:
+    \begin{itemize}[label=-]
+        \item \textbf{Catálogo Normativo:} \texttt{familia}, \texttt{norma}, \texttt{apartado} e \texttt{item} (14 normas y 105 ítems oficiales).
+        \item \textbf{Multiorganización y Seguridad:} \texttt{organizacion}, \texttt{usuario} y la tabla intermedia \texttt{organizacion\_usuario}, la cual permite que un mismo usuario pertenezca a múltiples VSE con distintos roles VSE (\texttt{GP, LT, PR, ET, AN, DIS, CL}) en cada una.
+        \item \textbf{Evaluación y Evidencias:} \texttt{evaluacion}, \texttt{respuesta} y \texttt{evidencia}.
+    \end{itemize}
+    La base de datos incorpora \textbf{11 índices} sobre claves foráneas para optimizar consultas del tablero y \textbf{8 \textit{triggers}} de auditoría temporal automática (\texttt{updated\_at}).
+    
+    \begin{figure}[H] \centering \includegraphics[width=\textwidth]{img/modeloBD.png} \caption{Diagrama Entidad-Relación del sistema.} \end{figure}
+
+\section{Diseño de Seguridad y Control de Acceso}
+\begin{itemize}[label=-]
+    \item \textbf{Autenticación:} Emisión y verificación de tokens JWT Bearer en \path{authMiddleware.ts}.
+    \item \textbf{Autorización:} Validación combinada de rol de plataforma y pertenencia a la organización mediante \texttt{AccesoOrganizacion}, complementada con políticas RLS en Supabase.
+    \item \textbf{Protección de Borradores:} Filtrado estricto en consultas de lectura para impedir que el rol \texttt{consultor} o \texttt{CL} acceda a evaluaciones no finalizadas.
+\end{itemize}
+
+\section{Matriz de Trazabilidad}
+La siguiente matriz vincula cada bloque funcional con sus endpoints, componentes de implementación y pruebas automatizadas en \path{backend/tests/}:
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|L{2.0cm}|L{3.5cm}|L{4.0cm}|Y|}
+\hline
+\textbf{Requisito} & \textbf{Endpoint / Vista} & \textbf{Componente Backend} & \textbf{Suite de Prueba} \\ \hline
+\texttt{RF-01..04} & \path{GET /normas}, \path{biblioteca.js}, \path{ficha.js} & \texttt{SupabaseNormaRepository} & \path{catalogoYFlujoCompleto.test.ts} \\ \hline
+\texttt{RF-05, 13} & \path{POST /login}, \path{/organizaciones} & \texttt{authMiddleware.ts}, \texttt{AccesoOrganizacion} & \path{accesoOrganizacion.test.ts}, \path{docenteCredenciales.test.ts} \\ \hline
+\texttt{RF-06..08, 14} & \path{POST/PUT /evaluaciones}, \path{/evidencias} & \texttt{SupabaseEvaluacionRepository}, \texttt{EvidenciaStorageService} & \path{apiEndpoints.test.ts}, \path{flujoRolesYEvidencias.test.ts} \\ \hline
+\texttt{RF-09} & \path{GET /tablero/:id}, \path{tablero.js} & \texttt{CalculadoraCumplimiento} & \path{calculadoraCumplimiento.test.ts} \\ \hline
+\texttt{RF-10} & \path{GET /reportes/:id/exportar} & \texttt{ExcelReportGenerator}, \texttt{CsvReportGenerator} & \path{exportarReporte.test.ts} \\ \hline
+\texttt{RF-11, 12} & \path{/admin/*}, \path{admin.js} & \texttt{AdministrarPlataformaUseCase}, \texttt{SupabaseAdminRepository} & \path{adminM7.test.ts} \\ \hline
+\texttt{RNF-06} & \path{DATA\_SOURCE=local} & \texttt{LocalSeedStore.ts} & Ejecución transversal en todas las suites. \\ \hline
+\end{tabularx}
+\caption{Matriz de trazabilidad de requisitos, diseño y pruebas.}
+\end{table}
+
+\vspace{1.2cm}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{Elaborado por (LT / DIS):} & \textbf{Aprobado por (GP / AN):} \\[1.1cm]
+
+\text{Justin Joshua Villarroel Barreno} & \text{Nicolay Alberto Chillo Cuichan} \\[0.1cm]
+
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\[0.1cm]
+
+\textbf{Justin Joshua Villarroel Barreno} & \textbf{Nicolay Alberto Chillo Cuichan} \\
+Líder Técnico y Diseñador & Gestor de Proyecto y Analista
+\end{tabularx}
+\end{table}
+\end{document}
