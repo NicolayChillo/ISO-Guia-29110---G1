@@ -154,7 +154,27 @@ export class GestionarEvaluacionesUseCase {
     );
 
     const respuestasNuevas = this.normalizarRespuestas(body.respuestas, itemsPorId);
-    this.validarRoles(respuestasNuevas, itemsPorId, existente.organizacionId, usuario);
+    const existentesPorItem = new Map(existente.respuestas.map((r) => [r.itemId, r]));
+    const respuestasModificadas = respuestasNuevas.filter((nueva) => {
+      const prev = existentesPorItem.get(nueva.itemId);
+      if (!prev) return true;
+      const tieneEvidenciasNuevas = Array.isArray(nueva.evidencias) && nueva.evidencias.length > 0;
+      if (tieneEvidenciasNuevas) return true;
+      const cambioValor = prev.valor !== nueva.valor;
+      const cambioEstado =
+        nueva.estadoTrabajo !== undefined && nueva.estadoTrabajo !== prev.estadoTrabajo;
+      const cambioObs = (prev.observacion ?? '') !== (nueva.observacion ?? '');
+      const cambioAccion = (prev.accionMejora ?? '') !== (nueva.accionMejora ?? '');
+      const cambioResp =
+        nueva.responsable !== undefined && nueva.responsable !== (prev.responsable ?? '');
+      const cambioRol =
+        nueva.rolAportante !== undefined && nueva.rolAportante !== (prev.rolAportante ?? undefined);
+      return (
+        cambioValor || cambioEstado || cambioObs || cambioAccion || cambioResp || cambioRol
+      );
+    });
+
+    this.validarRoles(respuestasModificadas, itemsPorId, existente.organizacionId, usuario);
 
     const combinadas = new Map<string, RespuestaRegistroEntrada>();
     for (const r of existente.respuestas) {
@@ -168,7 +188,7 @@ export class GestionarEvaluacionesUseCase {
         rolAportante: r.rolAportante ?? undefined,
       });
     }
-    for (const r of respuestasNuevas) {
+    for (const r of respuestasModificadas) {
       combinadas.set(r.itemId, r);
     }
 
@@ -208,7 +228,7 @@ export class GestionarEvaluacionesUseCase {
       estado: metricas.estado,
       estadoCiclo,
       observacionGeneral,
-      respuestas: respuestasNuevas,
+      respuestas: respuestasModificadas,
     });
 
     return { evaluacion, metricas };

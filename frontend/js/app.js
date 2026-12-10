@@ -60,7 +60,13 @@ const handlers = {
 
   openEvaluacionConNorma(normaId) {
     const user = getUsuario();
-    if (user?.rol === 'consultor') {
+    if (!user) {
+      state.selectedEvalNormaId = normaId;
+      showToast('Inicia sesión para evaluar esta norma en la lista de verificación.');
+      handlers.openAuthDrawer();
+      return;
+    }
+    if (user.rol === 'consultor') {
       showToast('Como Cliente (CL) visualizas el estado publicado en el Tablero.');
       handlers.navigate('tablero');
       return;
@@ -134,6 +140,7 @@ function updateAuthUI() {
   const navTableroBtn = document.getElementById('nav-btn-tablero');
   const navAdminBtn = document.getElementById('nav-btn-admin');
 
+  const autenticado = Boolean(user);
   const esCli = Boolean(user && user.rol === 'consultor');
   const esAdm = Boolean(user && user.rol === 'administrador');
 
@@ -142,7 +149,7 @@ function updateAuthUI() {
   }
 
   if (navEvalBtn) {
-    navEvalBtn.hidden = esCli;
+    navEvalBtn.hidden = !autenticado || esCli;
     if (user && user.rol === 'evaluador') {
       const rolesPrimeraOrg = (user.organizaciones?.[0]?.rolesVse || []).filter((r) => r !== 'CL');
       const etiquetaRoles =
@@ -156,6 +163,7 @@ function updateAuthUI() {
   }
 
   if (navTableroBtn) {
+    navTableroBtn.hidden = !autenticado;
     if (esCli) {
       navTableroBtn.innerHTML = `<span class="nav-idx">03</span> MI TABLERO (CL)`;
     } else {
@@ -182,7 +190,7 @@ function updateAuthUI() {
     dot?.classList.remove('is-online');
     if (label) label.textContent = 'INICIAR SESIÓN';
     if (footerSession) footerSession.textContent = '';
-    if (state.view === 'admin') {
+    if (state.view === 'admin' || state.view === 'evaluar' || state.view === 'tablero') {
       state.view = 'biblioteca';
       updateNavActive();
     }
