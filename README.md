@@ -2,7 +2,7 @@
 
 Sistema web para la consulta, autoevaluación por roles y seguimiento del estado de aplicación de la familia de normas **ISO/IEC 29110** (entidades muy pequeñas — VSE).
 
-Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del Software** (NRC 36844/5) — Departamento de Ciencias de la Computación, Carrera de Ingeniería de Software, **Universidad de las Fuerzas Armadas ESPE**.
+Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del Software** (NRC 36844) — Departamento de Ciencias de la Computación, Carrera de Ingeniería de Software, **Universidad de las Fuerzas Armadas ESPE**.
 
 ---
 
@@ -22,7 +22,7 @@ Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del So
 El sistema sigue una **arquitectura de tres capas** desacoplada con inversión de dependencias (principios **SOLID**):
 
 * **Frontend (Presentación):** HTML5, CSS3 (diseño editorial Swiss-Grid con modo claro y modo oscuro accesible `RNF-07`), JavaScript ES Modules y Chart.js, servido de forma unificada por el servidor Express o por cualquier host estático.
-* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de 28 pruebas automatizadas con Vitest + Supertest).
+* **Backend (Lógica de Negocio):** Node.js + Express + TypeScript (validación mediante Value Objects, control de acceso por roles de plataforma y roles VSE, servicio puro `CalculadoraCumplimiento`, exportación `.xlsx`/`.csv` con ExcelJS y suite de 69 pruebas automatizadas con Vitest + Supertest).
 * **Base de Datos y Almacenamiento (Datos):** [Supabase](https://supabase.com/) (PostgreSQL con Row Level Security, Supabase Auth con contraseñas cifradas bcrypt y Supabase Storage bucket `evidencias`), más motor portable `LocalSeedStore` (`DATA_SOURCE=local`) para instalaciones autónomas sin conexión (`RNF-06`).
 
 ---
@@ -30,6 +30,7 @@ El sistema sigue una **arquitectura de tres capas** desacoplada con inversión d
 ## Estructura del Repositorio
 
 ```text
+├── docs/                      # Informe Técnico (APA 7), Manuales y carpeta PerfilBasico/ (GP/IS)
 ├── frontend/                  # Interfaz web (M1 Biblioteca, M2 Ficha, Mapa, M4 Checklist, M5 Tablero, M7 Admin)
 ├── backend/                   # API REST en TypeScript (domain, application, infrastructure, presentation, tests)
 ├── supabase/                  # Scripts SQL numerados (01..09) y catálogo JSON verificado de las 14 normas
@@ -86,7 +87,7 @@ SUPABASE_STORAGE_BUCKET=evidencias
 ```bash
 npm --prefix backend install
 npm --prefix backend run seed:demo   # Crea/actualiza las cuentas en Supabase Auth + evaluación Finca JIRAH
-npm --prefix backend test            # Ejecuta las 28 pruebas automatizadas (Vitest + Supertest)
+npm --prefix backend test            # Ejecuta las 69 pruebas automatizadas (Vitest + Supertest)
 npm --prefix backend run dev         # Inicia Frontend + API REST en http://localhost:4000
 ```
 
