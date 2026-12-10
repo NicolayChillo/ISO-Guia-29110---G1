@@ -104,6 +104,17 @@ export const api = {
     });
   },
 
+  guardarEnunciadoTrabajo(token, organizacionId, payload) {
+    return requestJson(
+      `/organizaciones/${encodeURIComponent(organizacionId)}/enunciado`,
+      {
+        method: 'POST',
+        token,
+        body: payload,
+      },
+    );
+  },
+
   getEvaluaciones(token, organizacionId, normaId = '') {
     const params = new URLSearchParams({ organizacion_id: organizacionId });
     if (normaId) params.set('norma_id', normaId);

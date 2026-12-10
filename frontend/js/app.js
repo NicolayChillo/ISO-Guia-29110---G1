@@ -277,54 +277,7 @@ function renderAuthDrawerContent() {
         INGRESAR AL SISTEMA →
       </button>
     </form>
-
-    <div class="demo-box">
-      <span class="mono-kicker">CUENTAS OFICIALES (${state.dataSource.toUpperCase()} · CLAVE: Espe2026!)</span>
-      <button type="button" class="demo-account-btn" data-demo-email="docente@espe.edu.ec">
-        <span>DOCENTE (EVALUACIÓN COMPLETA · TODOS LOS ROLES)</span>
-        <span>docente@espe.edu.ec →</span>
-      </button>
-      <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
-        <span>ADMIN (CATÁLOGO, EXTENSIBILIDAD Y USUARIOS)</span>
-        <span>admin@espe.edu.ec →</span>
-      </button>
-      <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
-        <span>CLIENTE (CL · SOLO ENTREGAS PUBLICADAS)</span>
-        <span>cliente@fincajirah.ec →</span>
-      </button>
-    </div>
-
-    <div class="demo-box">
-      <span class="mono-kicker">EQUIPO POR ROL ISO/IEC 29110 (FLUJO COLABORATIVO)</span>
-      <button type="button" class="demo-account-btn" data-demo-email="gp@espe.edu.ec">
-        <span>NICOLAY · ROL GP / AN (CONSOLIDA Y PUBLICA)</span>
-        <span>gp@espe.edu.ec →</span>
-      </button>
-      <button type="button" class="demo-account-btn" data-demo-email="lt@espe.edu.ec">
-        <span>JUSTIN · ROL LT / DIS (LÍDER TÉCNICO Y DISEÑO)</span>
-        <span>lt@espe.edu.ec →</span>
-      </button>
-      <button type="button" class="demo-account-btn" data-demo-email="pr@espe.edu.ec">
-        <span>ARIEL · ROL PR / ET (CONSTRUCCIÓN Y PRUEBAS)</span>
-        <span>pr@espe.edu.ec →</span>
-      </button>
-      <button type="button" class="demo-account-btn" data-demo-email="et@espe.edu.ec">
-        <span>KENNY · ROL ET / PR (QA E INTEGRACIÓN)</span>
-        <span>et@espe.edu.ec →</span>
-      </button>
-    </div>
   `;
-
-  authDrawerBody.querySelectorAll('[data-demo-email]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const email = btn.getAttribute('data-demo-email');
-      const eInput = authDrawerBody.querySelector('#login-email');
-      const pInput = authDrawerBody.querySelector('#login-password');
-      if (eInput) eInput.value = email;
-      if (pInput) pInput.value = 'Espe2026!';
-      authDrawerBody.querySelector('#login-form')?.requestSubmit();
-    });
-  });
 
   authDrawerBody.querySelector('#login-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();

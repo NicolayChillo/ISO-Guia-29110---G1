@@ -11,6 +11,7 @@ import {
   ActualizarUsuarioAdminInput,
   ApartadoCatalogo,
   CrearUsuarioAdminInput,
+  EnunciadoTrabajoCliente,
   EvaluacionConDetalles,
   EvidenciaDetalle,
   EvidenciaRegistroEntrada,
@@ -869,6 +870,21 @@ export class LocalSeedStore
     organizacionId: string,
   ): Promise<OrganizacionResumen | null> {
     return this.estado.organizaciones.find((o) => o.id === organizacionId) ?? null;
+  }
+
+  public async guardarEnunciadoTrabajo(
+    organizacionId: string,
+    enunciado: EnunciadoTrabajoCliente,
+  ): Promise<OrganizacionResumen> {
+    const org = this.estado.organizaciones.find((o) => o.id === organizacionId);
+    if (!org) {
+      throw new NotFoundError(
+        `No existe la organización con id "${organizacionId}".`,
+      );
+    }
+    org.enunciadoTrabajo = enunciado;
+    this.guardarEstado();
+    return { ...org };
   }
 
   public async crearEvaluacion(

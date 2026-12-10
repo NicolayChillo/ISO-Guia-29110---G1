@@ -2,6 +2,7 @@ import {
   ActualizarUsuarioAdminInput,
   ApartadoCatalogo,
   CrearUsuarioAdminInput,
+  EnunciadoTrabajoCliente,
   EstadoAplicacion,
   EstadoCicloEvaluacion,
   EvaluacionConDetalles,
@@ -106,6 +107,10 @@ export interface CrearEvaluacionPersistencia {
 export interface IEvaluacionRepository {
   listarOrganizaciones?(usuario: UsuarioPerfil): Promise<OrganizacionResumen[]>;
   crearOrganizacion?(datos: CrearOrganizacionPersistencia): Promise<OrganizacionResumen>;
+  guardarEnunciadoTrabajo?(
+    organizacionId: string,
+    enunciado: EnunciadoTrabajoCliente,
+  ): Promise<OrganizacionResumen>;
   obtenerOrganizacionPorId(organizacionId: string): Promise<OrganizacionResumen | null>;
   crearEvaluacion(datos: CrearEvaluacionPersistencia): Promise<EvaluacionConDetalles>;
   actualizarEvaluacion?(datos: ActualizarEvaluacionPersistencia): Promise<EvaluacionConDetalles>;

@@ -157,6 +157,9 @@ export async function renderTablero(container, handlers) {
           </div>
         </section>
 
+        <!-- ENUNCIADO DEL TRABAJO (SOW) DEL CLIENTE (CL) -->
+        ${renderEnunciadoClienteSection(tablero.organizacion, esCliente || usuario.rol === 'administrador')}
+
         <!-- 5-BOX SWISS KPI STRIP -->
         <section class="formula-strip" aria-label="Indicadores globales de cumplimiento">
           <div class="kpi-box">
@@ -428,6 +431,80 @@ export async function renderTablero(container, handlers) {
       renderTablero(container, handlers);
     });
 
+    // Wire SOW (Enunciado del Trabajo del Cliente)
+    const sowToggleBtn = container.querySelector('#btn-toggle-sow-form');
+    const sowFormWrap = container.querySelector('#sow-form-wrap');
+    sowToggleBtn?.addEventListener('click', () => {
+      if (!sowFormWrap) return;
+      sowFormWrap.hidden = !sowFormWrap.hidden;
+      if (!sowFormWrap.hidden) {
+        sowFormWrap.querySelector('input, textarea')?.focus();
+      }
+    });
+    container.querySelector('#btn-cancel-sow')?.addEventListener('click', () => {
+      if (sowFormWrap) sowFormWrap.hidden = true;
+    });
+
+    container.querySelector('#sow-client-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const errBox = form.querySelector('#sow-form-error');
+      if (errBox) errBox.hidden = true;
+
+      const titulo = form.titulo.value.trim();
+      const descripcion = form.descripcion.value.trim();
+      const criterios_aceptacion = form.criterios_aceptacion.value.trim();
+      const file = form.archivo_sow?.files?.[0] || null;
+
+      if (file && file.size > 5 * 1024 * 1024) {
+        if (errBox) {
+          errBox.textContent = 'El archivo adjunto supera el límite de 5 MB.';
+          errBox.hidden = false;
+        }
+        return;
+      }
+
+      try {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'ENVIANDO ENUNCIADO...';
+        }
+
+        const payload = {
+          titulo,
+          descripcion,
+          criterios_aceptacion: criterios_aceptacion || undefined,
+          archivo_ruta: tablero.organizacion.enunciadoTrabajo?.archivoRuta || undefined,
+          archivo_nombre: tablero.organizacion.enunciadoTrabajo?.archivoNombre || undefined,
+        };
+
+        if (file) {
+          payload.archivo_nombre = file.name;
+          payload.archivo_mime = file.type || undefined;
+          payload.archivo_base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+            reader.readAsDataURL(file);
+          });
+        }
+
+        await api.guardarEnunciadoTrabajo(token, state.selectedOrgId, payload);
+        showToast('Enunciado del Trabajo (SOW) enviado al equipo de proyecto (GP).');
+        await renderTablero(container, handlers);
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message;
+          errBox.hidden = false;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'ENVIAR ENUNCIADO AL EQUIPO (GP) →';
+        }
+      }
+    });
+
     // Export M6 (.xlsx / .csv)
     container.querySelectorAll('[data-export-fmt]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -540,6 +617,103 @@ export async function renderTablero(container, handlers) {
     `;
     container.querySelector('#m5-retry')?.addEventListener('click', () => renderTablero(container, handlers));
   }
+}
+
+function renderEnunciadoClienteSection(organizacion, puedeEnviarSow) {
+  const sow = organizacion?.enunciadoTrabajo || null;
+  if (!sow && !puedeEnviarSow) return '';
+
+  return `
+    <section class="section-block sow-section" aria-label="Enunciado del Trabajo del Cliente">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <span class="mono-kicker">ENUNCIADO DEL TRABAJO (SOW) · INICIO DEL PROYECTO</span>
+          <h2 style="margin:2px 0 0; font-size:19px; letter-spacing:-0.02em;">
+            ${sow ? escapeHtml(sow.titulo) : 'Entrega de Requisitos Iniciales del Cliente (CL)'}
+          </h2>
+        </div>
+        ${
+          puedeEnviarSow
+            ? `<button type="button" id="btn-toggle-sow-form" class="${sow ? 'btn-secondary' : 'btn-primary'}" style="min-height:38px;">
+                 ${sow ? 'ACTUALIZAR ENUNCIADO (SOW)' : 'ENVIAR ENUNCIADO DEL TRABAJO (SOW) →'}
+               </button>`
+            : ''
+        }
+      </div>
+
+      ${
+        sow
+          ? `
+            <div class="sow-card">
+              <div class="sow-card-body">
+                <p style="margin:0; font-size:14.5px; line-height:1.55; color:var(--theme-ink);">${escapeHtml(sow.descripcion)}</p>
+                ${
+                  sow.criteriosAceptacion
+                    ? `<div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--theme-soft);">
+                         <span class="mono-kicker">CRITERIOS DE ACEPTACIÓN DEL CLIENTE</span>
+                         <p style="margin:4px 0 0; font-size:13.5px; color:var(--theme-body);">${escapeHtml(sow.criteriosAceptacion)}</p>
+                       </div>`
+                    : ''
+                }
+              </div>
+              <div class="sow-card-meta">
+                <span class="mono-meta">ENTREGADO POR: <strong>${escapeHtml(sow.enviadoPor)}</strong> · ${formatFecha(sow.fechaEnvio)}</span>
+                ${
+                  sow.archivoRuta
+                    ? `<a href="${safeHref(sow.archivoRuta)}" target="_blank" rel="noopener noreferrer" class="evidencia-chip">
+                         <span>[SOW ADJUNTO]</span> ${escapeHtml(sow.archivoNombre || 'Documento oficial SOW')} ↗
+                       </a>`
+                    : `<span class="mono-meta">SIN ARCHIVO ADJUNTO</span>`
+                }
+              </div>
+            </div>
+          `
+          : `
+            <p class="preview-prose" style="margin-top:8px;">
+              Como Cliente (CL), registra aquí tu Enunciado del Trabajo (SOW) describiendo el alcance y criterios de
+              aceptación de tu proyecto. El Gestor de Proyecto (GP) y el equipo técnico lo verán inmediatamente en su espacio de trabajo para iniciar el ciclo.
+            </p>
+          `
+      }
+
+      ${
+        puedeEnviarSow
+          ? `
+            <div id="sow-form-wrap" class="sow-form-wrap" hidden>
+              <form id="sow-client-form" class="admin-form">
+                <div class="field">
+                  <label class="mono-label" for="sow-titulo">TÍTULO DEL ENUNCIADO DEL TRABAJO (SOW) *</label>
+                  <input id="sow-titulo" name="titulo" type="text" required minlength="3"
+                    value="${escapeHtml(sow?.titulo || '')}"
+                    placeholder="Ej. Sistema Web de Gestión de Cosechas e Inventario — Finca JIRAH" />
+                </div>
+                <div class="field">
+                  <label class="mono-label" for="sow-desc">ALCANCE Y NECESIDADES DEL CLIENTE *</label>
+                  <textarea id="sow-desc" name="descripcion" rows="3" required minlength="10"
+                    placeholder="Describe qué necesita tu organización, módulos esperados, usuarios y restricciones clave...">${escapeHtml(sow?.descripcion || '')}</textarea>
+                </div>
+                <div class="field">
+                  <label class="mono-label" for="sow-criterios">CRITERIOS DE ACEPTACIÓN Y PLAZOS</label>
+                  <textarea id="sow-criterios" name="criterios_aceptacion" rows="2"
+                    placeholder="Ej. Entrega con manual de usuario, reportes en Excel/CSV y pruebas verificadas...">${escapeHtml(sow?.criteriosAceptacion || '')}</textarea>
+                </div>
+                <div class="field">
+                  <label class="mono-label" for="sow-archivo">DOCUMENTO DEL ENUNCIADO (PDF, DOCX, PNG — OPCIONAL, MÁX. 5 MB)</label>
+                  <input id="sow-archivo" name="archivo_sow" type="file" class="ev-file-input"
+                    accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt" />
+                </div>
+                <div id="sow-form-error" class="form-error" role="alert" hidden></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" class="btn-primary">ENVIAR ENUNCIADO AL EQUIPO (GP) →</button>
+                  <button type="button" id="btn-cancel-sow" class="btn-secondary">CANCELAR</button>
+                </div>
+              </form>
+            </div>
+          `
+          : ''
+      }
+    </section>
+  `;
 }
 
 function renderResumenRolesHtml(porRolVse) {

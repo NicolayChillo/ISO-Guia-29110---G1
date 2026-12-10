@@ -235,6 +235,8 @@ function paintEvaluacionWorkspace(container, handlers) {
   }
 
   const activeRoleInfo = ROLES_VSE.find((r) => r.code === activeRole);
+  const orgActual = state.organizaciones.find((o) => o.id === state.selectedOrgId) || null;
+  const sowCliente = orgActual?.enunciadoTrabajo || null;
 
   container.innerHTML = `
     <!-- TOP WORKSPACE SELECTORS (ORG + NORMA + HISTORIAL) -->
@@ -296,7 +298,39 @@ function paintEvaluacionWorkspace(container, handlers) {
       </div>
     </section>
 
-    <!-- LIVE FORMULA & STATUS STRIP (Sección 4.5 + Tabla 4) -->
+    <!-- ENUNCIADO DEL TRABAJO RECIBIDO DEL CLIENTE (CL) -->
+    ${
+      sowCliente
+        ? `
+          <section class="sow-team-banner" aria-label="Enunciado del Trabajo recibido del Cliente">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <span class="mono-kicker" style="color:var(--status-ok);">● ENUNCIADO DEL TRABAJO (SOW) RECIBIDO DEL CLIENTE (CL)</span>
+                <strong style="display:block; font-size:16px; margin-top:2px;">${escapeHtml(sowCliente.titulo)}</strong>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <span class="mono-meta">${escapeHtml(sowCliente.enviadoPor)} · ${formatFecha(sowCliente.fechaEnvio)}</span>
+                ${
+                  sowCliente.archivoRuta
+                    ? `<a href="${safeHref(sowCliente.archivoRuta)}" target="_blank" rel="noopener noreferrer" class="evidencia-chip">
+                         <span>[SOW PDF]</span> ${escapeHtml(sowCliente.archivoNombre || 'Ver documento')} ↗
+                       </a>`
+                    : ''
+                }
+              </div>
+            </div>
+            <p style="margin:6px 0 0; font-size:13.5px; line-height:1.5; color:var(--theme-body);">${escapeHtml(sowCliente.descripcion)}</p>
+            ${
+              sowCliente.criteriosAceptacion
+                ? `<p style="margin:4px 0 0; font-size:12.5px; color:var(--theme-muted);"><strong>Criterios de aceptación:</strong> ${escapeHtml(sowCliente.criteriosAceptacion)}</p>`
+                : ''
+            }
+          </section>
+        `
+        : ''
+    }
+
+    <!-- LIVE FORMULA & STATUS STRIP -->
     <section class="formula-strip" id="live-formula-strip" aria-label="Indicadores en tiempo real">
       ${renderFormulaStripInner(metricas)}
     </section>
