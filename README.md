@@ -4,6 +4,11 @@ Sistema web para la consulta, autoevaluación por roles y seguimiento del estado
 
 Proyecto desarrollado para la asignatura de **Aseguramiento de la Calidad del Software** (NRC 36844) — Departamento de Ciencias de la Computación, Carrera de Ingeniería de Software, **Universidad de las Fuerzas Armadas ESPE**.
 
+> **Sistema Desplegado en Producción (En Vivo · Vercel + Supabase):**  
+> **URL pública:** https://iso-guia-29110-g1-backend.vercel.app/  
+> **Estado de API (`/api/health`):** https://iso-guia-29110-g1-backend.vercel.app/api/health  
+> **Usuario de prueba para el docente:** `docente@espe.edu.ec` · **Contraseña:** `Espe2026!` *(ver tabla completa de los 8 perfiles al final de este documento).*
+
 ---
 
 ## Equipo de Desarrollo y Roles (Perfil Básico)
@@ -30,10 +35,12 @@ El sistema sigue una **arquitectura de tres capas** desacoplada con inversión d
 ## Estructura del Repositorio
 
 ```text
+├── api/                       # Entrypoint Serverless de Vercel (api/index.js -> Express createApp)
 ├── docs/                      # Informe Técnico (APA 7), Manual de Usuario, Manual de Instalación, Presentación y PerfilBasico/ (GP/IS)
 ├── frontend/                  # Interfaz web (Biblioteca, Mapa de Familia, Ficha, Checklist por roles, Tablero Ejecutivo y Admin)
 ├── backend/                   # API REST en TypeScript (domain, application, infrastructure, presentation, tests)
 ├── supabase/                  # Scripts SQL numerados (01..09) y catálogo JSON verificado de las 14 normas
+├── vercel.json                # Configuración de despliegue unificado en producción (Vercel + Supabase)
 ├── instalar-y-ejecutar.bat    # Instalador y lanzador local de 1 clic para Windows (RNF-06)
 ├── instalar-y-ejecutar.sh     # Instalador y lanzador local para Linux / macOS
 ├── Dockerfile                 # Imagen Docker unificada (Frontend + Backend en puerto 4000)
@@ -93,11 +100,12 @@ npm --prefix backend run dev         # Inicia Frontend + API REST en http://loca
 
 ---
 
-## Despliegue en la Nube (Render / Railway / Docker)
+## Despliegue en la Nube (Vercel + Supabase / Render / Docker)
 
-El backend sirve estáticamente la carpeta `frontend/` bajo el mismo dominio, por lo que **un solo servicio web** publica todo el sistema sin problemas de CORS:
+El sistema se encuentra **desplegado en producción** mediante **Vercel** (Frontend estático en CDN + Backend Express Serverless en `api/index.js`) conectado a **Supabase** (PostgreSQL + Auth + Storage):
 
-* **Render (Blueprint automático):** Conecta el repositorio en Render → *New Blueprint Instance* (`render.yaml`) y define en el panel las 3 variables secretas (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+* **Producción actual (Vercel + Supabase):** https://iso-guia-29110-g1-backend.vercel.app/ (configurado en `vercel.json` y `api/index.js`).
+* **Render (alternativa con Blueprint):** Conecta el repositorio en Render → *New Blueprint Instance* (`render.yaml`) y define las variables de Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
 * **Docker / Railway:** Usa el `Dockerfile` de la raíz:
   ```bash
   docker build -t iso-guia-29110 .
