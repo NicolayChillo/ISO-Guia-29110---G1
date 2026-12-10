@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
+  ExternalServiceError,
   NotFoundError,
   ValidationError,
 } from '../../domain/errors/DomainError';
@@ -59,8 +61,9 @@ export class EvidenciaStorageService {
     private readonly envConfig: AppEnvConfig,
     customLocalDir?: string,
   ) {
+    const baseDir = process.env.VERCEL ? os.tmpdir() : process.cwd();
     this.localDir =
-      customLocalDir ?? path.resolve(process.cwd(), '.local-evidencias');
+      customLocalDir ?? path.resolve(baseDir, '.local-evidencias');
   }
 
   public async guardarArchivo(
@@ -143,8 +146,22 @@ export class EvidenciaStorageService {
             };
           }
         }
-      } catch {
-        // Respaldo automático en almacenamiento local del servidor si el bucket aún no está público
+
+        if (process.env.VERCEL) {
+          throw new ExternalServiceError(
+            `Error al subir evidencia al bucket "${bucket}" en Supabase Storage: ${uploadError?.message ?? 'no se pudo generar la URL firmada'}.`,
+          );
+        }
+      } catch (err) {
+        if (err instanceof ExternalServiceError) {
+          throw err;
+        }
+        if (process.env.VERCEL) {
+          throw new ExternalServiceError(
+            `Error al conectar con Supabase Storage en Vercel: ${err instanceof Error ? err.message : 'fallo inesperado'}.`,
+          );
+        }
+        // Respaldo automático en almacenamiento local del servidor si el bucket aún no está configurado
       }
     }
 
