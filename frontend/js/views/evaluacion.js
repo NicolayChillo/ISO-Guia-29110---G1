@@ -4,9 +4,11 @@
 
 import { api } from '../api.js';
 import {
+  esCliente,
   getRolesUsuarioEnOrg,
   getToken,
   getUsuario,
+  puedeConsolidarYPublicar,
   puedeEditar,
   state,
 } from '../state.js';
@@ -61,6 +63,35 @@ export async function renderEvaluacion(container, handlers) {
     `;
     container.querySelector('#m4-open-login')?.addEventListener('click', () => handlers.openAuthDrawer());
     container.querySelector('#m4-back-bib')?.addEventListener('click', () => handlers.navigate('biblioteca'));
+    return;
+  }
+
+  if (esCliente()) {
+    container.innerHTML = `
+      <section class="blueprint-stage" style="flex:1; justify-content:center; align-items:center;">
+        <div class="blueprint-frame" style="max-width:580px; width:100%;">
+          <span class="crosshair tl" aria-hidden="true">+</span>
+          <span class="crosshair tr" aria-hidden="true">+</span>
+          <span class="crosshair bl" aria-hidden="true">+</span>
+          <span class="crosshair br" aria-hidden="true">+</span>
+          <p class="mono-kicker">PERFIL CLIENTE (CL) · VISTA EXCLUSIVA DE ENTREGAS PUBLICADAS</p>
+          <h1 style="margin:4px 0 0; font-size:28px; letter-spacing:-0.03em; text-transform:uppercase;">
+            ACCESO AL TABLERO DE RESULTADOS
+          </h1>
+          <p class="preview-prose">
+            El módulo de edición de checklists (M4) es de uso interno para el equipo técnico (GP, LT, AN, DIS, PR, ET).
+            Como Cliente (CL), puedes revisar los cortes publicados, gráficos, línea de tiempo, brechas y el checklist
+            en solo lectura desde tu Tablero M5.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="m4-go-m5-client">IR A MI TABLERO (M5) →</button>
+            <button type="button" class="btn-secondary" id="m4-back-bib-client">← VOLVER A BIBLIOTECA</button>
+          </div>
+        </div>
+      </section>
+    `;
+    container.querySelector('#m4-go-m5-client')?.addEventListener('click', () => handlers.navigate('tablero'));
+    container.querySelector('#m4-back-bib-client')?.addEventListener('click', () => handlers.navigate('biblioteca'));
     return;
   }
 
@@ -166,8 +197,8 @@ function paintEvaluacionWorkspace(container, handlers) {
   const usuario = getUsuario();
   const canEdit = puedeEditar();
   const misRoles = getRolesUsuarioEnOrg(state.selectedOrgId);
+  const canConsolidate = puedeConsolidarYPublicar(state.selectedOrgId);
   const metricas = getMetricasActuales();
-  const activeRole = state.activeRoleFilter || 'TODOS';
 
   // Contar ítems por rol VSE
   const countsByRole = { TODOS: draftState.items.length };
@@ -175,6 +206,32 @@ function paintEvaluacionWorkspace(container, handlers) {
     countsByRole[r.code] = draftState.items.filter((it) =>
       (it.rolesVse || []).includes(r.code),
     ).length;
+  }
+
+  // Pestañas visibles según roles reales del usuario:
+  // - GP / LT / administrador pueden ver sus roles y la vista consolidada TODOS (y cerrar/publicar corte al Cliente).
+  // - Otros roles del equipo (AN, DIS, PR, ET) ven únicamente las pestañas de sus roles VSE asignados.
+  const rolesVisibles =
+    usuario?.rol === 'administrador' || misRoles.length >= 6
+      ? ROLES_VSE
+      : ROLES_VSE.filter((r) => misRoles.includes(r.code));
+
+  const codigosPermitidos = new Set(rolesVisibles.map((r) => r.code));
+  if (canConsolidate) {
+    codigosPermitidos.add('TODOS');
+  }
+
+  let activeRole = state.activeRoleFilter;
+  if (!activeRole || !codigosPermitidos.has(activeRole)) {
+    const rolPred = usuario?.rolVsePredeterminado;
+    if (rolPred && codigosPermitidos.has(rolPred)) {
+      activeRole = rolPred;
+    } else if (rolesVisibles.length > 0) {
+      activeRole = rolesVisibles[0].code;
+    } else {
+      activeRole = canConsolidate ? 'TODOS' : 'GP';
+    }
+    state.activeRoleFilter = activeRole;
   }
 
   const activeRoleInfo = ROLES_VSE.find((r) => r.code === activeRole);
@@ -186,7 +243,7 @@ function paintEvaluacionWorkspace(container, handlers) {
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <label class="mono-label" for="eval-org-select" style="margin:0;">ORGANIZACIÓN / PROYECTO (RF-05)</label>
           ${
-            canEdit
+            canConsolidate
               ? `<button type="button" id="btn-open-org-modal" class="btn-inline" style="min-height:26px;">+ NUEVA ORG</button>`
               : ''
           }
@@ -244,28 +301,37 @@ function paintEvaluacionWorkspace(container, handlers) {
       ${renderFormulaStripInner(metricas)}
     </section>
 
-    <!-- VSE ROLE FILTER BAR (KAN-11: Paneles por rol GP, LT, AN, DIS, PR, ET, CL) -->
+    <!-- VSE ROLE FILTER BAR (KAN-11: Paneles enfocados por rol asignado) -->
     <section class="role-bar" aria-label="Paneles por rol ISO/IEC 29110">
-      <button
-        type="button"
-        class="role-pill-btn ${activeRole === 'TODOS' ? 'is-active' : ''}"
-        data-role-tab="TODOS"
-      >
-        TODOS <sup class="filter-count">${countsByRole.TODOS}</sup>
-      </button>
-      ${ROLES_VSE.map((r) => {
-        const isMine = misRoles.includes(r.code);
-        return `
-          <button
-            type="button"
-            class="role-pill-btn ${activeRole === r.code ? 'is-active' : ''} ${isMine ? 'is-mine' : ''}"
-            data-role-tab="${r.code}"
-            title="${escapeHtml(r.name)}: ${escapeHtml(r.focus)}${isMine ? ' (Asignado a tu usuario)' : ''}"
-          >
-            ${r.code} <sup class="filter-count">${countsByRole[r.code] || 0}</sup>
-          </button>
-        `;
-      }).join('')}
+      ${rolesVisibles
+        .map((r) => {
+          const isMine = misRoles.includes(r.code);
+          return `
+            <button
+              type="button"
+              class="role-pill-btn ${activeRole === r.code ? 'is-active' : ''} ${isMine ? 'is-mine' : ''}"
+              data-role-tab="${r.code}"
+              title="${escapeHtml(r.name)}: ${escapeHtml(r.focus)}${isMine ? ' (Asignado a tu usuario)' : ''}"
+            >
+              ${r.code} <sup class="filter-count">${countsByRole[r.code] || 0}</sup>
+            </button>
+          `;
+        })
+        .join('')}
+      ${
+        canConsolidate
+          ? `
+            <button
+              type="button"
+              class="role-pill-btn ${activeRole === 'TODOS' ? 'is-active' : ''}"
+              data-role-tab="TODOS"
+              title="Vista consolidada del equipo (reservada para GP, LT o Administrador)"
+            >
+              TODOS (CONSOLIDADO) <sup class="filter-count">${countsByRole.TODOS}</sup>
+            </button>
+          `
+          : ''
+      }
     </section>
 
     <!-- ROLE CONTEXT BANNER -->
@@ -273,18 +339,22 @@ function paintEvaluacionWorkspace(container, handlers) {
       <span class="mono-meta">
         ${
           activeRoleInfo
-            ? `PANEL ${activeRoleInfo.code} — ${escapeHtml(activeRoleInfo.name.toUpperCase())}: ${escapeHtml(activeRoleInfo.focus)}`
-            : `MOSTRANDO TODOS LOS APARTADOS DE ${escapeHtml(draftState.norma?.codigo || '')} · TUS ROLES EN ESTA ORG: ${misRoles.length ? misRoles.join(', ') : 'NINGUNO'}`
+            ? `MI PANEL ${activeRoleInfo.code} — ${escapeHtml(activeRoleInfo.name.toUpperCase())}: ${escapeHtml(activeRoleInfo.focus)}`
+            : `VISTA CONSOLIDADA DE ${escapeHtml(draftState.norma?.codigo || '')} · TUS ROLES EN ESTA ORG: ${misRoles.length ? misRoles.join(', ') : 'NINGUNO'}`
         }
       </span>
       <span class="mono-meta">
-        ${canEdit ? 'EDICIÓN HABILITADA (1 CLIC PARA MARCAR C / P / NC / NA)' : 'MODO SOLO LECTURA (CONSULTOR / CL)'}
+        ${
+          canConsolidate
+            ? 'PERMISOS: EDICIÓN + CONSOLIDACIÓN Y PUBLICACIÓN AL CLIENTE (GP/LT/ADMIN)'
+            : `PERMISOS: APORTA EN TUS ROLES (${misRoles.join(', ')}) EN BORRADOR · GP/LT PUBLICA AL CLIENTE`
+        }
       </span>
     </div>
 
     <!-- CHECKLIST APARTADOS E ÍTEMS -->
     <section class="checklist-body" id="checklist-items-stage">
-      ${renderApartadosHtml(activeRole, canEdit, misRoles)}
+      ${renderApartadosHtml(activeRole, canEdit, misRoles, canConsolidate)}
     </section>
 
     <!-- STICKY SAVE BAR -->
@@ -298,13 +368,17 @@ function paintEvaluacionWorkspace(container, handlers) {
           ${metricas.evaluados}/${metricas.totalItems} ÍTEMS EVALUADOS · ${metricas.porcentaje}% (${metricas.estado.toUpperCase()})
         </span>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         <button type="button" class="btn-secondary" id="btn-go-tablero">VER TABLERO M5 →</button>
         ${
           canEdit
             ? `
               <button type="button" class="btn-secondary" id="btn-save-draft">GUARDAR BORRADOR</button>
-              <button type="button" class="btn-primary" id="btn-save-close">CERRAR Y PUBLICAR CORTE →</button>
+              ${
+                canConsolidate
+                  ? `<button type="button" class="btn-primary" id="btn-save-close">CERRAR Y PUBLICAR CORTE AL CLIENTE →</button>`
+                  : `<span class="mono-meta" style="padding:0 6px;">PUBLICACIÓN RESERVADA A GP / LT</span>`
+              }
             `
             : ''
         }
@@ -347,7 +421,7 @@ function renderFormulaStripInner(metricas) {
   `;
 }
 
-function renderApartadosHtml(activeRole, canEdit, misRoles) {
+function renderApartadosHtml(activeRole, canEdit, misRoles, canConsolidate) {
   const blocks = [];
 
   for (const ap of draftState.apartados) {
@@ -381,7 +455,10 @@ function renderApartadosHtml(activeRole, canEdit, misRoles) {
     return `
       <div class="blueprint-frame">
         <p class="mono-kicker">SIN ÍTEMS PARA EL ROL ${escapeHtml(activeRole)}</p>
-        <p class="preview-prose">Esta parte de la norma no tiene ítems asignados específicamente al rol ${escapeHtml(activeRole)}. Cambia a la pestaña TODOS para revisar el checklist completo.</p>
+        <p class="preview-prose">
+          Esta parte de la norma no tiene ítems asignados específicamente al rol ${escapeHtml(activeRole)}.
+          ${canConsolidate ? 'Cambia a otra pestaña de rol o a TODOS (CONSOLIDADO) para revisar el checklist completo.' : 'Selecciona otra de tus pestañas de rol asignadas o elige el Perfil Básico (ISO/IEC 29110-5-1-2).'}
+        </p>
       </div>
     `;
   }
@@ -564,7 +641,7 @@ function renderItemCard(item, canEdit, misRoles) {
                 ${
                   itemEditable
                     ? `
-                      <div style="display:grid; grid-template-columns: 1.4fr 1fr auto; gap:8px; margin-top:8px;">
+                      <div class="ev-upload-row">
                         <input
                           type="url"
                           placeholder="https://github.com/... o enlace a documento"
@@ -576,7 +653,24 @@ function renderItemCard(item, canEdit, misRoles) {
                           data-ev-desc="${escapeHtml(item.id)}"
                         />
                         <button type="button" class="btn-inline" data-add-ev="${escapeHtml(item.id)}">
-                          + ADJUNTAR
+                          + ENLACE
+                        </button>
+                      </div>
+                      <div class="ev-upload-row ev-file-row">
+                        <input
+                          type="file"
+                          class="ev-file-input"
+                          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt,.csv,.xlsx,.md"
+                          data-ev-file="${escapeHtml(item.id)}"
+                          aria-label="Seleccionar archivo de evidencia para ${escapeHtml(item.codigo)}"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Descripción del archivo (opcional)"
+                          data-ev-file-desc="${escapeHtml(item.id)}"
+                        />
+                        <button type="button" class="btn-inline" data-upload-ev-file="${escapeHtml(item.id)}">
+                          ↑ SUBIR ARCHIVO
                         </button>
                       </div>
                     `
@@ -596,6 +690,7 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
   orgSelect?.addEventListener('change', (e) => {
     state.selectedOrgId = e.target.value;
     state.selectedEvaluacionId = null;
+    state.activeRoleFilter = null;
     renderEvaluacion(container, handlers);
   });
 
@@ -759,6 +854,99 @@ function wireEvaluacionEvents(container, handlers, canEdit, misRoles) {
       draftState.respuestasMap.set(itemId, cur);
       showToast('Evidencia agregada al borrador (recuerda Guardar).');
       paintEvaluacionWorkspace(container, handlers);
+    });
+  });
+
+  // Upload physical evidence file (RF-08: PDF/DOCX/PNG/etc.)
+  container.querySelectorAll('[data-upload-ev-file]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const itemId = btn.getAttribute('data-upload-ev-file');
+      const fileInput = container.querySelector(`[data-ev-file="${itemId}"]`);
+      const descInput = container.querySelector(`[data-ev-file-desc="${itemId}"]`);
+      const file = fileInput?.files?.[0];
+
+      if (!file) {
+        showToast('Selecciona un archivo (PDF, DOCX, PNG, JPG, XLSX, CSV o TXT) antes de subir.', true);
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('El archivo supera el límite de 5 MB.', true);
+        return;
+      }
+
+      const item = draftState.items.find((i) => i.id === itemId);
+      const elegibles = (item?.rolesVse || []).filter((r) => misRoles.includes(r));
+
+      try {
+        btn.disabled = true;
+        btn.textContent = 'SUBIENDO...';
+
+        const contenidoBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+          reader.readAsDataURL(file);
+        });
+
+        const uploadRes = await api.subirArchivoEvidencia(getToken(), {
+          nombre_archivo: file.name,
+          mime_type: file.type || undefined,
+          contenido_base64: contenidoBase64,
+          organizacion_id: state.selectedOrgId || undefined,
+        });
+
+        const archivo = uploadRes.archivo;
+        const descripcion = (descInput?.value || '').trim() || archivo.nombreArchivo;
+
+        const cur = draftState.respuestasMap.get(itemId) || {
+          itemId,
+          valor: 'P',
+          observacion: '',
+          accionMejora: '',
+          responsable: getUsuario()?.nombre || '',
+          estadoTrabajo: 'en_revision',
+          rolAportante: elegibles[0] || (item?.rolesVse || [])[0] || '',
+          evidencias: [],
+        };
+
+        if (draftState.evaluacionActualId && cur.id) {
+          const evRes = await api.adjuntarEvidencia(
+            getToken(),
+            draftState.evaluacionActualId,
+            {
+              respuesta_id: cur.id,
+              tipo: 'archivo',
+              ruta: archivo.ruta,
+              nombre_archivo: archivo.nombreArchivo,
+              descripcion,
+              rol_autor: cur.rolAportante || undefined,
+            },
+          );
+          cur.evidencias = [...(cur.evidencias || []), evRes.evidencia];
+          draftState.respuestasMap.set(itemId, cur);
+          showToast(`Archivo "${archivo.nombreArchivo}" adjuntado y guardado.`);
+        } else {
+          cur.evidencias = [
+            ...(cur.evidencias || []),
+            {
+              tipo: 'archivo',
+              ruta: archivo.ruta,
+              nombreArchivo: archivo.nombreArchivo,
+              descripcion,
+              version: 'v1.0',
+              rolAutor: cur.rolAportante || undefined,
+            },
+          ];
+          draftState.respuestasMap.set(itemId, cur);
+          showToast(`Archivo "${archivo.nombreArchivo}" cargado (recuerda Guardar borrador).`);
+        }
+
+        paintEvaluacionWorkspace(container, handlers);
+      } catch (err) {
+        showToast(err.message, true);
+        btn.disabled = false;
+        btn.textContent = '↑ SUBIR ARCHIVO';
+      }
     });
   });
 

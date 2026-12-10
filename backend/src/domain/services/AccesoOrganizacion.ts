@@ -29,3 +29,23 @@ export function usuarioTieneRolVseEnOrganizacion(
       asignacion.rolesVse.includes(rolVse),
   );
 }
+
+export function esConsultorCliente(usuario: UsuarioPerfil): boolean {
+  return usuario.rol === 'consultor';
+}
+
+export function puedeCerrarYPublicarEvaluacion(
+  usuario: UsuarioPerfil,
+  organizacionId: string,
+): boolean {
+  if (esAdministradorPlataforma(usuario)) {
+    return true;
+  }
+  if (usuario.rol !== 'evaluador') {
+    return false;
+  }
+  return (
+    usuarioTieneRolVseEnOrganizacion(usuario, organizacionId, 'GP') ||
+    usuarioTieneRolVseEnOrganizacion(usuario, organizacionId, 'LT')
+  );
+}

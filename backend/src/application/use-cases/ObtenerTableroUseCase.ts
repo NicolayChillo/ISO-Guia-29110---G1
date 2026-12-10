@@ -9,6 +9,8 @@ import {
   OrganizacionResumen,
   ResumenNormaTablero,
   ResumenProcesoTablero,
+  ResumenRolTablero,
+  RolVse,
   TableroOrganizacion,
   UsuarioPerfil,
   ValorRespuesta,
@@ -19,6 +21,7 @@ import {
 } from '../../domain/ports/repositories';
 import {
   esAdministradorPlataforma,
+  esConsultorCliente,
   usuarioPerteneceOrganizacion,
 } from '../../domain/services/AccesoOrganizacion';
 import { CalculadoraCumplimiento } from '../../domain/services/CalculadoraCumplimiento';
@@ -37,17 +40,42 @@ export class ObtenerTableroUseCase {
   ): Promise<TableroOrganizacion> {
     const targetId = IdentificadorUuid.create(rawTargetId, 'id').getValue();
 
-    const { organizacion, evaluaciones } = await this.resolverContextoTablero(targetId);
+    const { organizacion, evaluaciones, esConsultaDirectaEvaluacion } =
+      await this.resolverContextoTablero(targetId);
     this.asegurarAccesoOrganizacion(usuarioActual, organizacion.id);
-    const ultimasPorNorma = this.seleccionarUltimaEvaluacionPorNorma(evaluaciones);
+
+    // Regla del docente: el Cliente (CL / consultor) solo visualiza entregas publicadas (cerrada),
+    // nunca borradores internos de trabajo del equipo.
+    let evaluacionesVisibles = evaluaciones;
+    if (esConsultorCliente(usuarioActual)) {
+      if (
+        esConsultaDirectaEvaluacion &&
+        evaluaciones.some((ev) => ev.estadoCiclo !== 'cerrada')
+      ) {
+        throw new ForbiddenError(
+          'El cliente (CL) solo puede consultar entregas publicadas (estado cerrada).',
+        );
+      }
+      evaluacionesVisibles = evaluaciones.filter(
+        (ev) => ev.estadoCiclo === 'cerrada',
+      );
+    }
+
+    const ultimasPorNorma =
+      this.seleccionarUltimaEvaluacionPorNorma(evaluacionesVisibles);
 
     const porNorma: ResumenNormaTablero[] = [];
     const brechas: BrechaTablero[] = [];
     let acumuladoTotalItems = 0;
     const respuestasGlobales: Array<{ valor: ValorRespuesta | null }> = [];
+    const itemsEvaluadosPares: Array<{
+      items: ItemNormaCatalogo[];
+      evaluacion: EvaluacionConDetalles;
+    }> = [];
 
     for (const evaluacion of ultimasPorNorma) {
       const items = await this.normaRepository.listarItemsPorNorma(evaluacion.normaId);
+      itemsEvaluadosPares.push({ items, evaluacion });
       const totalItemsNorma =
         items.length > 0 ? items.length : evaluacion.respuestas.length;
 
@@ -80,10 +108,13 @@ export class ObtenerTableroUseCase {
       respuestas: respuestasGlobales,
     });
 
+    const porRolVse = this.calcularDesglosePorRolVse(itemsEvaluadosPares);
+
     return {
       organizacion,
       resumenGlobal,
       porNorma,
+      porRolVse,
       brechas,
     };
   }
@@ -106,13 +137,18 @@ export class ObtenerTableroUseCase {
   private async resolverContextoTablero(targetId: string): Promise<{
     organizacion: OrganizacionResumen;
     evaluaciones: EvaluacionConDetalles[];
+    esConsultaDirectaEvaluacion: boolean;
   }> {
     const orgDirecta = await this.evaluacionRepository.obtenerOrganizacionPorId(targetId);
     if (orgDirecta) {
       const evaluaciones = await this.evaluacionRepository.listarEvaluacionesPorOrganizacion(
         orgDirecta.id,
       );
-      return { organizacion: orgDirecta, evaluaciones };
+      return {
+        organizacion: orgDirecta,
+        evaluaciones,
+        esConsultaDirectaEvaluacion: false,
+      };
     }
 
     const evaluacionDirecta = await this.evaluacionRepository.obtenerEvaluacionPorId(targetId);
@@ -124,6 +160,7 @@ export class ObtenerTableroUseCase {
         return {
           organizacion: orgAsociada,
           evaluaciones: [evaluacionDirecta],
+          esConsultaDirectaEvaluacion: true,
         };
       }
     }
@@ -189,6 +226,57 @@ export class ObtenerTableroUseCase {
         totalItems: metricas.totalItems,
         aplicables: metricas.aplicables,
         evaluados: metricas.evaluados,
+      });
+    }
+
+    return resultado;
+  }
+
+  private calcularDesglosePorRolVse(
+    pares: Array<{ items: ItemNormaCatalogo[]; evaluacion: EvaluacionConDetalles }>,
+  ): ResumenRolTablero[] {
+    const rolesEquipo: RolVse[] = ['GP', 'LT', 'AN', 'DIS', 'PR', 'ET'];
+    const resultado: ResumenRolTablero[] = [];
+
+    for (const rol of rolesEquipo) {
+      let totalItems = 0;
+      let aportesDirectos = 0;
+      const respuestasDelRol: Array<{ valor: ValorRespuesta | null }> = [];
+
+      for (const { items, evaluacion } of pares) {
+        const respMap = new Map(evaluacion.respuestas.map((r) => [r.itemId, r]));
+        const itemsRol = items.filter((it) => it.rolesVse.includes(rol));
+        totalItems += itemsRol.length;
+
+        for (const it of itemsRol) {
+          const resp = respMap.get(it.id);
+          if (resp) {
+            respuestasDelRol.push({ valor: resp.valor });
+          }
+        }
+
+        for (const resp of evaluacion.respuestas) {
+          if (resp.rolAportante === rol && resp.valor) {
+            aportesDirectos += 1;
+          }
+        }
+      }
+
+      const metricas = this.calculadora.calcular({
+        totalItems,
+        respuestas: respuestasDelRol,
+      });
+
+      resultado.push({
+        rol,
+        totalItems: metricas.totalItems,
+        evaluados: metricas.evaluados,
+        aportesDirectos,
+        cumple: metricas.cumple,
+        parcial: metricas.parcial,
+        noCumple: metricas.noCumple,
+        porcentaje: metricas.porcentaje,
+        estado: metricas.estado,
       });
     }
 

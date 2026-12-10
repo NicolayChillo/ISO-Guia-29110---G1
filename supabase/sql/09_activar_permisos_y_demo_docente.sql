@@ -93,6 +93,10 @@ BEGIN
       'docente@espe.edu.ec',
       'admin@espe.edu.ec',
       'evaluador@espe.edu.ec',
+      'gp@espe.edu.ec',
+      'lt@espe.edu.ec',
+      'pr@espe.edu.ec',
+      'et@espe.edu.ec',
       'cliente@fincajirah.ec'
     )
   LOOP
@@ -107,7 +111,9 @@ BEGIN
         ELSE 'evaluador'
       END,
       CASE
-        WHEN LOWER(u.email) = 'evaluador@espe.edu.ec' THEN 'PR'
+        WHEN LOWER(u.email) IN ('evaluador@espe.edu.ec', 'pr@espe.edu.ec') THEN 'PR'
+        WHEN LOWER(u.email) = 'lt@espe.edu.ec' THEN 'LT'
+        WHEN LOWER(u.email) = 'et@espe.edu.ec' THEN 'ET'
         WHEN LOWER(u.email) = 'cliente@fincajirah.ec' THEN 'CL'
         ELSE 'GP'
       END,
@@ -132,6 +138,30 @@ BEGIN
       VALUES
         (v_finca_id, u.id, ARRAY['GP','LT','AN','DIS','PR','ET']),
         (v_turno_id, u.id, ARRAY['AN','PR','ET'])
+      ON CONFLICT (organizacion_id, usuario_id) DO UPDATE SET roles_vse = EXCLUDED.roles_vse;
+    ELSIF LOWER(u.email) = 'gp@espe.edu.ec' THEN
+      INSERT INTO public.organizacion_usuario (organizacion_id, usuario_id, roles_vse)
+      VALUES
+        (v_finca_id, u.id, ARRAY['GP','AN']),
+        (v_turno_id, u.id, ARRAY['GP','AN'])
+      ON CONFLICT (organizacion_id, usuario_id) DO UPDATE SET roles_vse = EXCLUDED.roles_vse;
+    ELSIF LOWER(u.email) = 'lt@espe.edu.ec' THEN
+      INSERT INTO public.organizacion_usuario (organizacion_id, usuario_id, roles_vse)
+      VALUES
+        (v_finca_id, u.id, ARRAY['LT','DIS']),
+        (v_turno_id, u.id, ARRAY['LT','DIS'])
+      ON CONFLICT (organizacion_id, usuario_id) DO UPDATE SET roles_vse = EXCLUDED.roles_vse;
+    ELSIF LOWER(u.email) = 'pr@espe.edu.ec' THEN
+      INSERT INTO public.organizacion_usuario (organizacion_id, usuario_id, roles_vse)
+      VALUES
+        (v_finca_id, u.id, ARRAY['PR','ET']),
+        (v_turno_id, u.id, ARRAY['PR','ET'])
+      ON CONFLICT (organizacion_id, usuario_id) DO UPDATE SET roles_vse = EXCLUDED.roles_vse;
+    ELSIF LOWER(u.email) = 'et@espe.edu.ec' THEN
+      INSERT INTO public.organizacion_usuario (organizacion_id, usuario_id, roles_vse)
+      VALUES
+        (v_finca_id, u.id, ARRAY['ET','PR']),
+        (v_turno_id, u.id, ARRAY['ET','PR'])
       ON CONFLICT (organizacion_id, usuario_id) DO UPDATE SET roles_vse = EXCLUDED.roles_vse;
     ELSIF LOWER(u.email) = 'cliente@fincajirah.ec' THEN
       INSERT INTO public.organizacion_usuario (organizacion_id, usuario_id, roles_vse)

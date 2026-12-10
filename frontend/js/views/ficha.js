@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { api } from '../api.js';
-import { state } from '../state.js';
+import { esCliente, state } from '../state.js';
 import {
   escapeHtml,
   formatAccesoBadge,
@@ -51,7 +51,7 @@ export async function renderFicha(container, normaId, handlers) {
             CONSULTAR NORMA ↗
           </a>
           <button type="button" id="ficha-eval-top-btn" class="btn-primary" style="min-height:36px;">
-            EVALUAR NORMA (M4) →
+            ${esCliente() ? 'VER TABLERO (M5) →' : 'EVALUAR NORMA (M4) →'}
           </button>
         </div>
       </div>
@@ -183,7 +183,7 @@ export async function renderFicha(container, normaId, handlers) {
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
               <h2 class="editorial-h2" style="margin:0;">06 · ESTRUCTURA DE LA LISTA DE VERIFICACIÓN (${totalItems} ÍTEMS)</h2>
               <button type="button" id="ficha-eval-bottom-btn" class="btn-primary">
-                EVALUAR ESTA NORMA AHORA →
+                ${esCliente() ? 'VER TABLERO PUBLICADO (M5) →' : 'EVALUAR ESTA NORMA AHORA →'}
               </button>
             </div>
 
@@ -234,10 +234,12 @@ export async function renderFicha(container, normaId, handlers) {
       handlers.navigate('biblioteca');
     });
     container.querySelector('#ficha-eval-top-btn')?.addEventListener('click', () => {
-      handlers.openEvaluacionConNorma(norma.id);
+      if (esCliente()) handlers.navigate('tablero');
+      else handlers.openEvaluacionConNorma(norma.id);
     });
     container.querySelector('#ficha-eval-bottom-btn')?.addEventListener('click', () => {
-      handlers.openEvaluacionConNorma(norma.id);
+      if (esCliente()) handlers.navigate('tablero');
+      else handlers.openEvaluacionConNorma(norma.id);
     });
     if (prevNorma) {
       container.querySelector('#pager-prev')?.addEventListener('click', () => {

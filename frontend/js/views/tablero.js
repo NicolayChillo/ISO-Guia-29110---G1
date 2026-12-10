@@ -8,6 +8,7 @@ import {
   escapeHtml,
   estadoBadgeClass,
   formatFecha,
+  ROLES_VSE,
   safeHref,
   showToast,
 } from '../utils.js';
@@ -129,7 +130,11 @@ export async function renderTablero(container, handlers) {
             <span class="mono-kicker">PERFIL OBJETIVO VSE</span>
             <strong style="font-size:16px; margin-top:4px;">${escapeHtml(tablero.organizacion.perfilObjetivo)}</strong>
             <span class="mono-meta">
-              ${esCliente ? 'VISTA CLIENTE (CL) · SOLO LECTURA' : `SESIÓN ${escapeHtml(usuario.rol.toUpperCase())}`}
+              ${
+                esCliente
+                  ? 'VISTA CLIENTE (CL) · SOLO CORTES PUBLICADOS (CERRADA)'
+                  : `SESIÓN ${escapeHtml(usuario.rol.toUpperCase())} · INCLUYE BORRADORES Y CORTES PUBLICADOS`
+              }
             </span>
           </div>
 
@@ -215,6 +220,32 @@ export async function renderTablero(container, handlers) {
             </div>
           </div>
         </section>
+
+        <!-- GRÁFICO 04 (LÍNEA DE TIEMPO) + GRÁFICO 05 (APORTES POR ROL VSE) -->
+        <section class="charts-grid-2" aria-label="Línea de tiempo y aportes por rol VSE">
+          <div class="chart-panel">
+            <div>
+              <span class="mono-kicker">GRÁFICO 04 · LÍNEA DE TIEMPO (RF-14)</span>
+              <h2 style="margin:2px 0 0; font-size:16px;">Evolución del cumplimiento entre cortes (%)</h2>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-timeline" aria-label="Línea de tiempo de evolución entre cortes"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div>
+              <span class="mono-kicker">GRÁFICO 05 · APORTES DEL EQUIPO POR ROL VSE</span>
+              <h2 style="margin:2px 0 0; font-size:16px;">Cumplimiento por rol ISO/IEC 29110 (GP · LT · AN · DIS · PR · ET)</h2>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-roles-vse" aria-label="Avance y aportes por rol VSE"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESUMEN VISUAL DE APORTES POR ROL VSE -->
+        ${renderResumenRolesHtml(tablero.porRolVse || [])}
 
         <!-- AVANCE POR NORMA Y DESCARGA DE REPORTES (M5 + M6) -->
         <section class="section-block">
@@ -497,8 +528,8 @@ export async function renderTablero(container, handlers) {
       });
     });
 
-    // Render Chart.js charts
-    renderDashboardCharts(tablero);
+    // Render Chart.js charts (incluye línea de tiempo y aportes por rol VSE)
+    renderDashboardCharts(tablero, historial);
   } catch (err) {
     container.innerHTML = `
       <div class="loading-frame">
@@ -511,7 +542,50 @@ export async function renderTablero(container, handlers) {
   }
 }
 
-function renderDashboardCharts(tablero) {
+function renderResumenRolesHtml(porRolVse) {
+  if (!Array.isArray(porRolVse) || porRolVse.length === 0) return '';
+  const nombresRol = new Map(ROLES_VSE.map((r) => [r.code, r.name]));
+
+  return `
+    <section class="section-block" aria-label="Resumen de aportes por rol VSE">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="mono-kicker">TRABAJO COLABORATIVO POR ROL ISO/IEC 29110</span>
+          <h2 style="margin:2px 0 0; font-size:20px; letter-spacing:-0.02em;">Aportes del Equipo por Rol VSE</h2>
+        </div>
+        <span class="mono-meta">CADA INTEGRANTE APORTA SUS EVIDENCIAS EN M4 · GP/LT CONSOLIDA Y PUBLICA AL CLIENTE</span>
+      </div>
+
+      <div class="role-contrib-grid">
+        ${porRolVse
+          .map(
+            (r) => `
+              <div class="role-contrib-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span class="row-code">${escapeHtml(r.rol)}</span>
+                  <span class="status-badge ${estadoBadgeClass(r.estado)}">${escapeHtml(r.estado)}</span>
+                </div>
+                <div class="mono-meta" style="margin-top:2px;">${escapeHtml(nombresRol.get(r.rol) || r.rol)}</div>
+                <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:8px;">
+                  <strong style="font-size:22px; letter-spacing:-0.03em;">${r.porcentaje.toFixed(1)}%</strong>
+                  <span class="mono-meta">${r.evaluados}/${r.totalItems} ítems</span>
+                </div>
+                <div class="role-progress-track" aria-hidden="true">
+                  <div class="role-progress-fill" style="width:${Math.min(100, Math.max(0, r.porcentaje))}%;"></div>
+                </div>
+                <div class="mono-meta" style="margin-top:6px;">
+                  C:${r.cumple} · P:${r.parcial} · NC:${r.noCumple} · Aportes: <strong>${r.aportesDirectos}</strong>
+                </div>
+              </div>
+            `,
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderDashboardCharts(tablero, historial = []) {
   if (typeof window.Chart === 'undefined') return;
   const pal = getChartPalette();
   const monoFont = { family: '"IBM Plex Mono", monospace', size: 10 };
@@ -638,6 +712,109 @@ function renderDashboardCharts(tablero) {
             legend: {
               position: 'bottom',
               labels: { color: pal.ink, font: monoFont, boxWidth: 10 },
+            },
+          },
+        },
+      }),
+    );
+  }
+
+  // 4. Línea de Tiempo de evolución entre cortes (RF-14)
+  const ctxTimeline = document.getElementById('chart-timeline');
+  if (ctxTimeline) {
+    const cronologico = [...historial].sort(
+      (a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime(),
+    );
+    const labels = cronologico.map(
+      (ev, idx) =>
+        `Corte #${idx + 1} · ${formatFecha(ev.fecha)} (${ev.normaCodigo.replace('ISO/IEC ', '')})`,
+    );
+    const values = cronologico.map((ev) => ev.porcentaje);
+
+    activeCharts.push(
+      new window.Chart(ctxTimeline, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['Sin cortes'],
+          datasets: [
+            {
+              label: 'Cumplimiento (%)',
+              data: values.length ? values : [0],
+              borderColor: pal.ok,
+              backgroundColor:
+                state.theme === 'dark'
+                  ? 'rgba(52, 211, 153, 0.16)'
+                  : 'rgba(29, 155, 73, 0.14)',
+              borderWidth: 2,
+              pointRadius: 4,
+              pointBackgroundColor: pal.ink,
+              pointBorderColor: pal.ok,
+              fill: true,
+              tension: 0.2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { color: pal.muted, font: monoFont },
+              grid: { color: pal.grid },
+            },
+            x: {
+              ticks: { color: pal.ink, font: monoFont, maxRotation: 25 },
+              grid: { display: false },
+            },
+          },
+        },
+      }),
+    );
+  }
+
+  // 5. Cumplimiento y aportes por rol VSE (GP, LT, AN, DIS, PR, ET)
+  const ctxRoles = document.getElementById('chart-roles-vse');
+  if (ctxRoles) {
+    const rolesData = Array.isArray(tablero.porRolVse) ? tablero.porRolVse : [];
+    const labels = rolesData.map((r) => `${r.rol} (${r.aportesDirectos} ap.)`);
+    const values = rolesData.map((r) => r.porcentaje);
+
+    activeCharts.push(
+      new window.Chart(ctxRoles, {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['GP', 'LT', 'AN', 'DIS', 'PR', 'ET'],
+          datasets: [
+            {
+              label: 'Cumplimiento por rol (%)',
+              data: values.length ? values : [0, 0, 0, 0, 0, 0],
+              backgroundColor: values.map((v) =>
+                v >= 80 ? pal.ok : v >= 40 ? pal.warn : pal.err,
+              ),
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: { color: pal.muted, font: monoFont },
+              grid: { color: pal.grid },
+            },
+            y: {
+              ticks: { color: pal.ink, font: monoFont },
+              grid: { display: false },
             },
           },
         },

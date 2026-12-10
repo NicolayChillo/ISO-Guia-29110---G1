@@ -287,6 +287,7 @@ describe('Endpoints base API REST + Auth (ISO-05)', () => {
       .send({
         organizacion_id: ORG_ID,
         norma_id: NORMA_ID,
+        estado_ciclo: 'cerrada',
         respuestas: [
           {
             item_id: ITEM_GP1,

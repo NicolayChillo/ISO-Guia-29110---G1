@@ -431,4 +431,6 @@ FodyWeavers.xsd
 !.env.example
 env
 codex-skills-starter/
+backend/.local-data.json
+backend/.local-evidencias/
 

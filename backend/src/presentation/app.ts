@@ -22,6 +22,7 @@ import { CalculadoraCumplimiento } from '../domain/services/CalculadoraCumplimie
 import { LocalSeedStore } from '../infrastructure/local/LocalSeedStore';
 import { CsvReportGenerator } from '../infrastructure/reportes/CsvReportGenerator';
 import { ExcelReportGenerator } from '../infrastructure/reportes/ExcelReportGenerator';
+import { EvidenciaStorageService } from '../infrastructure/storage/EvidenciaStorageService';
 import { loadEnvConfig } from '../infrastructure/supabase/env';
 import { SupabaseAdminRepository } from '../infrastructure/supabase/SupabaseAdminRepository';
 import { SupabaseAuthGateway } from '../infrastructure/supabase/SupabaseAuthGateway';
@@ -35,6 +36,7 @@ export interface AppDependencies {
   normaRepository: INormaRepository;
   evaluacionRepository: IEvaluacionRepository;
   adminRepository: IAdminRepository;
+  evidenciaStorageService: EvidenciaStorageService;
 }
 
 export function createApp(overrides: Partial<AppDependencies> = {}): Express {
@@ -100,6 +102,8 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     generadorXlsx,
     generadorCsv,
   );
+  const evidenciaStorageService =
+    overrides.evidenciaStorageService ?? new EvidenciaStorageService(envConfig);
 
   const app = express();
   app.use(
@@ -123,7 +127,7 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '8mb' }));
 
   const router = createApiRouter({
     authGateway,
@@ -137,6 +141,7 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
     obtenerTableroUseCase,
     calcularCumplimientoUseCase,
     exportarReporteUseCase,
+    evidenciaStorageService,
     dataSourceMode: envConfig.dataSource,
   });
 

@@ -302,9 +302,22 @@ export interface BrechaTablero {
   fecha: string;
 }
 
+export interface ResumenRolTablero {
+  rol: RolVse;
+  totalItems: number;
+  evaluados: number;
+  aportesDirectos: number;
+  cumple: number;
+  parcial: number;
+  noCumple: number;
+  porcentaje: number;
+  estado: EstadoAplicacion;
+}
+
 export interface TableroOrganizacion {
   organizacion: OrganizacionResumen;
   resumenGlobal: ResultadoCumplimiento;
   porNorma: ResumenNormaTablero[];
+  porRolVse?: ResumenRolTablero[];
   brechas: BrechaTablero[];
 }
