@@ -92,6 +92,7 @@ export interface FiltroNormas {
 
 export interface ItemNormaCatalogo {
   id: string;
+  apartadoId?: string;
   codigo: string;
   enunciado: string;
   productoEsperado: string | null;
@@ -100,6 +101,83 @@ export interface ItemNormaCatalogo {
   apartadoCodigo: string;
   apartadoNombre: string;
   proceso: string;
+  orden?: number;
+}
+
+export interface ApartadoCatalogo {
+  id: string;
+  normaId: string;
+  codigo: string;
+  proceso: string;
+  nombre: string;
+  descripcion: string | null;
+  orden: number;
+}
+
+export interface UsuarioAdminDetalle extends UsuarioPerfil {
+  activo: boolean;
+  createdAt?: string;
+}
+
+export interface GuardarFamiliaInput {
+  codigo: string;
+  nombre: string;
+  descripcion?: string | null;
+}
+
+export interface GuardarNormaInput {
+  familiaId: string;
+  codigo: string;
+  titulo: string;
+  edicion: string;
+  tipo: TipoDocumentoNorma;
+  proposito?: string | null;
+  audiencia: string;
+  introduccion: string;
+  contenidoPrincipal?: string | null;
+  perfilesRelacionados?: string | null;
+  normasVinculadas?: string | null;
+  fuentesConsultadas?: string | null;
+  enlaceOficial: string;
+  tipoAcceso: TipoAccesoNorma;
+  orden?: number;
+}
+
+export interface GuardarApartadoInput {
+  normaId: string;
+  codigo: string;
+  proceso?: string | null;
+  nombre: string;
+  descripcion?: string | null;
+  orden?: number;
+}
+
+export interface GuardarItemInput {
+  apartadoId: string;
+  codigo: string;
+  enunciado: string;
+  productoEsperado?: string | null;
+  rolResponsable: string;
+  rolesVse: RolVse[];
+  orden?: number;
+}
+
+export interface CrearUsuarioAdminInput {
+  nombre: string;
+  correo: string;
+  password: string;
+  rol: RolPlataforma;
+  rolVsePredeterminado?: RolVse | null;
+  organizaciones?: AsignacionOrganizacionRol[];
+}
+
+export interface ActualizarUsuarioAdminInput {
+  nombre?: string;
+  password?: string;
+  rol?: RolPlataforma;
+  rolVsePredeterminado?: RolVse | null;
+  activo?: boolean;
+  organizaciones?: AsignacionOrganizacionRol[];
 }
 
 export interface OrganizacionResumen {
