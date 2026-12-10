@@ -44,10 +44,10 @@ export function renderMapa(container, handlers) {
   container.innerHTML = `
     <section class="record-bar">
       <div>
-        <span class="mono-kicker">FIG. 02 · ARQUITECTURA DOCUMENTAL POR AUDIENCIA (RF-03)</span>
+        <span class="mono-kicker">ARQUITECTURA DOCUMENTAL POR AUDIENCIA</span>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <span class="mono-meta">HAZ CLIC EN CUALQUIER NODO PARA ABRIR SU FICHA (M2)</span>
+        <span class="mono-meta">HAZ CLIC EN CUALQUIER NODO PARA ABRIR SU FICHA</span>
         <button type="button" class="btn-inline" id="mapa-to-index">VER ÍNDICE LINEAL →</button>
       </div>
     </section>

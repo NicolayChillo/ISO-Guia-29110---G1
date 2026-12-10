@@ -51,7 +51,7 @@ export async function renderFicha(container, normaId, handlers) {
             CONSULTAR NORMA ↗
           </a>
           <button type="button" id="ficha-eval-top-btn" class="btn-primary" style="min-height:36px;">
-            ${esCliente() ? 'VER TABLERO (M5) →' : 'EVALUAR NORMA (M4) →'}
+            ${esCliente() ? 'VER TABLERO →' : 'EVALUAR NORMA →'}
           </button>
         </div>
       </div>
@@ -65,7 +65,7 @@ export async function renderFicha(container, normaId, handlers) {
             <a class="toc-link" href="#sec-intro">02 · INTRODUCCIÓN DEL EQUIPO</a>
             <a class="toc-link" href="#sec-contenido">03 · CONTENIDO PRINCIPAL</a>
             <a class="toc-link" href="#sec-vinculos">04 · PERFILES Y NORMAS VINCULADAS</a>
-            <a class="toc-link" href="#sec-acceso">05 · ACCESO OFICIAL (M3)</a>
+            <a class="toc-link" href="#sec-acceso">05 · ACCESO OFICIAL</a>
             <a class="toc-link" href="#sec-checklist">06 · LISTA DE VERIFICACIÓN (${totalItems})</a>
           </div>
         </aside>
@@ -108,7 +108,7 @@ export async function renderFicha(container, normaId, handlers) {
           </section>
 
           <section id="sec-intro" class="editorial-section">
-            <h2 class="editorial-h2">02 · INTRODUCCIÓN REDACTADA POR EL EQUIPO (RF-02)</h2>
+            <h2 class="editorial-h2">02 · INTRODUCCIÓN Y CONTEXTO</h2>
             <p class="editorial-text">${escapeHtml(norma.introduccion)}</p>
             <p class="mono-meta" style="margin-top:12px;">
               FUENTE CONSULTADA: ${escapeHtml(norma.fuentesConsultadas || 'Catálogo oficial ISO/IEC 29110')}
@@ -136,7 +136,7 @@ export async function renderFicha(container, normaId, handlers) {
 
           <!-- M3: ACCESO AL DOCUMENTO OFICIAL -->
           <section id="sec-acceso" class="editorial-section">
-            <h2 class="editorial-h2">05 · ACCESO AL DOCUMENTO OFICIAL (M3 · RF-04)</h2>
+            <h2 class="editorial-h2">05 · ACCESO AL DOCUMENTO OFICIAL</h2>
             <div class="m3-access-panel">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
                 <div>
@@ -172,7 +172,7 @@ export async function renderFicha(container, normaId, handlers) {
               </div>
 
               <p class="copyright-note">
-                DERECHOS DE AUTOR ISO/IEC (§ 4.7): Este sistema no almacena ni redistribuye copias de documentos protegidos por derechos de autor.
+                DERECHOS DE AUTOR ISO/IEC: Este sistema no almacena ni redistribuye copias de documentos protegidos por derechos de autor.
                 Los documentos gratuitos enlazan directamente a ISO Publicly Available Standards; las normas de pago dirigen a su ficha oficial en el catálogo de ISO.
               </p>
             </div>
@@ -183,7 +183,7 @@ export async function renderFicha(container, normaId, handlers) {
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
               <h2 class="editorial-h2" style="margin:0;">06 · ESTRUCTURA DE LA LISTA DE VERIFICACIÓN (${totalItems} ÍTEMS)</h2>
               <button type="button" id="ficha-eval-bottom-btn" class="btn-primary">
-                ${esCliente() ? 'VER TABLERO PUBLICADO (M5) →' : 'EVALUAR ESTA NORMA AHORA →'}
+                ${esCliente() ? 'VER TABLERO PUBLICADO →' : 'EVALUAR ESTA NORMA AHORA →'}
               </button>
             </div>
 

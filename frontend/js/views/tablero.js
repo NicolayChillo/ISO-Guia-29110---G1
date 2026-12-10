@@ -52,13 +52,13 @@ export async function renderTablero(container, handlers) {
           <span class="crosshair tr" aria-hidden="true">+</span>
           <span class="crosshair bl" aria-hidden="true">+</span>
           <span class="crosshair br" aria-hidden="true">+</span>
-          <p class="mono-kicker">M5 · TABLERO DE ESTADO DE APLICACIÓN (CL / CONSULTOR)</p>
+          <p class="mono-kicker">TABLERO DE ESTADO DE APLICACIÓN (CL / CONSULTOR)</p>
           <h1 style="margin:4px 0 0; font-size:30px; letter-spacing:-0.03em; text-transform:uppercase;">
             INICIA SESIÓN PARA VER EL TABLERO
           </h1>
           <p class="preview-prose">
             Consulta el porcentaje de cumplimiento, el estado automático de cada norma, los gráficos de avance
-            GP/IS, la lista de brechas y la exportación oficial a Excel/CSV (M6).
+            GP/IS, la lista de brechas y la exportación oficial a Excel y CSV.
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn-primary" id="m5-open-login">INICIAR SESIÓN →</button>
@@ -74,7 +74,7 @@ export async function renderTablero(container, handlers) {
 
   container.innerHTML = `
     <div class="loading-frame">
-      <p class="mono-kicker">CALCULANDO TABLERO DE CUMPLIMIENTO (M5)...</p>
+      <p class="mono-kicker">CALCULANDO TABLERO DE CUMPLIMIENTO...</p>
     </div>
   `;
 
@@ -93,8 +93,8 @@ export async function renderTablero(container, handlers) {
       container.innerHTML = `
         <div class="loading-frame">
           <p class="mono-kicker">SIN ORGANIZACIONES ASIGNADAS</p>
-          <p class="preview-prose" style="margin:12px 0;">Registra una organización desde el módulo M4 para visualizar su tablero.</p>
-          <button type="button" class="btn-primary" id="m5-go-m4">IR A CHECKLIST M4 →</button>
+          <p class="preview-prose" style="margin:12px 0;">Registra una organización desde el Checklist para visualizar su tablero.</p>
+          <button type="button" class="btn-primary" id="m5-go-m4">IR A CHECKLIST →</button>
         </div>
       `;
       container.querySelector('#m5-go-m4')?.addEventListener('click', () => handlers.navigate('evaluar'));
@@ -139,7 +139,7 @@ export async function renderTablero(container, handlers) {
           </div>
 
           <div class="workspace-cell" style="justify-content:center;">
-            <span class="mono-kicker">EXPORTACIÓN OFICIAL (M6 · RF-13)</span>
+            <span class="mono-kicker">EXPORTACIÓN DE REPORTES</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
               ${
                 tablero.porNorma.length > 0
@@ -162,14 +162,14 @@ export async function renderTablero(container, handlers) {
           <div class="kpi-box">
             <span class="mono-kicker">CUMPLIMIENTO GLOBAL</span>
             <span class="kpi-value">${g.porcentaje.toFixed(1)}%</span>
-            <span class="mono-meta">FÓRMULA OFICIAL § 4.5</span>
+            <span class="mono-meta">CÁLCULO PONDERADO</span>
           </div>
           <div class="kpi-box">
             <span class="mono-kicker">ESTADO AUTOMÁTICO</span>
             <div style="margin-top:4px;">
               <span class="status-badge ${estadoBadgeClass(g.estado)}">${escapeHtml(g.estado)}</span>
             </div>
-            <span class="mono-meta">TABLA 4 · CONVENCIÓN ACADÉMICA</span>
+            <span class="mono-meta">CONVENCIÓN DE AUTOEVALUACIÓN</span>
           </div>
           <div class="kpi-box">
             <span class="mono-kicker">NORMAS EVALUADAS</span>
@@ -184,7 +184,7 @@ export async function renderTablero(container, handlers) {
           <div class="kpi-box">
             <span class="mono-kicker">BRECHAS PENDIENTES</span>
             <span class="kpi-value" style="color:${tablero.brechas.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'};">${tablero.brechas.length}</span>
-            <span class="mono-meta">ÍTEMS NC + P (RF-12)</span>
+            <span class="mono-meta">ÍTEMS NC + P</span>
           </div>
         </section>
 
@@ -202,7 +202,7 @@ export async function renderTablero(container, handlers) {
 
           <div class="chart-panel">
             <div>
-              <span class="mono-kicker">GRÁFICO 02 · POR PROCESO (RF-09)</span>
+              <span class="mono-kicker">GRÁFICO 02 · POR PROCESO</span>
               <h2 style="margin:2px 0 0; font-size:16px;">Desglose GP / IS / VER (%)</h2>
             </div>
             <div class="chart-canvas-wrap">
@@ -225,7 +225,7 @@ export async function renderTablero(container, handlers) {
         <section class="charts-grid-2" aria-label="Línea de tiempo y aportes por rol VSE">
           <div class="chart-panel">
             <div>
-              <span class="mono-kicker">GRÁFICO 04 · LÍNEA DE TIEMPO (RF-14)</span>
+              <span class="mono-kicker">GRÁFICO 04 · LÍNEA DE TIEMPO</span>
               <h2 style="margin:2px 0 0; font-size:16px;">Evolución del cumplimiento entre cortes (%)</h2>
             </div>
             <div class="chart-canvas-wrap">
@@ -254,7 +254,7 @@ export async function renderTablero(container, handlers) {
               <span class="mono-kicker">ESTADO POR NORMA EVALUADA</span>
               <h2 style="margin:2px 0 0; font-size:20px; letter-spacing:-0.02em;">Resumen y Reportes Exportables</h2>
             </div>
-            <span class="mono-meta">Nota (Tabla 4): Los rangos son una convención académica de autoevaluación; no sustituyen certificación acreditada.</span>
+            <span class="mono-meta">Nota: Los rangos son una convención de autoevaluación y no sustituyen una certificación acreditada.</span>
           </div>
 
           ${
@@ -317,7 +317,7 @@ export async function renderTablero(container, handlers) {
         <section class="section-block">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
             <div>
-              <span class="mono-kicker">RF-12 · BRECHAS DETECTADAS (NO CUMPLE Y CUMPLE PARCIALMENTE)</span>
+              <span class="mono-kicker">BRECHAS DETECTADAS (NO CUMPLE Y CUMPLE PARCIALMENTE)</span>
               <h2 style="margin:2px 0 0; font-size:20px; letter-spacing:-0.02em;">Plan de Mejora Pendiente (${tablero.brechas.length})</h2>
             </div>
           </div>
@@ -369,7 +369,7 @@ export async function renderTablero(container, handlers) {
 
         <!-- HISTORIAL / LÍNEA DE TIEMPO DE CORTES (RF-14) -->
         <section class="section-block" style="border-bottom:0;">
-          <span class="mono-kicker">RF-14 · EVOLUCIÓN EN EL TIEMPO</span>
+          <span class="mono-kicker">EVOLUCIÓN EN EL TIEMPO</span>
           <h2 style="margin:2px 0 14px; font-size:20px; letter-spacing:-0.02em;">Historial de Cortes y Entregas (${historial.length})</h2>
 
           ${
@@ -521,7 +521,7 @@ export async function renderTablero(container, handlers) {
           panel.querySelector('#close-inspector')?.addEventListener('click', () => {
             panel.hidden = true;
           });
-          panel.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
+          panel.scrollIntoView({ behavior: 'smooth' });
         } catch (err) {
           panel.innerHTML = `<p class="form-error">${escapeHtml(err.message)}</p>`;
         }
@@ -533,7 +533,7 @@ export async function renderTablero(container, handlers) {
   } catch (err) {
     container.innerHTML = `
       <div class="loading-frame">
-        <p class="mono-kicker">ERROR AL CARGAR TABLERO M5</p>
+        <p class="mono-kicker">ERROR AL CARGAR EL TABLERO</p>
         <p class="preview-prose" style="margin:12px 0;">${escapeHtml(err.message)}</p>
         <button type="button" class="btn-secondary" id="m5-retry">REINTENTAR</button>
       </div>
@@ -553,7 +553,7 @@ function renderResumenRolesHtml(porRolVse) {
           <span class="mono-kicker">TRABAJO COLABORATIVO POR ROL ISO/IEC 29110</span>
           <h2 style="margin:2px 0 0; font-size:20px; letter-spacing:-0.02em;">Aportes del Equipo por Rol VSE</h2>
         </div>
-        <span class="mono-meta">CADA INTEGRANTE APORTA SUS EVIDENCIAS EN M4 · GP/LT CONSOLIDA Y PUBLICA AL CLIENTE</span>
+        <span class="mono-meta">CADA INTEGRANTE APORTA SUS EVIDENCIAS EN EL CHECKLIST · GP/LT CONSOLIDA Y PUBLICA AL CLIENTE</span>
       </div>
 
       <div class="role-contrib-grid">

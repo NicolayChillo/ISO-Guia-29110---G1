@@ -11,6 +11,91 @@ import {
   TIPOS_DOCUMENTO,
 } from '../utils.js';
 
+let activeTypewriterRunId = 0;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function runPreviewTypewriter(slotEl, norma) {
+  if (!slotEl || !norma) return;
+  const runId = ++activeTypewriterRunId;
+
+  const tipoInfo = TIPOS_DOCUMENTO[norma.tipo] || { short: norma.tipo };
+  const badge = formatAccesoBadge(norma);
+
+  const targets = [
+    {
+      el: slotEl.querySelector('[data-tw="code"]'),
+      text: `${norma.codigo} · ${tipoInfo.short}`,
+      step: 1,
+      delay: 14,
+    },
+    {
+      el: slotEl.querySelector('[data-tw="title"]'),
+      text: norma.titulo || '',
+      step: 1,
+      delay: 17,
+    },
+    {
+      el: slotEl.querySelector('[data-tw="prose"]'),
+      text: norma.introduccion || '',
+      step: 2,
+      delay: 14,
+    },
+    {
+      el: slotEl.querySelector('[data-tw="edicion"]'),
+      text: norma.edicion || '',
+      step: 2,
+      delay: 15,
+    },
+    {
+      el: slotEl.querySelector('[data-tw="acceso"]'),
+      text: norma.accesoDetalle || badge.text || '',
+      step: 3,
+      delay: 13,
+    },
+    {
+      el: slotEl.querySelector('[data-tw="audiencia"]'),
+      text: norma.audiencia || '',
+      step: 3,
+      delay: 13,
+    },
+  ];
+
+  const cursor = document.createElement('span');
+  cursor.className = 'typewriter-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+
+  for (const item of targets) {
+    if (item.el) item.el.textContent = '';
+  }
+
+  for (const item of targets) {
+    if (runId !== activeTypewriterRunId) return;
+    if (!item.el) continue;
+
+    const fullText = String(item.text);
+    const textNode = document.createTextNode('');
+    item.el.textContent = '';
+    item.el.appendChild(textNode);
+    item.el.appendChild(cursor);
+
+    for (let i = 0; i < fullText.length; i += item.step) {
+      if (runId !== activeTypewriterRunId) return;
+      textNode.nodeValue = fullText.slice(0, i + item.step);
+      await sleep(item.delay);
+    }
+
+    if (runId !== activeTypewriterRunId) return;
+    textNode.nodeValue = fullText;
+  }
+
+  if (runId === activeTypewriterRunId && cursor.parentNode) {
+    cursor.remove();
+  }
+}
+
 function filtrarNormas() {
   return state.normas.filter((n) => {
     if (state.filtroFamiliaId && n.familiaId !== state.filtroFamiliaId) return false;
@@ -60,7 +145,12 @@ export function renderBiblioteca(container, handlers) {
     <section class="hero-grid" aria-label="Encabezado de la biblioteca">
       <div class="hero-cell">
         <p class="mono-kicker">SISTEMA DE REFERENCIA Y VERIFICACIÓN · FAMILIA ISO/IEC 29110</p>
-        <h1 class="hero-display">ISO-GUÍA<br/>29110</h1>
+        <h1 class="hero-display">ISO-GUÍA 29110</h1>
+        <div class="hero-subline">
+          <span class="mono-meta">INGENIERÍA DE SOFTWARE Y SISTEMAS</span>
+          <span class="mono-sep">·</span>
+          <span class="mono-meta">ENTIDADES MUY PEQUEÑAS (VSE)</span>
+        </div>
       </div>
 
       <div class="hero-cell">
@@ -87,7 +177,7 @@ export function renderBiblioteca(container, handlers) {
             ${
               usuario
                 ? `ROL: ${escapeHtml(usuario.rol.toUpperCase())}${usuario.rolVsePredeterminado ? ` · VSE ${escapeHtml(usuario.rolVsePredeterminado)}` : ''}`
-                : 'Inicia sesión para evaluar (M4) o ver el tablero (M5).'
+                : 'Inicia sesión para evaluar normas o consultar el tablero.'
             }
           </p>
         </div>
@@ -197,10 +287,10 @@ export function renderBiblioteca(container, handlers) {
         </div>
       </div>
 
-      <!-- RIGHT BLUEPRINT LIVE PREVIEW (FIG. 01) -->
+      <!-- RIGHT BLUEPRINT LIVE PREVIEW -->
       <aside class="blueprint-stage" aria-label="Vista previa de la norma seleccionada">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="mono-kicker">FIG. 01 · VISTA PREVIA DE FICHA (M2 / M3)</span>
+          <span class="mono-kicker">VISTA PREVIA DE LA NORMA</span>
           <span class="mono-meta">${visibles.length} / ${state.normas.length} VISIBLES</span>
         </div>
 
@@ -210,7 +300,7 @@ export function renderBiblioteca(container, handlers) {
 
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--theme-soft); padding-top:12px;">
           <span class="mono-meta">CLIC EN UNA FILA PARA ABRIR FICHA COMPLETA</span>
-          <span class="mono-meta">RNF-01 · ≤ 2 CLICS A CHECKLIST</span>
+          <span class="mono-meta">ACCESO DIRECTO AL CHECKLIST</span>
         </div>
       </aside>
     </section>
@@ -274,21 +364,28 @@ export function renderBiblioteca(container, handlers) {
     }
   };
   wirePreviewButtons();
+  if (previewNorma && previewSlot) {
+    runPreviewTypewriter(previewSlot, previewNorma);
+  }
+
+  const activarPreviewNorma = (row, id, norma) => {
+    if (!norma || state.selectedNormaId === id) return;
+    state.selectedNormaId = id;
+    container.querySelectorAll('.index-row.is-selected').forEach((r) => r.classList.remove('is-selected'));
+    row.classList.add('is-selected');
+    if (previewSlot) {
+      previewSlot.innerHTML = renderPreviewCard(norma);
+      wirePreviewButtons();
+      runPreviewTypewriter(previewSlot, norma);
+    }
+  };
 
   container.querySelectorAll('.index-row').forEach((row) => {
     const id = row.getAttribute('data-norma-id');
     const norma = visibles.find((n) => n.id === id);
 
-    row.addEventListener('mouseenter', () => {
-      if (!norma || state.selectedNormaId === id) return;
-      state.selectedNormaId = id;
-      container.querySelectorAll('.index-row.is-selected').forEach((r) => r.classList.remove('is-selected'));
-      row.classList.add('is-selected');
-      if (previewSlot) {
-        previewSlot.innerHTML = renderPreviewCard(norma);
-        wirePreviewButtons();
-      }
-    });
+    row.addEventListener('mouseenter', () => activarPreviewNorma(row, id, norma));
+    row.addEventListener('focus', () => activarPreviewNorma(row, id, norma));
 
     row.addEventListener('click', () => {
       if (id) handlers.openFicha(id);
@@ -321,34 +418,34 @@ function renderPreviewCard(norma) {
       <span class="crosshair br" aria-hidden="true">+</span>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="preview-code">${escapeHtml(norma.codigo)} · ${escapeHtml(tipoInfo.short)}</span>
+        <span class="preview-code" data-tw="code">${escapeHtml(norma.codigo)} · ${escapeHtml(tipoInfo.short)}</span>
         <span class="access-tag ${badge.isFree ? 'is-free' : 'is-paid'}">${escapeHtml(badge.text)}</span>
       </div>
 
-      <h2 class="preview-title">${escapeHtml(norma.titulo)}</h2>
-      <p class="preview-prose">${escapeHtml(norma.introduccion)}</p>
+      <h2 class="preview-title" data-tw="title">${escapeHtml(norma.titulo)}</h2>
+      <p class="preview-prose" data-tw="prose">${escapeHtml(norma.introduccion)}</p>
 
       <div class="meta-kv-grid">
         <div class="meta-kv">
           <span class="mono-kicker">EDICIÓN VIGENTE</span>
-          <span class="meta-kv-val">${escapeHtml(norma.edicion)}</span>
+          <span class="meta-kv-val" data-tw="edicion">${escapeHtml(norma.edicion)}</span>
         </div>
         <div class="meta-kv">
           <span class="mono-kicker">ACCESO DOCUMENTAL</span>
-          <span class="meta-kv-val">${escapeHtml(norma.accesoDetalle || badge.text)}</span>
+          <span class="meta-kv-val" data-tw="acceso">${escapeHtml(norma.accesoDetalle || badge.text)}</span>
         </div>
         <div class="meta-kv" style="grid-column:1 / -1;">
           <span class="mono-kicker">AUDIENCIA PRINCIPAL</span>
-          <span class="meta-kv-val">${escapeHtml(norma.audiencia)}</span>
+          <span class="meta-kv-val" data-tw="audiencia">${escapeHtml(norma.audiencia)}</span>
         </div>
       </div>
 
       <div class="preview-actions">
         <button type="button" id="preview-open-ficha" class="btn-primary">
-          ABRIR FICHA (M2) →
+          ABRIR FICHA →
         </button>
         <button type="button" id="preview-eval-norma" class="btn-secondary">
-          ${esCliente() ? 'VER TABLERO (M5) →' : 'EVALUAR (M4) ↗'}
+          ${esCliente() ? 'VER TABLERO →' : 'EVALUAR ↗'}
         </button>
       </div>
 

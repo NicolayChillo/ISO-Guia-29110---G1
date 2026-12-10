@@ -38,7 +38,7 @@ export async function renderAdmin(container, handlers) {
           <span class="crosshair tr" aria-hidden="true">+</span>
           <span class="crosshair bl" aria-hidden="true">+</span>
           <span class="crosshair br" aria-hidden="true">+</span>
-          <p class="mono-kicker">M7 · ADMINISTRACIÓN Y SEGURIDAD POR ROL (RF-15 / RNF-03)</p>
+          <p class="mono-kicker">ADMINISTRACIÓN Y SEGURIDAD POR ROL</p>
           <h1 style="margin:4px 0 0; font-size:28px; letter-spacing:-0.03em; text-transform:uppercase;">
             ACCESO EXCLUSIVO PARA ADMINISTRADOR
           </h1>
@@ -98,7 +98,7 @@ export async function renderAdmin(container, handlers) {
       <!-- ENCABEZADO M7 -->
       <section class="workspace-bar">
         <div class="workspace-cell">
-          <span class="mono-kicker">MÓDULO M7 · RF-15 · EXTENSIBILIDAD § 4.1</span>
+          <span class="mono-kicker">ADMINISTRACIÓN DEL CATÁLOGO Y EXTENSIBILIDAD</span>
           <strong style="font-size:20px; letter-spacing:-0.03em;">CONSOLA DE ADMINISTRACIÓN</strong>
           <span class="mono-meta">GESTIÓN DE FAMILIAS, NORMAS, CHECKLISTS Y CONTROL DE ACCESO POR ROL</span>
         </div>
@@ -119,18 +119,18 @@ export async function renderAdmin(container, handlers) {
       </section>
 
       <!-- SUB-NAVEGACIÓN M7 -->
-      <nav class="admin-tabs" aria-label="Secciones de administración M7">
+      <nav class="admin-tabs" aria-label="Secciones de administración">
         <button type="button" class="admin-tab-btn ${adminState.subTab === 'familias' ? 'is-active' : ''}" data-admin-tab="familias">
-          01 · FAMILIAS (§ 4.1 EXTENSIBILIDAD)
+          01 · FAMILIAS
         </button>
         <button type="button" class="admin-tab-btn ${adminState.subTab === 'normas' ? 'is-active' : ''}" data-admin-tab="normas">
-          02 · NORMAS Y FICHAS (M2/M3)
+          02 · NORMAS Y FICHAS
         </button>
         <button type="button" class="admin-tab-btn ${adminState.subTab === 'items' ? 'is-active' : ''}" data-admin-tab="items">
-          03 · APARTADOS E ÍTEMS (M4)
+          03 · APARTADOS E ÍTEMS
         </button>
         <button type="button" class="admin-tab-btn ${adminState.subTab === 'usuarios' ? 'is-active' : ''}" data-admin-tab="usuarios">
-          04 · USUARIOS Y ROLES (RF-15)
+          04 · USUARIOS Y ROLES
         </button>
       </nav>
 
@@ -189,7 +189,7 @@ function renderTabFamilias(subview, rootContainer, handlers) {
           <p class="mono-kicker">FAMILIAS REGISTRADAS EN EL SISTEMA</p>
           <h2 style="margin:4px 0 0; font-size:22px; letter-spacing:-0.03em;">CATÁLOGO MULTI-ESTÁNDAR</h2>
           <p class="mono-meta" style="text-transform:none; margin-top:4px;">
-            Al registrar una nueva familia (ej. ISO/IEC 25010 o ISO 9001), queda disponible inmediatamente en la Biblioteca M1 sin recompilar el sistema (§ 4.1).
+            Al registrar una nueva familia (ej. ISO/IEC 25010 o ISO 9001), queda disponible inmediatamente en la Biblioteca sin recompilar el sistema.
           </p>
         </div>
 
@@ -384,7 +384,7 @@ function renderTabNormas(subview, rootContainer, handlers) {
       <div class="admin-pane">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <p class="mono-kicker">${ed ? 'EDICIÓN DE FICHA M2/M3' : 'NUEVA NORMA'}</p>
+            <p class="mono-kicker">${ed ? 'EDICIÓN DE FICHA DE NORMA' : 'NUEVA NORMA'}</p>
             <h3 style="margin:4px 0 0; font-size:18px;">
               ${ed ? `EDITAR ${escapeHtml(ed.codigo)}` : 'REGISTRAR NORMA / PARTE'}
             </h3>
@@ -429,7 +429,7 @@ function renderTabNormas(subview, rootContainer, handlers) {
 
           <div class="field-row">
             <div class="field">
-              <label class="mono-label" for="n-tipo">TIPO DE DOCUMENTO (RF-01) *</label>
+              <label class="mono-label" for="n-tipo">TIPO DE DOCUMENTO *</label>
               <select id="n-tipo" name="tipo" required>
                 <option value="vision_general" ${ed?.tipo === 'vision_general' ? 'selected' : ''}>Visión general</option>
                 <option value="perfiles" ${ed?.tipo === 'perfiles' ? 'selected' : ''}>Perfiles («qué hacer»)</option>
@@ -438,7 +438,7 @@ function renderTabNormas(subview, rootContainer, handlers) {
               </select>
             </div>
             <div class="field">
-              <label class="mono-label" for="n-acceso">TIPO DE ACCESO (§ 4.7) *</label>
+              <label class="mono-label" for="n-acceso">TIPO DE ACCESO *</label>
               <select id="n-acceso" name="tipo_acceso" required>
                 <option value="gratuito" ${ed?.tipoAcceso === 'gratuito' ? 'selected' : ''}>Gratuito (ISO PAS)</option>
                 <option value="catalogo_iso" ${!ed || ed?.tipoAcceso === 'catalogo_iso' ? 'selected' : ''}>Catálogo ISO</option>
@@ -464,7 +464,7 @@ function renderTabNormas(subview, rootContainer, handlers) {
           </div>
 
           <div class="field">
-            <label class="mono-label" for="n-intro">INTRODUCCIÓN CON PARÁFRASIS PROPIA (RF-02) *</label>
+            <label class="mono-label" for="n-intro">INTRODUCCIÓN Y RESUMEN *</label>
             <textarea id="n-intro" name="introduccion" rows="3" required>${escapeHtml(ed?.introduccion || '')}</textarea>
           </div>
 
@@ -678,7 +678,7 @@ function renderTabItems(subview, rootContainer, handlers) {
     <section class="admin-split">
       <div class="admin-pane">
         <div>
-          <p class="mono-kicker">LISTA DE COMPROBACIÓN (M4)</p>
+          <p class="mono-kicker">LISTA DE COMPROBACIÓN</p>
           <h2 style="margin:4px 0 0; font-size:20px;">ÍTEMS DE VERIFICACIÓN (${adminState.itemsActuales.length})</h2>
         </div>
         <div class="data-table-wrap">
@@ -966,7 +966,7 @@ function renderTabUsuarios(subview, rootContainer, handlers) {
     <section class="admin-split">
       <div class="admin-pane">
         <div>
-          <p class="mono-kicker">SEGURIDAD Y PERMISOS · RNF-03 / RF-15</p>
+          <p class="mono-kicker">SEGURIDAD Y PERMISOS DE USUARIOS</p>
           <h2 style="margin:4px 0 0; font-size:22px;">USUARIOS DE LA PLATAFORMA (${adminState.usuarios.length})</h2>
         </div>
 
@@ -1020,7 +1020,7 @@ function renderTabUsuarios(subview, rootContainer, handlers) {
 
           <div class="field-row">
             <div class="field">
-              <label class="mono-label" for="u-rol">ROL DE PLATAFORMA (M7) *</label>
+              <label class="mono-label" for="u-rol">ROL DE PLATAFORMA *</label>
               <select id="u-rol" name="rol" required>
                 <option value="administrador" ${ed?.rol === 'administrador' ? 'selected' : ''}>Administrador (Catálogo y usuarios)</option>
                 <option value="evaluador" ${!ed || ed?.rol === 'evaluador' ? 'selected' : ''}>Evaluador (Checklists y evidencias)</option>

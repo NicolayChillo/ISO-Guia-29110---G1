@@ -4,7 +4,6 @@
 
 const SESSION_KEY = 'iso29110_session_v1';
 const THEME_KEY = 'iso29110_theme_v1';
-const MOTION_KEY = 'iso29110_motion_v1';
 
 function readJson(key) {
   try {
@@ -40,7 +39,6 @@ export const state = {
 
   // UI Preferences
   theme: localStorage.getItem(THEME_KEY) || 'light',
-  reducedMotion: localStorage.getItem(MOTION_KEY) === 'reduced',
 };
 
 export function saveSession(session) {
@@ -56,17 +54,6 @@ export function setTheme(theme) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
   localStorage.setItem(THEME_KEY, state.theme);
-}
-
-export function setReducedMotion(reduced) {
-  state.reducedMotion = Boolean(reduced);
-  if (state.reducedMotion) {
-    document.documentElement.setAttribute('data-motion', 'reduced');
-    localStorage.setItem(MOTION_KEY, 'reduced');
-  } else {
-    document.documentElement.removeAttribute('data-motion');
-    localStorage.removeItem(MOTION_KEY);
-  }
 }
 
 export function getToken() {

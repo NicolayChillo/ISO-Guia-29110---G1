@@ -7,7 +7,6 @@ import {
   getToken,
   getUsuario,
   saveSession,
-  setReducedMotion,
   setTheme,
   state,
 } from './state.js';
@@ -31,15 +30,15 @@ const handlers = {
   navigate(viewName) {
     const user = getUsuario();
     if (viewName === 'evaluar' && user?.rol === 'consultor') {
-      showToast('El Cliente (CL) consulta entregas publicadas directamente en el Tablero M5.');
+      showToast('El Cliente (CL) consulta entregas publicadas directamente en el Tablero.');
       state.view = 'tablero';
       updateNavActive();
       renderCurrentView();
-      window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (viewName === 'admin' && user?.rol !== 'administrador') {
-      showToast('El módulo M7 está reservado para el rol Administrador.', true);
+      showToast('La consola de administración está reservada para el rol Administrador.', true);
       state.view = 'biblioteca';
       updateNavActive();
       renderCurrentView();
@@ -48,7 +47,7 @@ const handlers = {
     state.view = viewName;
     updateNavActive();
     renderCurrentView();
-    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   openFicha(normaId) {
@@ -56,13 +55,13 @@ const handlers = {
     state.view = 'ficha';
     updateNavActive();
     renderFicha(mainStage, normaId, handlers);
-    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   openEvaluacionConNorma(normaId) {
     const user = getUsuario();
     if (user?.rol === 'consultor') {
-      showToast('Como Cliente (CL) visualizas el estado publicado en el Tablero M5.');
+      showToast('Como Cliente (CL) visualizas el estado publicado en el Tablero.');
       handlers.navigate('tablero');
       return;
     }
@@ -71,7 +70,7 @@ const handlers = {
     state.view = 'evaluar';
     updateNavActive();
     renderEvaluacion(mainStage, handlers);
-    window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   openAuthDrawer() {
@@ -148,11 +147,11 @@ function updateAuthUI() {
       const rolesPrimeraOrg = (user.organizaciones?.[0]?.rolesVse || []).filter((r) => r !== 'CL');
       const etiquetaRoles =
         rolesPrimeraOrg.length > 0 && rolesPrimeraOrg.length <= 2
-          ? `PANEL ${rolesPrimeraOrg.join('/')} · M4`
-          : 'CHECKLIST M4';
+          ? `PANEL ${rolesPrimeraOrg.join('/')}`
+          : 'CHECKLIST';
       navEvalBtn.innerHTML = `<span class="nav-idx">03</span> ${escapeHtml(etiquetaRoles)}`;
     } else {
-      navEvalBtn.innerHTML = `<span class="nav-idx">03</span> CHECKLIST M4`;
+      navEvalBtn.innerHTML = `<span class="nav-idx">03</span> CHECKLIST`;
     }
   }
 
@@ -160,7 +159,7 @@ function updateAuthUI() {
     if (esCli) {
       navTableroBtn.innerHTML = `<span class="nav-idx">03</span> MI TABLERO (CL)`;
     } else {
-      navTableroBtn.innerHTML = `<span class="nav-idx">04</span> TABLERO M5`;
+      navTableroBtn.innerHTML = `<span class="nav-idx">04</span> TABLERO`;
     }
   }
 
@@ -182,7 +181,7 @@ function updateAuthUI() {
   } else {
     dot?.classList.remove('is-online');
     if (label) label.textContent = 'INICIAR SESIÓN';
-    if (footerSession) footerSession.textContent = 'ACCESO PÚBLICO (SOLO BIBLIOTECA)';
+    if (footerSession) footerSession.textContent = '';
     if (state.view === 'admin') {
       state.view = 'biblioteca';
       updateNavActive();
@@ -220,7 +219,7 @@ function renderAuthDrawerContent() {
           <span class="meta-kv-val">${escapeHtml(user.correo)}</span>
         </div>
         <div class="meta-kv">
-          <span class="mono-kicker">ROL PLATAFORMA (M7)</span>
+          <span class="mono-kicker">ROL DE PLATAFORMA</span>
           <span class="meta-kv-val">${escapeHtml(user.rol.toUpperCase())}</span>
         </div>
         <div class="meta-kv">
@@ -257,8 +256,8 @@ function renderAuthDrawerContent() {
   if (title) title.textContent = 'INICIAR SESIÓN';
   authDrawerBody.innerHTML = `
     <p class="preview-prose">
-      Autentícate con tu cuenta asignada para acceder a los paneles por rol VSE (M4), al tablero del cliente (M5)
-      y a la exportación de reportes (M6).
+      Autentícate con tu cuenta asignada para acceder a los paneles de verificación por rol VSE, al tablero de
+      cumplimiento y a la exportación de reportes.
     </p>
 
     <form id="login-form" style="display:flex; flex-direction:column; gap:14px;">
@@ -286,11 +285,11 @@ function renderAuthDrawerContent() {
         <span>docente@espe.edu.ec →</span>
       </button>
       <button type="button" class="demo-account-btn" data-demo-email="admin@espe.edu.ec">
-        <span>ADMIN (M7 CATÁLOGO, EXTENSIBILIDAD Y USUARIOS)</span>
+        <span>ADMIN (CATÁLOGO, EXTENSIBILIDAD Y USUARIOS)</span>
         <span>admin@espe.edu.ec →</span>
       </button>
       <button type="button" class="demo-account-btn" data-demo-email="cliente@fincajirah.ec">
-        <span>CLIENTE (CL · SOLO ENTREGAS PUBLICADAS EN M5)</span>
+        <span>CLIENTE (CL · SOLO ENTREGAS PUBLICADAS)</span>
         <span>cliente@fincajirah.ec →</span>
       </button>
     </div>
@@ -380,10 +379,81 @@ function renderCurrentView() {
   }
 }
 
+const ARROW_TYPE_MAP = {
+  '↗': 'diag',
+  '→': 'right',
+  '←': 'left',
+  '↓': 'down',
+  '↑': 'up',
+};
+
+function enhanceClickableArrows(root) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const clickables = [];
+  if (typeof root.matches === 'function' && root.matches('a, button')) {
+    clickables.push(root);
+  }
+  clickables.push(...root.querySelectorAll('a, button'));
+  for (const el of clickables) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent) continue;
+      if (
+        parent.classList.contains('ui-arrow') ||
+        parent.classList.contains('row-arrow') ||
+        parent.hasAttribute('data-tw')
+      ) {
+        continue;
+      }
+      if (/[↗→←↓↑]/.test(node.nodeValue || '')) {
+        textNodes.push(node);
+      }
+    }
+
+    for (const textNode of textNodes) {
+      const parts = (textNode.nodeValue || '').split(/([↗→←↓↑])/g);
+      if (parts.length <= 1) continue;
+      const frag = document.createDocumentFragment();
+      for (const part of parts) {
+        if (!part) continue;
+        const arrowType = ARROW_TYPE_MAP[part];
+        if (arrowType) {
+          const span = document.createElement('span');
+          span.className = 'ui-arrow';
+          span.setAttribute('data-arrow', arrowType);
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = part;
+          frag.appendChild(span);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      }
+      textNode.parentNode?.replaceChild(frag, textNode);
+    }
+  }
+}
+
+function initArrowMicroInteractions() {
+  enhanceClickableArrows(document.body);
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const added of m.addedNodes) {
+        if (added.nodeType === Node.ELEMENT_NODE) {
+          enhanceClickableArrows(added);
+        }
+      }
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
 async function bootstrap() {
+  initArrowMicroInteractions();
   // Preferencias visuales
   setTheme(state.theme);
-  setReducedMotion(state.reducedMotion);
   const themeLbl = document.getElementById('theme-label');
   const themeIcon = document.getElementById('theme-icon');
   const syncThemeButton = (theme) => {
@@ -393,7 +463,6 @@ async function bootstrap() {
     document.getElementById('btn-theme-toggle')?.setAttribute('aria-pressed', String(isDark));
   };
   syncThemeButton(state.theme);
-  document.getElementById('btn-motion-toggle')?.setAttribute('aria-pressed', String(state.reducedMotion));
 
   // Global navigation
   document.querySelectorAll('[data-nav]').forEach((el) => {
@@ -403,17 +472,12 @@ async function bootstrap() {
     });
   });
 
-  // Theme & Motion toggles
+  // Theme toggle
   document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
     const next = state.theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     syncThemeButton(next);
     if (state.view === 'tablero') renderTablero(mainStage, handlers);
-  });
-
-  document.getElementById('btn-motion-toggle')?.addEventListener('click', (e) => {
-    setReducedMotion(!state.reducedMotion);
-    e.currentTarget.setAttribute('aria-pressed', String(state.reducedMotion));
   });
 
   // Auth Drawer & Org Modal triggers
