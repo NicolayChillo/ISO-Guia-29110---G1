@@ -1,0 +1,14 @@
+.git
+.vscode
+docs
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.local-data.json
+backend/.local-evidencias
+backend/tests
+backend/coverage
+instalar-y-ejecutar.bat
+instalar-y-ejecutar.sh
+Dockerfile
+render.yaml
